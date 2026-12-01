@@ -180,5 +180,174 @@
     "title": "계량기"
    }
   ]
+ },
+ {
+  "src": "tools/cutaway_src/A05.jpg",
+  "out": "static/guides/heating-pipe-leak-signs/heating-vs-water-pipe.jpg",
+  "items": [
+   {
+    "type": "tag",
+    "x": 430,
+    "y": 30,
+    "title": "난방 배관"
+   },
+   {
+    "type": "tag",
+    "x": 2028,
+    "y": 330,
+    "title": "수도 배관",
+    "anchor": "r"
+   },
+   {
+    "type": "tag",
+    "x": 30,
+    "y": 1000,
+    "title": "새면 보일러 알림",
+    "color": "orange"
+   },
+   {
+    "type": "tag",
+    "x": 1060,
+    "y": 1000,
+    "title": "새면 계량기 별침",
+    "color": "orange"
+   }
+  ]
+ },
+ {
+  "src": "tools/cutaway_src/A06.jpg",
+  "out": "static/guides/floor-water-rising-cause/floor-water-spread-section.jpg",
+  "items": [
+   {
+    "type": "tag",
+    "x": 40,
+    "y": 880,
+    "title": "실제로 새는 곳",
+    "color": "orange"
+   },
+   {
+    "type": "tag",
+    "x": 2028,
+    "y": 40,
+    "title": "물기가 보이는 곳",
+    "anchor": "r"
+   }
+  ]
+ },
+ {
+  "src": "tools/cutaway_src/A07.jpg",
+  "out": "static/guides/bathroom-grout-leak/grout-water-path.jpg",
+  "items": [
+   {
+    "type": "tag",
+    "x": 1180,
+    "y": 330,
+    "title": "깨진 줄눈",
+    "color": "orange"
+   },
+   {
+    "type": "tag",
+    "x": 1300,
+    "y": 680,
+    "title": "방수층 틈",
+    "color": "orange"
+   },
+   {
+    "type": "tag",
+    "x": 80,
+    "y": 880,
+    "title": "아래층 천장 얼룩"
+   }
+  ]
+ },
+ {
+  "src": "tools/cutaway_src/A08.jpg",
+  "out": "static/guides/bathroom-drain-smell/bath-drain-trap-water.jpg",
+  "items": [
+   {
+    "type": "tag",
+    "x": 30,
+    "y": 30,
+    "title": "물이 막아 줘요"
+   },
+   {
+    "type": "tag",
+    "x": 1054,
+    "y": 30,
+    "title": "마르면 냄새",
+    "color": "orange"
+   }
+  ]
+ },
+ {
+  "src": "tools/cutaway_src/A09.jpg",
+  "out": "static/guides/sink-clog-grease-prevention/sink-clog-stages.jpg",
+  "items": [
+   {
+    "type": "tag",
+    "x": 20,
+    "y": 1010,
+    "title": "① 기름막"
+   },
+   {
+    "type": "tag",
+    "x": 703,
+    "y": 1010,
+    "title": "② 좁아짐"
+   },
+   {
+    "type": "tag",
+    "x": 1386,
+    "y": 1010,
+    "title": "③ 막혀 역류",
+    "color": "orange"
+   }
+  ]
+ },
+ {
+  "src": "tools/cutaway_src/A10.jpg",
+  "out": "static/guides/toilet-clog-diy/toilet-clog-points.jpg",
+  "items": [
+   {
+    "type": "badge",
+    "x": 1040,
+    "y": 470,
+    "text": "1",
+    "color": "orange"
+   },
+   {
+    "type": "badge",
+    "x": 1110,
+    "y": 800,
+    "text": "2",
+    "color": "orange"
+   },
+   {
+    "type": "badge",
+    "x": 1600,
+    "y": 560,
+    "text": "3",
+    "color": "orange"
+   },
+   {
+    "type": "tag",
+    "x": 330,
+    "y": 420,
+    "title": "1 변기 속"
+   },
+   {
+    "type": "tag",
+    "x": 30,
+    "y": 900,
+    "title": "2 바닥 연결부"
+   },
+   {
+    "type": "tag",
+    "x": 1560,
+    "y": 180,
+    "title": "3 공용 배관",
+    "anchor": "r"
+   }
+  ]
  }
 ]
