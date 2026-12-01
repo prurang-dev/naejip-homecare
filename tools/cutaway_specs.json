@@ -1,320 +1,294 @@
 [
- {
-  "src": "tools/cutaway_src/A01.jpg",
-  "out": "static/guides/frost-free-hydrant-winter/hydrant-how-it-works.jpg",
-  "items": [
-   {
-    "type": "tag",
-    "x": 30,
-    "y": 30,
-    "title": "열었을 때"
-   },
-   {
-    "type": "tag",
-    "x": 1054,
-    "y": 30,
-    "title": "잠갔을 때",
-    "color": "orange"
-   },
-   {
-    "type": "line",
-    "x1": 20,
-    "y1": 717,
-    "x2": 1010,
-    "y2": 717
-   },
-   {
-    "type": "line",
-    "x1": 1040,
-    "y1": 717,
-    "x2": 2028,
-    "y2": 717
-   },
-   {
-    "type": "text",
-    "x": 560,
-    "y": 735,
-    "text": "얼지 않는 깊이"
-   },
-   {
-    "type": "tag",
-    "x": 560,
-    "y": 860,
-    "title": "밸브 열림"
-   },
-   {
-    "type": "tag",
-    "x": 1050,
-    "y": 860,
-    "title": "물 빠짐",
-    "color": "orange"
-   }
-  ]
- },
- {
-  "src": "tools/cutaway_src/A02.jpg",
-  "out": "static/guides/underground-leak-yard-signs/underground-meter-ab.jpg",
-  "items": [
-   {
-    "type": "badge",
-    "x": 330,
-    "y": 690,
-    "text": "A",
-    "color": "orange"
-   },
-   {
-    "type": "badge",
-    "x": 1290,
-    "y": 690,
-    "text": "B",
-    "color": "orange"
-   },
-   {
-    "type": "tag",
-    "x": 830,
-    "y": 400,
-    "title": "계량기",
-    "anchor": "c"
-   },
-   {
-    "type": "tag",
-    "x": 20,
-    "y": 990,
-    "title": "A 계량기 앞",
-    "color": "orange"
-   },
-   {
-    "type": "tag",
-    "x": 2028,
-    "y": 990,
-    "title": "B 계량기 뒤",
-    "color": "orange",
-    "anchor": "r"
-   }
-  ]
- },
- {
-  "src": "tools/cutaway_src/A03.jpg",
-  "out": "static/guides/water-meter-leak-check/meter-leak-sections.jpg",
-  "items": [
-   {
-    "type": "bracket",
-    "x1": 92,
-    "x2": 445,
-    "y": 905,
-    "color": "orange"
-   },
-   {
-    "type": "bracket",
-    "x1": 465,
-    "x2": 1600,
-    "y": 905
-   },
-   {
-    "type": "bracket",
-    "x1": 1640,
-    "x2": 1966,
-    "y": 905,
-    "color": "orange"
-   },
-   {
-    "type": "tag",
-    "x": 268,
-    "y": 940,
-    "title": "A 구간",
-    "color": "orange",
-    "anchor": "c"
-   },
-   {
-    "type": "tag",
-    "x": 1030,
-    "y": 940,
-    "title": "B 구간",
-    "anchor": "c"
-   },
-   {
-    "type": "tag",
-    "x": 1803,
-    "y": 940,
-    "title": "C 구간",
-    "color": "orange",
-    "anchor": "c"
-   },
-   {
-    "type": "tag",
-    "x": 240,
-    "y": 530,
-    "title": "메인 밸브"
-   },
-   {
-    "type": "tag",
-    "x": 1740,
-    "y": 530,
-    "title": "보일러 밸브",
-    "anchor": "r"
-   }
-  ]
- },
- {
-  "src": "tools/cutaway_src/A04.jpg",
-  "out": "static/guides/empty-house-water-drain/pipe-end-freezes-first.jpg",
-  "items": [
-   {
-    "type": "tag",
-    "x": 20,
-    "y": 20,
-    "title": "자주 쓰는 관"
-   },
-   {
-    "type": "tag",
-    "x": 2028,
-    "y": 20,
-    "title": "끝자락이 먼저 얼어요",
-    "color": "orange",
-    "anchor": "r"
-   },
-   {
-    "type": "tag",
-    "x": 40,
-    "y": 560,
-    "title": "계량기"
-   }
-  ]
- },
- {
-  "src": "tools/cutaway_src/A06.jpg",
-  "out": "static/guides/floor-water-rising-cause/floor-water-spread-section.jpg",
-  "items": [
-   {
-    "type": "tag",
-    "x": 40,
-    "y": 880,
-    "title": "실제로 새는 곳",
-    "color": "orange"
-   },
-   {
-    "type": "tag",
-    "x": 2028,
-    "y": 40,
-    "title": "물기가 보이는 곳",
-    "anchor": "r"
-   }
-  ]
- },
- {
-  "src": "tools/cutaway_src/A07.jpg",
-  "out": "static/guides/bathroom-grout-leak/grout-water-path.jpg",
-  "items": [
-   {
-    "type": "tag",
-    "x": 1180,
-    "y": 330,
-    "title": "깨진 줄눈",
-    "color": "orange"
-   },
-   {
-    "type": "tag",
-    "x": 1300,
-    "y": 680,
-    "title": "방수층 틈",
-    "color": "orange"
-   },
-   {
-    "type": "tag",
-    "x": 80,
-    "y": 880,
-    "title": "아래층 천장 얼룩"
-   }
-  ]
- },
- {
-  "src": "tools/cutaway_src/A08.jpg",
-  "out": "static/guides/bathroom-drain-smell/bath-drain-trap-water.jpg",
-  "items": [
-   {
-    "type": "tag",
-    "x": 30,
-    "y": 30,
-    "title": "물이 막아 줘요"
-   },
-   {
-    "type": "tag",
-    "x": 1054,
-    "y": 30,
-    "title": "마르면 냄새",
-    "color": "orange"
-   }
-  ]
- },
- {
-  "src": "tools/cutaway_src/A09.jpg",
-  "out": "static/guides/sink-clog-grease-prevention/sink-clog-stages.jpg",
-  "items": [
-   {
-    "type": "tag",
-    "x": 20,
-    "y": 1010,
-    "title": "① 기름막"
-   },
-   {
-    "type": "tag",
-    "x": 703,
-    "y": 1010,
-    "title": "② 좁아짐"
-   },
-   {
-    "type": "tag",
-    "x": 1386,
-    "y": 1010,
-    "title": "③ 막혀 역류",
-    "color": "orange"
-   }
-  ]
- },
- {
-  "src": "tools/cutaway_src/A10.jpg",
-  "out": "static/guides/toilet-clog-diy/toilet-clog-points.jpg",
-  "items": [
-   {
-    "type": "badge",
-    "x": 1040,
-    "y": 470,
-    "text": "1",
-    "color": "orange"
-   },
-   {
-    "type": "badge",
-    "x": 1110,
-    "y": 800,
-    "text": "2",
-    "color": "orange"
-   },
-   {
-    "type": "badge",
-    "x": 1600,
-    "y": 560,
-    "text": "3",
-    "color": "orange"
-   },
-   {
-    "type": "tag",
-    "x": 330,
-    "y": 420,
-    "title": "1 변기 속"
-   },
-   {
-    "type": "tag",
-    "x": 30,
-    "y": 900,
-    "title": "2 바닥 연결부"
-   },
-   {
-    "type": "tag",
-    "x": 1560,
-    "y": 180,
-    "title": "3 공용 배관",
-    "anchor": "r"
-   }
-  ]
- }
+  {
+    "src": "tools/cutaway_src/A01.jpg",
+    "out": "static/guides/frost-free-hydrant-winter/hydrant-how-it-works.jpg",
+    "items": [
+      {
+        "type": "tag",
+        "x": 30,
+        "y": 30,
+        "title": "열었을 때"
+      },
+      {
+        "type": "tag",
+        "x": 1054,
+        "y": 30,
+        "title": "잠갔을 때",
+        "color": "orange"
+      },
+      {
+        "type": "line",
+        "x1": 20,
+        "y1": 717,
+        "x2": 1010,
+        "y2": 717
+      },
+      {
+        "type": "line",
+        "x1": 1040,
+        "y1": 717,
+        "x2": 2028,
+        "y2": 717
+      },
+      {
+        "type": "text",
+        "x": 560,
+        "y": 735,
+        "text": "얼지 않는 깊이"
+      },
+      {
+        "type": "tag",
+        "x": 560,
+        "y": 860,
+        "title": "밸브 열림"
+      },
+      {
+        "type": "tag",
+        "x": 1050,
+        "y": 860,
+        "title": "물 빠짐",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "src": "tools/cutaway_src/A02.jpg",
+    "out": "static/guides/underground-leak-yard-signs/underground-meter-ab.jpg",
+    "items": [
+      {
+        "type": "badge",
+        "x": 330,
+        "y": 690,
+        "text": "A",
+        "color": "orange"
+      },
+      {
+        "type": "badge",
+        "x": 1290,
+        "y": 690,
+        "text": "B",
+        "color": "orange"
+      },
+      {
+        "type": "tag",
+        "x": 830,
+        "y": 400,
+        "title": "계량기",
+        "anchor": "c"
+      },
+      {
+        "type": "tag",
+        "x": 20,
+        "y": 990,
+        "title": "A 계량기 앞",
+        "color": "orange"
+      },
+      {
+        "type": "tag",
+        "x": 2028,
+        "y": 990,
+        "title": "B 계량기 뒤",
+        "color": "orange",
+        "anchor": "r"
+      }
+    ]
+  },
+  {
+    "src": "tools/cutaway_src/A03.jpg",
+    "out": "static/guides/water-meter-leak-check/meter-leak-sections.jpg",
+    "items": [
+      {
+        "type": "bracket",
+        "x1": 92,
+        "x2": 445,
+        "y": 905,
+        "color": "orange"
+      },
+      {
+        "type": "bracket",
+        "x1": 465,
+        "x2": 1600,
+        "y": 905
+      },
+      {
+        "type": "bracket",
+        "x1": 1640,
+        "x2": 1966,
+        "y": 905,
+        "color": "orange"
+      },
+      {
+        "type": "tag",
+        "x": 268,
+        "y": 940,
+        "title": "A 구간",
+        "color": "orange",
+        "anchor": "c"
+      },
+      {
+        "type": "tag",
+        "x": 1030,
+        "y": 940,
+        "title": "B 구간",
+        "anchor": "c"
+      },
+      {
+        "type": "tag",
+        "x": 1803,
+        "y": 940,
+        "title": "C 구간",
+        "color": "orange",
+        "anchor": "c"
+      },
+      {
+        "type": "tag",
+        "x": 240,
+        "y": 530,
+        "title": "메인 밸브"
+      },
+      {
+        "type": "tag",
+        "x": 1740,
+        "y": 530,
+        "title": "보일러 밸브",
+        "anchor": "r"
+      }
+    ]
+  },
+  {
+    "src": "tools/cutaway_src/A06.jpg",
+    "out": "static/guides/floor-water-rising-cause/floor-water-spread-section.jpg",
+    "items": [
+      {
+        "type": "tag",
+        "x": 40,
+        "y": 880,
+        "title": "실제로 새는 곳",
+        "color": "orange"
+      },
+      {
+        "type": "tag",
+        "x": 2028,
+        "y": 40,
+        "title": "물기가 보이는 곳",
+        "anchor": "r"
+      }
+    ]
+  },
+  {
+    "src": "tools/cutaway_src/A07.jpg",
+    "out": "static/guides/bathroom-grout-leak/grout-water-path.jpg",
+    "items": [
+      {
+        "type": "tag",
+        "x": 1180,
+        "y": 330,
+        "title": "깨진 줄눈",
+        "color": "orange"
+      },
+      {
+        "type": "tag",
+        "x": 1300,
+        "y": 680,
+        "title": "방수층 틈",
+        "color": "orange"
+      },
+      {
+        "type": "tag",
+        "x": 80,
+        "y": 880,
+        "title": "아래층 천장 얼룩"
+      }
+    ]
+  },
+  {
+    "src": "tools/cutaway_src/A08.jpg",
+    "out": "static/guides/bathroom-drain-smell/bath-drain-trap-water.jpg",
+    "items": [
+      {
+        "type": "tag",
+        "x": 30,
+        "y": 30,
+        "title": "물이 막아 줘요"
+      },
+      {
+        "type": "tag",
+        "x": 1054,
+        "y": 30,
+        "title": "마르면 냄새",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "src": "tools/cutaway_src/A09.jpg",
+    "out": "static/guides/sink-clog-grease-prevention/sink-clog-stages.jpg",
+    "items": [
+      {
+        "type": "tag",
+        "x": 20,
+        "y": 1010,
+        "title": "① 기름막"
+      },
+      {
+        "type": "tag",
+        "x": 703,
+        "y": 1010,
+        "title": "② 좁아짐"
+      },
+      {
+        "type": "tag",
+        "x": 1386,
+        "y": 1010,
+        "title": "③ 막혀 역류",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "src": "tools/cutaway_src/A10.jpg",
+    "out": "static/guides/toilet-clog-diy/toilet-clog-points.jpg",
+    "items": [
+      {
+        "type": "badge",
+        "x": 1040,
+        "y": 470,
+        "text": "1",
+        "color": "orange"
+      },
+      {
+        "type": "badge",
+        "x": 1110,
+        "y": 800,
+        "text": "2",
+        "color": "orange"
+      },
+      {
+        "type": "badge",
+        "x": 1600,
+        "y": 560,
+        "text": "3",
+        "color": "orange"
+      },
+      {
+        "type": "tag",
+        "x": 330,
+        "y": 420,
+        "title": "1 변기 속"
+      },
+      {
+        "type": "tag",
+        "x": 30,
+        "y": 900,
+        "title": "2 바닥 연결부"
+      },
+      {
+        "type": "tag",
+        "x": 1560,
+        "y": 180,
+        "title": "3 공용 배관",
+        "anchor": "r"
+      }
+    ]
+  }
 ]
