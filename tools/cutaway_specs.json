@@ -182,39 +182,6 @@
   ]
  },
  {
-  "src": "tools/cutaway_src/A05.jpg",
-  "out": "static/guides/heating-pipe-leak-signs/heating-vs-water-pipe.jpg",
-  "items": [
-   {
-    "type": "tag",
-    "x": 430,
-    "y": 30,
-    "title": "난방 배관"
-   },
-   {
-    "type": "tag",
-    "x": 2028,
-    "y": 330,
-    "title": "수도 배관",
-    "anchor": "r"
-   },
-   {
-    "type": "tag",
-    "x": 30,
-    "y": 1000,
-    "title": "새면 보일러 알림",
-    "color": "orange"
-   },
-   {
-    "type": "tag",
-    "x": 1060,
-    "y": 1000,
-    "title": "새면 계량기 별침",
-    "color": "orange"
-   }
-  ]
- },
- {
   "src": "tools/cutaway_src/A06.jpg",
   "out": "static/guides/floor-water-rising-cause/floor-water-spread-section.jpg",
   "items": [
