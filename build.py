@@ -659,7 +659,7 @@ def case_page(c):
     <p class="gallery-hint">사진을 누르면 크게 볼 수 있어요</p>
     <div class="gallery">{gallery}</div>
     {guides_html}
-    {''.join(f'<p class="lead"><a href="{u("area/" + l["slug"] + "/")}">{esc(l["title"])} 안내와 다른 현장 모아 보기 →</a></p>' for l in locals_for_case(c))}
+    {''.join(f'<p class="lead"><a href="{u("area/" + l["slug"] + "/")}">{esc(l["title"])} 안내 · 실제 현장 {len(local_cases(l))}건 모아 보기 →</a></p>' for l in locals_for_case(c))}
     {author_box()}
     {call_block('같은 증상으로 고민 중이신가요?', f"{esc(case_place(c))}을 비롯해 {esc(B['region'])} 출동")}
     {pn}
@@ -877,14 +877,19 @@ def lst(v):
 def local_cases(l, near=False):
     areas = lst(l.get('areas'))
     svcs = lst(l.get('services'))
-    hit = [c for c in CASES if c.get('area') in areas and (not svcs or c.get('service') in svcs)]
+    if l.get('cases'):  # 증상별 하위 페이지: 현장을 직접 고른다
+        picked = [BY_SLUG[x] for x in lst(l['cases']) if x in BY_SLUG]
+        hit = sorted(picked, key=lambda c: c.get('date', ''), reverse=True)
+    else:
+        hit = [c for c in CASES if c.get('area') in areas and (not svcs or c.get('service') in svcs)]
     if not near:
         return hit
     return [c for c in CASES if c not in hit and (not svcs or c.get('service') in svcs)][:int(l.get('near_max', 6))]
 
 
 def locals_for_case(c):
-    return [l for l in LOCALS if c.get('area') in lst(l.get('areas')) and (not lst(l.get('services')) or c.get('service') in lst(l.get('services')))]
+    return [l for l in LOCALS if l.get('cases') and c['slug'] in lst(l['cases'])] + \
+           [l for l in LOCALS if not l.get('cases') and c.get('area') in lst(l.get('areas')) and (not lst(l.get('services')) or c.get('service') in lst(l.get('services')))]
 
 
 def faq_pairs(md):
@@ -952,7 +957,7 @@ def local_page(l):
 </section>
 <section class="sec"><div class="wrap">{call_block(l.get('cta_title', '지금 바로 상담하세요'), '24시간 상담 · 평택을 중심으로 서울·경기 전 지역 출동')}</div></section>
 {ld_service(l)}{ld_faq(l['body'])}{bc}'''
-    return page(f"{l['title']} | {B['name']}", l.get('description', ''), f"area/{l['slug']}/", body)
+    return page(f"{l.get('seo_title', l['title'])} | {B['name']}", l.get('description', ''), f"area/{l['slug']}/", body)
 
 
 def area_list():
