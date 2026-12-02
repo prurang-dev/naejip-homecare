@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>부동전 속 구조 3D로 보기 | 내집홈케어</title>
+<meta name="description" content="부동전(부동수전)을 반으로 자른 3D 모형. 퇴수 밸브(상부 핸들)와 수도꼭지를 직접 열고 잠가 보며 퇴수구멍으로 물이 빠지는 원리와 묻는 깊이를 확인하세요.">
+<link rel="canonical" href="https://naezipcare.kr/guides/frost-free-hydrant-winter/3d/">
+<meta property="og:title" content="부동전 속 구조 3D로 보기">
+<meta property="og:description" content="퇴수 밸브와 수도꼭지를 직접 열고 잠가 보는 부동전 3D 모형">
+<meta property="og:image" content="https://naezipcare.kr/guides/frost-free-hydrant-winter/hydrant-3d-winter.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8SPFGWM801"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-8SPFGWM801");</script>
+<style>
+:root{--green:#1F3D36;--terra:#A8472A;--bg:#F3F1EB;--ink:#1E2723;--sub:#5F6660;--card:#fff;--line:#E2DED3}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16201D;--ink:#EEF1EC;--sub:#A9B2AC;--card:#1F2B27;--line:#2E3B36}}
+:root[data-theme="dark"]{--bg:#16201D;--ink:#EEF1EC;--sub:#A9B2AC;--card:#1F2B27;--line:#2E3B36}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;word-break:keep-all}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.top a{color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.top .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:16px}
+.top .brand img{width:30px;height:30px;border-radius:50%}
+body.still .top{display:none}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:clamp(22px,4vw,30px);margin:0 0 4px;font-weight:900;letter-spacing:-.02em}
+.lead{color:var(--sub);margin:0 0 14px;font-size:15px;line-height:1.6}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#EAE6DC;border:1px solid var(--line);height:min(78vh,760px);min-height:520px;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+.lbl{position:absolute;left:0;top:0;pointer-events:none;transform:translate(-50%,-50%);white-space:nowrap;transition:opacity .3s}
+.lbl span{display:inline-block;background:rgba(31,61,54,.93);color:#fff;font-weight:700;font-size:13px;padding:4px 9px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.lbl.t span{background:rgba(168,71,42,.95)}
+.lbl.w span{background:rgba(255,255,255,.93);color:#1F3D36}
+.lbl.hide{opacity:0;pointer-events:none!important}
+.lbl.i{pointer-events:auto;cursor:pointer}
+.lbl.i span::after{content:'ⓘ';margin-left:5px;opacity:.8;font-weight:800}
+.lbl.i:hover span,.lbl.sel span{outline:3px solid #E0A46A;outline-offset:1px}
+.info{position:absolute;left:12px;right:12px;top:12px;max-width:330px;background:#fff;color:#1E2723;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:14px 16px 14px;display:none;z-index:5;line-height:1.65;font-size:14.5px}
+.info.show{display:block;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.info h3{margin:0 34px 6px 0;font-size:17px;color:#1F3D36}
+.info ul{margin:4px 0 0;padding-left:18px}
+.info li{margin:2px 0}
+.info .src{margin-top:8px;font-size:11.5px;color:#5F6660;line-height:1.5}
+.info .tip{margin-top:8px;background:#F4DED3;color:#6B2A17;border-radius:8px;padding:7px 10px;font-weight:700;font-size:13.5px}
+.info .act{margin-top:10px;display:flex;gap:8px}
+.info .act button{font-size:14px;padding:8px 10px}
+.info .act button.on{background:#1F3D36;border-color:#1F3D36;color:#fff}.info .act button.on.c{background:#A8472A;border-color:#A8472A}
+.info .x{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;border:0;background:#EEF0EC;font-size:18px;line-height:1;padding:0;flex:none;color:#1E2723}
+.tap{position:absolute;pointer-events:none;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:3px solid #E0A46A;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{transform:translate(-50%,-50%) scale(.6);opacity:1}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+body.still .tap,body.still .info{display:none!important}
+body.still .lbl.i span::after{content:none}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.grp .gt{font-weight:800;font-size:14px;margin-bottom:8px}
+.grp .gs{color:var(--sub);font-size:12.5px;margin-top:6px;line-height:1.5}
+.row{display:flex;gap:8px}
+button{font:inherit;font-weight:700;font-size:15px;border-radius:11px;padding:10px 12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:1}
+button.on{background:var(--green);border-color:var(--green);color:#fff}
+button.on.c{background:var(--terra);border-color:var(--terra)}
+.views{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.views button{flex:0 0 auto;font-size:13.5px;padding:8px 12px}
+.state{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;line-height:1.7;font-size:15px}
+.state b{color:var(--terra)}
+.note{color:var(--sub);font-size:12.5px;margin-top:10px;line-height:1.6}
+.badge{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:#5F6660;background:rgba(255,255,255,.78);padding:3px 8px;border-radius:6px}
+.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:#5F6660;background:rgba(255,255,255,.78);padding:3px 8px;border-radius:6px}
+.inset{position:absolute;display:none;border:4px solid #fff;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}
+.inset .it{position:absolute;left:10px;top:8px;background:#1F3D36;color:#fff;font-weight:800;font-size:23px;padding:4px 10px;border-radius:8px}
+.inset .ib{position:absolute;left:10px;right:10px;bottom:8px;text-align:center;color:#fff;font-weight:800;font-size:22px;padding:6px 8px;border-radius:8px}
+.big{position:absolute;left:18px;top:16px;font-weight:900;font-size:34px;color:#fff;padding:8px 16px;border-radius:12px;display:none}
+.sub2{position:absolute;left:18px;top:78px;font-weight:700;font-size:23px;color:#1F3D36;background:rgba(255,255,255,.85);padding:5px 12px;border-radius:9px;display:none}
+body.still .wrap{padding:0;max-width:none}
+body.still h1,body.still .lead,body.still .ctrl,body.still .views,body.still .state,body.still .note,body.still .hint{display:none}
+body.still .stage{border-radius:0;border:0;height:100vh;min-height:0}
+body.still .lbl span{font-size:24px;padding:7px 14px;border-radius:11px}
+body.still .inset,body.still .big,body.still .sub2{display:block}
+@media (max-width:560px){.ctrl{grid-template-columns:1fr}}
+@media (max-width:700px){.stage{height:66vh;min-height:460px}.hint{display:none}.lbl span{font-size:12px;padding:3px 7px}.lbl.i span::after{margin-left:3px}.info.below{position:static;max-width:none;margin-top:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);border:1px solid var(--line);background:var(--card);color:var(--ink)}.info.below h3{color:var(--ink)}.hint{right:12px;font-size:11px}.badge{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/guide/frost-free-hydrant-winter/">‹ 부동전 글로 돌아가기</a><a class="brand" href="/"><img src="/logo.svg" alt="">내집홈케어</a></div>
+  <h1>부동전, 속은 이렇게 생겼어요</h1>
+  <p class="lead">앞쪽 절반을 잘라 낸 3D 모형이에요. 위쪽 <b>퇴수 밸브(상부 핸들)</b>와 옆에 달린 <b>수도꼭지</b>를 따로 열고 잠가 보세요. 모형의 <b>핸들과 꼭지를 직접 눌러</b> 열고 잠글 수 있고, 이름표를 누르면 꼭 알아 둘 점이 나와요.</p>
+  <div class="stage" id="stage">
+    <div class="big" id="big"></div>
+    <div class="sub2" id="sub2"></div>
+    <div class="inset" id="inset"><div class="it">하부 본체 확대</div><div class="ib" id="ib"></div></div>
+    <div class="hint">👆 핸들·꼭지를 눌러 열고 잠그기 · 이름표 ⓘ 누르면 설명 · 드래그로 돌리기</div>
+    <div class="info" id="info"><button class="x" id="infoX" aria-label="닫기">×</button><div id="infoBody"></div></div>
+    <div class="badge">내집홈케어 · 3D 모형</div>
+  </div>
+  <div class="ctrl">
+    <div class="grp"><div class="gt">① 퇴수 밸브(상부 핸들)</div><div class="row"><button id="hOpen">열기</button><button id="hClose" class="c">끝까지 잠그기</button></div><div class="gs">땅속 하부 본체를 열고 닫아요. 잠그면 몸통 물이 퇴수구멍으로 빠져요.</div></div>
+    <div class="grp"><div class="gt">② 수도꼭지</div><div class="row"><button id="fOpen">열기</button><button id="fClose" class="c">잠그기</button></div><div class="gs">평소 물을 틀고 잠그는 꼭지예요.</div></div>
+  </div>
+  <div class="views"><button id="zoomBtn">🔍 하부 본체 가까이</button><button id="topBtn">🔍 위쪽 가까이</button><button id="viewBtn">처음 각도로</button></div>
+  <div class="state" id="state"></div>
+  <p class="note">이해를 돕기 위한 모형이에요. 몸통 굵기는 잘 보이게 실제보다 굵게 그렸고, 제품마다 핸들 모양·퇴수구멍 위치·속 부속이 조금씩 다릅니다.</p>
+</div>
+<script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const qs=new URLSearchParams(location.search);
+const STILL=qs.has('still');
+if(STILL) document.body.classList.add('still');
+// h: 퇴수 밸브(상부 핸들) 1=open, f: 수도꼭지 1=open
+let H=qs.has('h')?+qs.get('h'):0, F=qs.has('f')?+qs.get('f'):1;
+
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:STILL});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.localClippingEnabled=true;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+stage.prepend(renderer.domElement);
+
+const scene=new THREE.Scene();scene.background=new THREE.Color('#E9E5DA');
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+
+const camera=new THREE.PerspectiveCamera(30,1,0.1,200);
+const HOME={pos:new THREE.Vector3(15,5.5,46),tgt:new THREE.Vector3(0.6,-1.0,0)};
+camera.position.copy(HOME.pos);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.copy(HOME.tgt);controls.enableDamping=true;controls.minDistance=5;controls.maxDistance=70;
+controls.maxPolarAngle=Math.PI*0.62;controls.minAzimuthAngle=-0.35;controls.maxAzimuthAngle=1.25;
+
+scene.add(new THREE.HemisphereLight('#ffffff','#8a7a66',0.55));
+const sun=new THREE.DirectionalLight('#fff6e8',1.6);sun.position.set(8,18,14);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-10,right:10,top:12,bottom:-16,near:1,far:60});sun.shadow.bias=-0.0006;scene.add(sun);
+
+// 1 unit ≈ 10cm (몸통·부속 굵기는 과장)
+const FROST=-6.0, VALVE_Y=-11.0, TOP=8.0;
+const cut=[new THREE.Plane(new THREE.Vector3(0,0,-1),0)];
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+function rnd(s){let x=Math.sin(s)*10000;return x-Math.floor(x);}
+
+// ---------- ground ----------
+const W=12,HH=14,D=6,FZ=-1.05;
+const faceTex=canvasTex(1200,1400,(g,w,h)=>{const py=y=>(-y)/HH*h,px=x=>(x+W/2)/W*w;
+ let gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#8a6a4c');gr.addColorStop(.5,'#7a5a3e');gr.addColorStop(1,'#6a4c33');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ for(let i=0;i<9000;i++){const x=rnd(i)*w,y=rnd(i+.5)*h,r=rnd(i+.7)*2.2+.4;g.fillStyle=`rgba(${40+rnd(i+.1)*60|0},${28+rnd(i+.2)*40|0},${18+rnd(i+.3)*20|0},${.25+rnd(i+.9)*.4})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+ for(let i=0;i<900;i++){const x=rnd(i*3.1)*w,y=rnd(i*7.7)*h,r=rnd(i*1.3)*5+2;g.fillStyle=`rgba(${150+rnd(i)*50|0},${125+rnd(i*2)*40|0},${100+rnd(i*5)*30|0},.55)`;g.beginPath();g.ellipse(x,y,r,r*.7,rnd(i)*3,0,7);g.fill();}
+ let fg=g.createLinearGradient(0,0,0,py(FROST));fg.addColorStop(0,'rgba(225,238,245,.55)');fg.addColorStop(.75,'rgba(215,232,242,.32)');fg.addColorStop(1,'rgba(215,232,242,.06)');g.fillStyle=fg;g.fillRect(0,0,w,py(FROST));
+ g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.6;
+ for(let i=0;i<420;i++){const x=rnd(i*11.3)*w,y=Math.pow(rnd(i*5.9),1.7)*py(FROST),s=rnd(i*2.2)*9+3;g.globalAlpha=.35+rnd(i)*.5;for(let k=0;k<3;k++){const a=k*Math.PI/3+rnd(i);g.beginPath();g.moveTo(x-Math.cos(a)*s,y-Math.sin(a)*s);g.lineTo(x+Math.cos(a)*s,y+Math.sin(a)*s);g.stroke();}}
+ g.globalAlpha=1;
+ const gx0=px(-2.4),gx1=px(2.8),gy0=py(-9.4),gy1=py(-13.2);g.fillStyle='rgba(60,50,40,.35)';g.fillRect(gx0,gy0,gx1-gx0,gy1-gy0);
+ for(let i=0;i<560;i++){const x=gx0+rnd(i*4.4)*(gx1-gx0),y=gy0+rnd(i*9.1)*(gy1-gy0),r=rnd(i*3.3)*9+6;const c=150+rnd(i*8)*70|0;g.fillStyle=`rgb(${c},${c-6},${c-14})`;g.beginPath();g.ellipse(x,y,r,r*.75,rnd(i)*3,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1;g.stroke();}
+ g.setLineDash([22,14]);g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=5;g.beginPath();g.moveTo(0,py(FROST));g.lineTo(w,py(FROST));g.stroke();
+ g.setLineDash([]);const rx=px(-5.55);g.fillStyle='rgba(255,255,255,.85)';g.fillRect(rx-4,py(-0.25)+4,8,py(-12.5)-py(-0.25));
+ for(let d=0;d<=12;d++){const y=py(-d-0.25);const L=d%5===0?44:22;g.fillStyle='#1F3D36';g.fillRect(rx,y-2,L,4);}
+ g.font='900 60px "Noto Sans KR","Noto Sans CJK KR",sans-serif';g.textBaseline='middle';
+ for(const [d,t] of [[5,'50cm'],[10,'1m']]){const y=py(-d-0.25);const tw=g.measureText(t).width;g.fillStyle='rgba(255,255,255,.9)';g.fillRect(rx+52,y-36,tw+20,72);g.fillStyle='#1F3D36';g.fillText(t,rx+62,y+2);}
+});
+const soilSide=new THREE.MeshStandardMaterial({color:'#7a5c40',roughness:1});
+const paveTex=canvasTex(1024,512,(g,w,h)=>{g.fillStyle='#b9b4aa';g.fillRect(0,0,w,h);const cw=128,ch=128;for(let y=0;y<h;y+=ch)for(let x=0;x<w;x+=cw){const v=175+rnd(x*.13+y*.71)*30|0;g.fillStyle=`rgb(${v},${v-3},${v-9})`;g.fillRect(x+3,y+3,cw-6,ch-6);}});
+paveTex.wrapS=paveTex.wrapT=THREE.RepeatWrapping;paveTex.repeat.set(3,1.5);
+const paveCut=new THREE.MeshStandardMaterial({color:'#9d978c',roughness:.9});
+const soil=new THREE.Mesh(new THREE.BoxGeometry(W,HH,D),[soilSide,soilSide,soilSide,soilSide,new THREE.MeshStandardMaterial({map:faceTex,roughness:1}),soilSide]);
+soil.position.set(0,-HH/2-0.25,FZ-D/2);soil.receiveShadow=true;scene.add(soil);
+const pave=new THREE.Mesh(new THREE.BoxGeometry(W,0.25,D),[paveCut,paveCut,new THREE.MeshStandardMaterial({map:paveTex,roughness:.85}),paveCut,paveCut,paveCut]);
+pave.position.set(0,-0.125,FZ-D/2);pave.receiveShadow=true;scene.add(pave);
+
+// ---------- materials ----------
+const steel=new THREE.MeshPhysicalMaterial({color:'#d9dde0',metalness:1,roughness:.22,clearcoat:.4,clippingPlanes:cut,side:THREE.DoubleSide,clipShadows:true});
+const steelIn=new THREE.MeshStandardMaterial({color:'#c9ced2',metalness:.55,roughness:.4,clippingPlanes:cut,side:THREE.DoubleSide});
+const brass=new THREE.MeshPhysicalMaterial({color:'#c8964a',metalness:1,roughness:.3,clearcoat:.3,clippingPlanes:cut,side:THREE.DoubleSide});
+const brassSolid=new THREE.MeshPhysicalMaterial({color:'#c8964a',metalness:1,roughness:.3,clearcoat:.3});
+const chrome=new THREE.MeshPhysicalMaterial({color:'#eef1f3',metalness:1,roughness:.12,clearcoat:.8});
+const knobMat=new THREE.MeshPhysicalMaterial({color:'#2f5fc4',roughness:.25,clearcoat:.7});
+const pvc=new THREE.MeshStandardMaterial({color:'#e8e4da',roughness:.6});
+const rubber=new THREE.MeshStandardMaterial({color:'#1b1b1b',roughness:.8});
+const whitePl=new THREE.MeshStandardMaterial({color:'#f4f3ee',roughness:.45});
+const rodMat=new THREE.MeshPhysicalMaterial({color:'#9aa1a6',metalness:1,roughness:.35});
+const springMat=new THREE.MeshPhysicalMaterial({color:'#cfd4d8',metalness:1,roughness:.25});
+const waterMat=new THREE.MeshPhysicalMaterial({color:'#3a93d8',roughness:.1,transparent:true,opacity:.62,clippingPlanes:cut,side:THREE.DoubleSide,depthWrite:false});
+const streamMat=new THREE.MeshPhysicalMaterial({color:'#6fb6ea',roughness:.05,transparent:true,opacity:.7,depthWrite:false});
+
+const hyd=new THREE.Group();scene.add(hyd);
+function add(geo,mat,x,y,z,parent=hyd){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+const C=(rt,rb,h,seg=64,open=false)=>new THREE.CylinderGeometry(rt,rb,h,seg,1,open);
+
+// 몸통
+const CB=VALVE_Y+1.0;
+add(C(0.6,0.6,TOP-CB,96,true),steel,0,(TOP+CB)/2,0);
+add(C(0.53,0.53,TOP-CB,96,true),steelIn,0,(TOP+CB)/2,0);
+add(C(0.66,0.66,0.3),steel,0,TOP+0.05,0);            // 위 마개
+add(C(0.8,0.8,0.14),steel,0,0.07,0);                  // 바닥 칼라
+// 위쪽 황동 T 본체
+const TB=TOP+0.2;
+add(C(0.42,0.42,1.3,48),brassSolid,0,TB+0.65,0);
+const boss=add(C(0.3,0.3,0.6,32),brassSolid,0.55,TB+0.55,0);boss.rotation.z=Math.PI/2;
+const hexTop=add(C(0.36,0.36,0.3,6),brassSolid,0,TB+1.45,0);
+const spindle=add(C(0.1,0.1,0.5,16),brassSolid,0,TB+1.8,0);
+// 퇴수 밸브 손잡이(별 모양 놉)
+const knob=new THREE.Group();knob.position.set(0,TB+2.05,0);hyd.add(knob);
+add(C(0.62,0.62,0.28,48),knobMat,0,0,0,knob);
+for(let i=0;i<6;i++){const a=i/6*Math.PI*2;add(C(0.2,0.2,0.28,20),knobMat,Math.cos(a)*0.66,0,Math.sin(a)*0.66,knob);}
+add(C(0.25,0.25,0.12,24),knobMat,0,0.2,0,knob);
+// 수도꼭지(옆에 따로 달림)
+const FX=0.85,FY=TB+0.55;
+const nip=add(C(0.2,0.2,0.5,24),chrome,FX+0.1,FY,0);nip.rotation.z=Math.PI/2;
+add(C(0.3,0.3,0.7,32),chrome,FX+0.65,FY,0).rotation.z=Math.PI/2;
+add(C(0.18,0.2,0.4,24),chrome,FX+0.65,FY+0.45,0);
+const fSpCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(FX+0.95,FY,0),new THREE.Vector3(FX+1.45,FY-0.05,0),new THREE.Vector3(FX+1.7,FY-0.3,0),new THREE.Vector3(FX+1.75,FY-0.65,0)]);
+add(new THREE.TubeGeometry(fSpCurve,30,0.2,20,false),chrome,0,0,0,scene);
+const fLever=new THREE.Group();fLever.position.set(FX+0.65,FY+0.7,0);scene.add(fLever);
+add(new THREE.BoxGeometry(1.3,0.16,0.26),knobMat,0.6,0,0,fLever);
+add(C(0.16,0.16,0.3,20),chrome,0,0,0,fLever);
+const SPOUT=new THREE.Vector3(FX+1.75,FY-0.7,0);
+
+// 하부 본체(황동) — 철심 아래 피스톤·스프링·화살촉 패킹
+const BB=VALVE_Y-1.3, BT=VALVE_Y+1.0;
+add(C(0.75,0.75,BT-BB,96,true),brass,0,(BB+BT)/2,0);
+add(C(0.75,0.6,0.25,96,true),brass,0,BT+0.12,0);
+add(C(0.42,0.42,0.6,48,true),brass,0,BB-0.3,0);       // 아래 수나사 쪽
+const seatRing=new THREE.Mesh(new THREE.TorusGeometry(0.6,0.08,12,48),brass);seatRing.rotation.x=Math.PI/2;seatRing.position.y=BB+0.05;hyd.add(seatRing);
+// 퇴수구멍
+const DRAIN_Y=VALVE_Y+0.35;
+const hole=new THREE.Mesh(new THREE.CircleGeometry(0.09,24),new THREE.MeshBasicMaterial({color:'#2a1c10'}));
+hole.position.set(Math.cos(-0.35)*0.76,DRAIN_Y,Math.sin(-0.35)*0.76);hole.lookAt(hole.position.clone().multiplyScalar(2).setY(DRAIN_Y));scene.add(hole);
+// 급수관: 아래 엘보 → 옆으로 PVC
+const EL_Y=BB-0.9;
+add(C(0.34,0.34,0.5,32),brassSolid,0,BB-0.75,0,scene);
+const elb=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.3,20,32,Math.PI/2),pvc);elb.position.set(-0.5,EL_Y,0);elb.rotation.z=-Math.PI/2;scene.add(elb);
+const elbow=new THREE.Mesh(new THREE.SphereGeometry(0.36,24,16),pvc);elbow.position.set(0,EL_Y-0.2,0);scene.add(elbow);
+const pipe=add(C(0.3,0.3,4.4,32),pvc,-2.8,EL_Y-0.5,0,scene);pipe.rotation.z=Math.PI/2;
+// 자갈
+const peb=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.17,1),new THREE.MeshStandardMaterial({color:'#a9a397',roughness:.9}),200);const M=new THREE.Matrix4();let pi=0;
+for(let i=0;i<500&&pi<200;i++){const x=-2.4+rnd(i*1.7)*5.2,y=-13.2+rnd(i*2.9)*3.8,z=FZ-0.05+rnd(i*5.3)*0.35;if(Math.abs(x)<0.9&&y>-13.0)continue;if(x<-0.4&&Math.abs(y-(EL_Y-0.5))<0.4)continue;const s=0.7+rnd(i*9.9)*0.9;M.compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(i)*3,rnd(i*2)*3,0)),new THREE.Vector3(s,s*.8,s));peb.setMatrixAt(pi++,M);}
+peb.count=pi;peb.castShadow=true;scene.add(peb);
+
+// 움직이는 부품
+const rodG=new THREE.Group();hyd.add(rodG);       // 철심 + 화살촉 패킹 (핸들 따라 오르내림)
+const ROD_BOT=VALVE_Y-0.05;
+add(C(0.08,0.08,TB+0.9-ROD_BOT,16),rodMat,0,(TB+0.9+ROD_BOT)/2,0,rodG);
+const cone=add(new THREE.ConeGeometry(0.3,0.42,32),whitePl,0,ROD_BOT-0.12,0,rodG);cone.rotation.x=Math.PI; // 뾰족한 쪽이 아래
+add(C(0.3,0.3,0.14,32),whitePl,0,ROD_BOT+0.13,0,rodG);
+const pistonG=new THREE.Group();hyd.add(pistonG);  // 피스톤(O링) — 스프링이 밀어 올림
+add(C(0.62,0.62,0.6,48),whitePl,0,0,0,pistonG);
+for(const yy of [-0.14,0.14]){const o=new THREE.Mesh(new THREE.TorusGeometry(0.63,0.06,12,48),rubber);o.rotation.x=Math.PI/2;o.position.y=yy;pistonG.add(o);}
+const springPts=[];for(let i=0;i<=200;i++){const t=i/200;springPts.push(new THREE.Vector3(Math.cos(t*Math.PI*2*6)*0.45,t,Math.sin(t*Math.PI*2*6)*0.45));}
+const spring=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(springPts),400,0.05,8,false),springMat);spring.castShadow=true;hyd.add(spring);
+// 위치값: 잠금(h=0) → 피스톤 아래(퇴수구멍 아래, 구멍 열림), 열림(h=1) → 피스톤이 퇴수구멍을 막음
+const P_CLOSED=VALVE_Y-0.45, P_OPEN=DRAIN_Y;
+const ROD_CLOSED=P_CLOSED-ROD_BOT+0.3+0.12+0.02, ROD_OPEN=ROD_CLOSED+1.0;
+
+// 물
+const wGeo=C(0.5,0.5,1,64,true);wGeo.translate(0,0.5,0);const water=new THREE.Mesh(wGeo,waterMat);hyd.add(water);
+const wCap=new THREE.Mesh(new THREE.RingGeometry(0.1,0.5,48),waterMat);wCap.rotation.x=-Math.PI/2;hyd.add(wCap);
+const wLow=new THREE.Mesh(C(0.68,0.68,1,64,false),waterMat);hyd.add(wLow);
+const WT=TB+0.6;
+const stCurve=new THREE.CatmullRomCurve3([SPOUT.clone(),SPOUT.clone().add(new THREE.Vector3(0.08,-1.5,0)),new THREE.Vector3(SPOUT.x+0.25,4,0),new THREE.Vector3(SPOUT.x+0.45,0.05,0.1)]);
+const stream=new THREE.Mesh(new THREE.TubeGeometry(stCurve,60,0.16,16,false),streamMat);scene.add(stream);
+const puddle=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshPhysicalMaterial({color:'#7fb9e0',transparent:true,opacity:.45,roughness:.05}));puddle.rotation.x=-Math.PI/2;puddle.position.set(SPOUT.x+0.45,0.02,-0.2);scene.add(puddle);
+const drops=[];for(let i=0;i<46;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(0.09,12,8),streamMat);d.userData.p=rnd(i*7.1);scene.add(d);drops.push(d);}
+// 공기 들어가는 표시(수도꼭지 열어 둔 채 퇴수할 때)
+const airMat=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.85});
+const airs=[];for(let i=0;i<8;i++){const a=new THREE.Mesh(new THREE.SphereGeometry(0.07,10,8),airMat);a.userData.p=i/8;scene.add(a);airs.push(a);}
+const arrMat=new THREE.MeshBasicMaterial({color:'#2f86c9'});
+const arrows=[];for(let i=0;i<4;i++){const a=new THREE.Mesh(new THREE.ConeGeometry(0.18,0.4,16),arrMat);a.rotation.z=-Math.PI/2;scene.add(a);arrows.push(a);}
+
+// ---------- labels ----------
+const INFO={
+ '퇴수 밸브(상부 핸들)':{t:'퇴수 밸브(상부 핸들)',b:['땅속 하부 본체를 열고 닫는 손잡이예요. 철심을 통해 맨 아래 피스톤을 눌러 물을 막아요.','<b>끝까지</b> 잠가야 퇴수구멍이 제대로 열려 몸통 물이 빠져요. 반쯤 잠그면 물만 멈추고 몸통에 물이 남아 얼 수 있어요.','핸들이 헛돌거나 끝까지 안 내려가면 철심·속 부속 문제일 수 있어요.'],tip:'겨울에는 이 핸들을 끝까지 잠가 두세요.',act:'h'},
+ '수도꼭지':{t:'수도꼭지',b:['평소 물을 틀고 잠그는 꼭지예요. 부동전 위 T자 본체 옆에 따로 달려 있어요.','제품 설명서는 겨울에 수도꼭지를 열어 둔 채 상부 핸들로만 쓰라고 안내해요. 꼭지로 공기가 들어가야 몸통 물이 잘 빠져요.','호스·물총을 꽂아 두면 호스 속 물이 얼어 꼭지가 막힐 수 있어요. 겨울엔 빼 두세요.'],tip:'겨울: 퇴수 밸브 잠금 + 수도꼭지 열어 둠',act:'f'},
+ '몸통(보온 파이프)':{t:'몸통(보온 파이프)',b:['땅 위에서 얼지 않는 깊이까지 내려가는 관이에요. 안에 철심이 지나가요.','퇴수 밸브를 잠그면 이 안이 비어야 정상이에요. 비어 있으니 얼 물이 없어요.','땅 위로 나온 부분은 보온재나 헌 옷으로 감싸고, 젖지 않게 비닐로 한 번 더 덮어요. 젖은 보온재는 오히려 차가워져요.']},
+ '철심(작동봉)':{t:'철심(작동봉)',b:['위 핸들과 땅속 피스톤을 잇는 긴 쇠막대예요. 핸들을 돌리면 오르내려요.','끝에 달린 화살촉 패킹으로 피스톤을 눌러 물을 막아요.','휘거나 녹슬면 핸들이 헛돌거나 끝까지 안 잠길 수 있어요.']},
+ '겨울에 땅이 어는 깊이':{t:'겨울에 땅이 어는 깊이(동결심도)',b:['한겨울에 흙 속 물기까지 얼어붙는 구간이에요. 이 구간을 지나는 관에 물이 차 있으면 얼면서 부피가 늘어 터질 수 있어요.','<b>지역별로 얼마나 깊이 얼까요?</b> 전국 국도 89곳을 실제로 잰 조사(1991~2006년 가장 깊었던 값)에서 <b>경기 중남부·충청·전북은 40~70cm</b>, <b>경기 북부·충북 내륙(가평·연천·제천 등)은 약 120cm</b>, <b>강원 인제·홍천·평창은 150cm 이상</b>이었어요.','이 값은 포장도로 아래에서 잰 것이라 맨땅보다 깊게 나온 편이에요. 같은 지역이라도 그늘진 곳은 더 깊이 얼어요.','모형 왼쪽 눈금은 경기 남부 기준 예시예요(약 60cm까지 얼고, 하부 본체는 1m 남짓).'],tip:'부동전 몸통이 바로 이 구간을 지나가요. 그래서 잠글 때 몸통을 비워야 해요.',src:'출처: 김영진·홍승서(2009), 한국지반환경공학회 논문집 10권 4호(국도 동결지수와 동결깊이 관계 연구)'},
+ '얼지 않는 깊이':{t:'얼지 않는 깊이 — 얼마나 묻어야 하나요?',b:['물을 막는 <b>하부 본체(퇴수구멍 포함)</b>가 그 지역에서 가장 깊이 어는 깊이보다 <b>아래</b>에 있어야 해요. 잠근 뒤 물이 남는 곳이 거기라서요.','<b>설치하는 분께</b> — 상수도시설기준은 급수관 같은 작은 관을 흙덮기 <b>0.8m 이상</b>으로 묻도록 하고 있어요. 경기 남부(평택·오산·수원)라면 하부 본체를 <b>최소 80cm보다 깊게</b>, 경기 북부·충북 내륙은 <b>120cm보다 깊게</b>, 강원 산간은 그보다 더 깊게 잡는 편이 안전해요. 부동전은 800·1000·1200 같은 길이로 나오니 땅 위로 나올 높이까지 더해 길이를 고르세요.','퇴수구멍 둘레는 자갈로 채워 빠진 물이 스며들게 하고, 콘크리트로 덮지 마세요.','<b>쓰는 분께</b> — 해마다 같은 부동전이 얼거나, 끝까지 잠가도 아래쪽이 얼면 얕게 묻혔을 수 있어요. 땅을 파서 깊이를 다시 맞춰야 해요.'],tip:'기준: 하부 본체는 우리 지역 최대 동결깊이 + 여유 아래',src:'출처: 청주시 수도정비기본계획 제2장(상수도시설기준 인용 "급수관 등의 소형관 토피 0.8m 이상"), 김영진·홍승서(2009)'},
+ '하부 본체':{t:'하부 본체',b:['물을 막고, 잠글 때 몸통 물을 빼는 부분이에요. 얼지 않는 깊이에 묻혀 있어요.','안에 화살촉 패킹·피스톤(O링)·스프링이 들어 있고, 옆에 퇴수구멍이 있어요.','속 부속이 낡으면 끝까지 잠가도 물이 나오거나, 퇴수구멍으로 물이 계속 새요. 이때는 땅을 파서 부동전을 고치거나 통째로 바꿔야 해요.'],tip:'잠가도 물이 멈추지 않으면 업체 점검이 필요해요.'},
+ '퇴수구멍':{t:'퇴수구멍',b:['하부 본체 옆에 난 작은 구멍이에요. 불량이 아니라 일부러 뚫어 둔 구멍이에요.','퇴수 밸브를 잠그면 열려서 몸통 물이 땅속으로 빠지고, 열면 피스톤 O링이 막아요.','주변이 콘크리트·진흙으로 막히면 빠진 물이 갈 곳이 없어 몸통에 물이 남아요.'],tip:'부동전 주변 땅이 늘 젖어 있다면 이 구멍으로 물이 계속 새는 신호일 수 있어요.'},
+ '자갈층':{t:'자갈층',b:['퇴수구멍으로 빠진 물이 스며드는 자리예요.','하부 본체 주변을 물이 잘 빠지는 흙이나 자갈로 채워 두면 물이 고이지 않아요.','물이 고이면 몸통 물이 덜 빠지고, 부동전 주변이 늘 질척거려요.']},
+ '급수관':{t:'급수관',b:['수도 본관에서 부동전 하부 본체로 물을 보내는 관이에요.','이 관에는 늘 물이 차 있어요. 그래서 얼지 않는 깊이로 묻혀 있어야 해요.','하부 본체 아래 엘보로 이어지는 경우가 많아요.']},
+ '화살촉 패킹':{t:'화살촉 패킹',b:['철심 끝에 달린 뾰족한 패킹이에요. 잠글 때 피스톤 가운데를 눌러 물길을 막아요.','열면 물 압력에 떠올라 물길이 열려요. 물이 한쪽으로만 흐르게 하는 체크밸브 역할도 해요.','누수탐지 때 부동전으로 공기를 넣으면 이 패킹이 물길을 막아 버려요. 그래서 패킹을 빼고 압력검사를 해요.']},
+ '피스톤(O링)':{t:'피스톤(O링)',b:['스프링 위에 얹힌 마개예요. 물을 쓸 때는 올라가서 O링으로 퇴수구멍을 막아요.','잠글 때는 아래로 눌려 퇴수구멍이 열려요.','O링이 닳으면 물을 쓰는 중에도 퇴수구멍으로 물이 새요.']},
+ '스프링':{t:'스프링',b:['피스톤을 위로 밀어 올리는 스프링이에요.','스프링이 녹슬거나 부러져 피스톤이 제자리에 못 오면 퇴수구멍으로 물이 계속 새요.'],tip:'잠가도, 열어도 주변이 젖는다면 속 부속 고장일 수 있어요.'},
+};
+let MOB=false;
+const L=[
+ {txt:'퇴수 밸브(상부 핸들)',p:()=>MOB?new THREE.Vector3(-5.0,TB+1.2,0):STILL?new THREE.Vector3(1.0,TB+3.0,0):new THREE.Vector3(-3.2,TB+2.1,0)},
+ {txt:'수도꼭지',p:()=>MOB?new THREE.Vector3(FX+3.2,FY-1.0,0):STILL?new THREE.Vector3(FX+3.4,FY+0.2,0):new THREE.Vector3(FX+3.6,FY+1.4,0)},
+ {txt:'몸통(보온 파이프)',p:()=>MOB?new THREE.Vector3(3.4,3.0,0):new THREE.Vector3(2.4,2.6,0)},
+ {txt:'철심(작동봉)',p:()=>MOB?new THREE.Vector3(-3.6,-8.6,0):new THREE.Vector3(1.8,-8.2,0)},
+ {txt:'겨울에 땅이 어는 깊이',p:()=>new THREE.Vector3(-3.7,-2.6,FZ),cls:'w'},
+ {txt:'얼지 않는 깊이',p:()=>new THREE.Vector3(3.6,FROST-0.55,FZ),cls:'w'},
+ {txt:'하부 본체',p:()=>MOB?new THREE.Vector3(-4.0,VALVE_Y+0.0,0):new THREE.Vector3(-2.3,VALVE_Y-0.9,0)},
+ {txt:'퇴수구멍',p:()=>MOB?new THREE.Vector3(3.6,DRAIN_Y-0.3,0):new THREE.Vector3(2.5,DRAIN_Y+0.5,0),cls:'t'},
+ {txt:'급수관',p:()=>MOB?new THREE.Vector3(-4.2,EL_Y-0.4,0):new THREE.Vector3(-3.4,EL_Y-1.3,0)},
+ {txt:'자갈층',p:()=>MOB?new THREE.Vector3(3.6,-12.8,FZ):new THREE.Vector3(2.9,-13.0,FZ)},
+];
+const LZ=[ // 확대에서만
+ {txt:'화살촉 패킹',p:()=>new THREE.Vector3(-0.95,Math.min(rodG.position.y+ROD_BOT+0.45,VALVE_Y+1.0),0.1)},
+ {txt:'피스톤(O링)',p:()=>new THREE.Vector3(-1.05,pistonG.position.y-0.1,0.1)},
+ {txt:'스프링',p:()=>new THREE.Vector3(-0.95,pistonG.position.y-0.85,0.1)},
+ {txt:'퇴수구멍',p:()=>new THREE.Vector3(1.05,DRAIN_Y,0),cls:'t'},
+];
+function mk(o){const d=document.createElement('div');d.className='lbl '+(o.cls||'')+(STILL?'':' i');if(!STILL)d.onclick=e=>{e.stopPropagation();showInfo(o.txt,d);};d.innerHTML='<span>'+o.txt+'</span>';stage.appendChild(d);o.el=d;}
+L.forEach(mk);LZ.forEach(mk);
+
+// ---------- UI ----------
+const stateEl=document.getElementById('state'),big=document.getElementById('big'),sub2=document.getElementById('sub2');
+function refresh(){
+ for(const [id,on] of [['hOpen',H===1],['hClose',H===0],['fOpen',F===1],['fClose',F===0]]) document.getElementById(id).classList.toggle('on',on);
+ let t;
+ if(H===1&&F===1) t='<b>물을 쓸 때</b> — 퇴수 밸브를 열면 철심이 올라가고, 스프링과 물 압력이 피스톤을 밀어 올려요. 피스톤 O링이 <b>퇴수구멍을 막고</b>, 화살촉 패킹이 떠서 물길이 열려 몸통을 타고 올라와 수도꼭지로 나옵니다.';
+ else if(H===1&&F===0) t='<b>퇴수 밸브는 열고 수도꼭지만 잠근 상태</b> — 몸통 안에 물이 가득 차 있어요. 따뜻한 계절에는 이렇게 두고 수도꼭지로만 쓰지만, <b>겨울에는 이대로 두면 땅 위 부분이 얼 수 있어요.</b>';
+ else if(H===0&&F===1) t='<b>겨울에 잠글 때(권장)</b> — 퇴수 밸브를 끝까지 잠그면 철심이 화살촉 패킹으로 피스톤을 눌러 내려 물을 막고, 피스톤 위로 <b>퇴수구멍이 열려</b> 몸통 물이 땅속으로 빠져요. 수도꼭지를 열어 두면 그리로 공기가 들어가 물이 잘 빠집니다. 제품 설명서도 겨울에는 수도꼭지를 열어 둔 채 상부 핸들로만 쓰라고 안내해요.';
+ else t='<b>둘 다 잠근 상태</b> — 퇴수구멍은 열리지만 위가 막혀 있어 공기가 잘 안 들어가요. 물이 더디게 빠지거나 덜 빠질 수 있어요. 겨울에는 수도꼭지를 열어 두는 편이 안전합니다.';
+ stateEl.innerHTML=t;if(typeof syncAct==='function')syncAct();
+ const T=H===1&&F===1?['물을 쓸 때','#1F3D36','퇴수 밸브 열림 · 수도꼭지 열림']:H===0&&F===1?['겨울에 잠글 때','#A8472A','퇴수 밸브 잠금 · 꼭지 열어 둠']:H===1?['수도꼭지만 잠근 상태','#1F3D36','퇴수 밸브 열림 · 수도꼭지 잠금']:['둘 다 잠근 상태','#A8472A','퇴수 밸브 잠금 · 수도꼭지 잠금'];
+ big.textContent=T[0];big.style.background=T[1];sub2.textContent=T[2];
+}
+document.getElementById('hOpen').onclick=()=>{H=1;refresh();};
+document.getElementById('hClose').onclick=()=>{H=0;refresh();};
+document.getElementById('fOpen').onclick=()=>{F=1;refresh();};
+document.getElementById('fClose').onclick=()=>{F=0;refresh();};
+document.getElementById('zoomBtn').onclick=()=>{camera.position.set(3.4,-9.0,7.6);controls.target.set(0.2,-11.0,0);};
+document.getElementById('topBtn').onclick=()=>{camera.position.set(4.5,10.5,10);controls.target.set(1.2,TB+0.6,0);};
+document.getElementById('viewBtn').onclick=()=>{camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);};
+refresh();
+
+const infoEl=document.getElementById('info'),infoBody=document.getElementById('infoBody');
+let selEl=null;
+function showInfo(key,el,noScroll){const d=INFO[key];if(!d)return;
+ if(selEl)selEl.classList.remove('sel');selEl=el;if(el)el.classList.add('sel');
+ let act='';
+ if(d.act==='h')act=`<div class="act"><button data-a="h1">열기</button><button data-a="h0" class="c">끝까지 잠그기</button></div>`;
+ if(d.act==='f')act=`<div class="act"><button data-a="f1">열기</button><button data-a="f0" class="c">잠그기</button></div>`;
+ infoBody.innerHTML=`<h3>${d.t}</h3><ul>${d.b.map(x=>'<li>'+x+'</li>').join('')}</ul>${d.tip?'<div class="tip">'+d.tip+'</div>':''}${d.src?'<div class="src">'+d.src+'</div>':''}${act}`;
+ infoBody.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a[0]==='h')H=+a[1];else F=+a[1];refresh();});
+ syncAct();infoEl.classList.add('show');
+ if(matchMedia('(max-width:700px)').matches){if(!infoEl.classList.contains('below')){infoEl.classList.add('below');stage.after(infoEl);}if(!noScroll)infoEl.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+function syncAct(){document.getElementById('infoBody').querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a;b.classList.toggle('on',(a[0]==='h'?H:F)===+a[1]);});}
+document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');if(selEl)selEl.classList.remove('sel');selEl=null;};
+// 터치로 핸들·꼭지 열고 잠그기
+const hitMat=new THREE.MeshBasicMaterial({visible:false});
+const hitKnob=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.0,0.9,16),hitMat);knob.add(hitKnob);
+const hitTap=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.9,1.0),hitMat);hitTap.position.set(FX+1.15,FY+0.25,0);scene.add(hitTap);
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let down=null;
+function pick(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
+ const hit=ray.intersectObjects([hitKnob,hitTap],false)[0];return hit?hit.object:null;}
+renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};});
+let lastT=0;renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;if(performance.now()-lastT<400){down=null;return;}lastT=performance.now();const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(mv>8)return;
+ const o=pick(e);if(o===hitKnob){H=H?0:1;refresh();showInfo('퇴수 밸브(상부 핸들)',L[0].el,true);used=true;}else if(o===hitTap){F=F?0:1;refresh();showInfo('수도꼭지',L[1].el,true);used=true;}});
+renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;renderer.domElement.style.cursor=pick(e)?'pointer':'';});
+let used=false;
+const taps=[0,1].map(()=>{const d=document.createElement('div');d.className='tap';stage.appendChild(d);return d;});
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=!STILL&&w<560;if(MOB&&!was){HOME.tgt.set(0.4,-1.9,0);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=STILL?(w/h<1?30:26):(w/h<0.8?31:30);camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage);resize();
+const insCam=new THREE.PerspectiveCamera(30,1,0.1,100);insCam.position.set(3.0,-9.4,7.4);insCam.lookAt(0.15,-11.15,0);
+
+let h=H,f=F,level=H,tt=0;const clock=new THREE.Clock();
+function place(arr,cam,w,h,ox=0,oy=0,show=true){arr.forEach(o=>{const v=o.p().project(cam);o.el.style.left=(ox+(v.x+1)/2*w)+'px';o.el.style.top=(oy+(1-v.y)/2*h)+'px';o.el.classList.toggle('hide',!show||v.z>1||v.x<-1.05||v.x>1.05||v.y<-1.05||v.y>1.05);});}
+function tick(){
+ const dt=Math.min(clock.getDelta(),0.05);tt+=dt;
+ h+=(H-h)*Math.min(1,dt*3);f+=(F-f)*Math.min(1,dt*4);
+ if(H===1) level=Math.min(1,level+dt*1.5*(h>0.6?1:0)); else level=Math.max(0,level-dt*(F===1?0.35:0.06)*(h<0.4?1:0));
+ if(STILL){h=H;f=F;level=H;}
+ rodG.position.y=THREE.MathUtils.lerp(ROD_CLOSED,ROD_OPEN,h);
+ knob.rotation.y=h*Math.PI*3;knob.position.y=TB+2.05+h*0.15;
+ const pY=THREE.MathUtils.lerp(P_CLOSED,P_OPEN,Math.min(1,h*1.3));pistonG.position.y=pY;
+ const sb=BB+0.1, st=pY-0.3;spring.position.y=sb;spring.scale.y=st-sb;
+ fLever.rotation.y=-f*0.9;
+ wLow.position.y=(BB+pY-0.3)/2;wLow.scale.y=Math.max(.01,pY-0.3-BB);
+ const WB=pY+0.3, top=WB+(WT-WB)*level;
+ water.position.y=WB;water.scale.y=Math.max(.001,top-WB);water.visible=level>0.01;
+ wCap.position.y=top;wCap.visible=level>0.01&&level<0.99;
+ const flowing=H===1&&F===1&&level>0.98&&f>0.5;
+ stream.visible=flowing;puddle.visible=flowing;streamMat.opacity=0.55+0.15*Math.sin(tt*20);
+ const draining=STILL?H===0:(H===0&&level>0.02&&h<0.4);
+ drops.forEach((d,i)=>{d.userData.p+=dt*(F===1?0.9:0.35);if(d.userData.p>1)d.userData.p-=1;const p=d.userData.p;d.visible=draining&&(F===1||i%3===0);
+  const off=rnd(i*3.3)-.5;d.position.set(0.8+p*1.4+off*0.15*p,DRAIN_Y-0.05-p*p*1.7+off*0.2*p,-0.25+off*0.2);d.scale.setScalar(1-p*0.4);});
+ airs.forEach((a,i)=>{a.userData.p+=dt*0.6;if(a.userData.p>1)a.userData.p-=1;const p=a.userData.p;a.visible=draining&&F===1;const pt=fSpCurve.getPoint(1-p);a.position.set(pt.x,pt.y-0.05,0.25);});
+ arrows.forEach((a,i)=>{a.visible=flowing;a.position.set(-4.8+((i*1.1+tt*1.4)%4.0),EL_Y-0.5,0.36);});
+ controls.update();
+ const w=stage.clientWidth,hh=stage.clientHeight;
+ renderer.setScissorTest(false);renderer.setViewport(0,0,w,hh);renderer.render(scene,camera);
+ const zoomed=!STILL&&camera.position.distanceTo(controls.target)<13&&controls.target.y<-8;
+ place(L,camera,w,hh,0,0,!zoomed);
+ if(!STILL){[[knob.getWorldPosition(new THREE.Vector3())],[new THREE.Vector3(FX+0.65,FY+0.7,0)]].forEach(([p],i)=>{const v=p.project(camera);taps[i].style.left=((v.x+1)/2*w)+'px';taps[i].style.top=((1-v.y)/2*hh)+'px';taps[i].style.display=used?'none':'block';});}
+ if(STILL){const sz=Math.round(w*0.42),x0=20,y0=Math.round(hh*0.15);
+  const ins=document.getElementById('inset');Object.assign(ins.style,{left:(x0-4)+'px',top:(y0-4)+'px',width:(sz+8)+'px',height:(sz+8)+'px'});
+  const ib=document.getElementById('ib');ib.textContent=H?'퇴수구멍 막힘 → 물이 위로':'퇴수구멍 열림 → 물이 빠짐';ib.style.background=H?'#1F3D36':'#A8472A';
+  insCam.aspect=1;insCam.updateProjectionMatrix();
+  renderer.setScissorTest(true);renderer.setScissor(x0,hh-y0-sz,sz,sz);renderer.setViewport(x0,hh-y0-sz,sz,sz);renderer.render(scene,insCam);renderer.setScissorTest(false);
+  place(LZ.filter(o=>o.txt!=='퇴수구멍'),insCam,sz,sz,x0,y0,true);LZ.find(o=>o.txt==='퇴수구멍').el.classList.add('hide');
+ } else place(LZ,camera,w,hh,0,0,zoomed);
+ requestAnimationFrame(tick);
+}
+tick();window.__ready=true;
+</script>
+</body>
+</html>
