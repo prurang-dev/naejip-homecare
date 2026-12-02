@@ -217,11 +217,21 @@ def ld_business():
     return json.dumps(d, ensure_ascii=False)
 
 
+def og_ver(rel):
+    """공유 이미지 주소 끝에 내용 해시를 붙인다. 카톡·페이스북 등은 같은 주소의 이미지를 오래 캐시하므로,
+    그림을 다시 만들면 주소가 바뀌어 새 그림을 가져가게 한다(2026-12-02, 색 개편 뒤 카톡에 옛 그림이 남던 문제)."""
+    f = os.path.join(ROOT, 'static', rel.lstrip('/'))
+    try:
+        return '?v=' + hashlib.md5(open(f, 'rb').read()).hexdigest()[:8]
+    except OSError:
+        return ''
+
+
 def page(title, desc, path, body, og_image=None, body_cls=''):
     canonical = (SITE_URL + u(path)) if SITE_URL else ''
     robots = 'index,follow' if INDEX else 'noindex,nofollow'
     og_image = og_image or 'og/default.jpg'
-    og = (f'<meta property="og:image" content="{esc((SITE_URL or "") + u(og_image))}">'
+    og = (f'<meta property="og:image" content="{esc((SITE_URL or "") + u(og_image) + og_ver(og_image))}">'
           '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
           f'<meta property="og:url" content="{esc(canonical)}">')
     canon = f'<link rel="canonical" href="{esc(canonical)}">' if canonical else ''
@@ -383,9 +393,14 @@ def case_card(c, small=False, first=False):
 # ---------------- home ----------------
 def home():
     # ===== 2026-12 개편: 스토어형 구조(길남 확정) =====
+    def guide_square(g):
+        """정사각 카드용 그림: 설비 상식 썸네일(1080 정사각, 제목이 크게 들어감). 없으면 대표 그림."""
+        th = f'/guides/{g["slug"]}/thumb.jpg'
+        return th if os.path.exists(os.path.join(ROOT, 'static', th.lstrip('/'))) else g.get('cover', '')
+
     def gcard(g, tag=None):
         return (f'<li><a class="st-card st-prod" href="{u("guide/" + g["slug"] + "/")}">'
-                f'<span class="st-p-img">{pic(g.get("cover", ""), "", "(min-width: 734px) 230px, 200px")}</span>'
+                f'<span class="st-p-img">{pic(guide_square(g), "", "(min-width: 734px) 230px, 200px")}</span>'
                 f'<span class="st-p-tag">{esc(tag or GUIDE_CAT.get(g.get("category"), "설비 상식"))}</span>'
                 f'<span class="st-p-t">{esc(g["title"])}</span><span class="st-go" aria-hidden="true">›</span></a></li>')
 
@@ -987,7 +1002,7 @@ def en_home():
 <meta property="og:type" content="website">
 <meta property="og:title" content="Plumber &amp; Leak Detection in Pyeongtaek and Osan | {name_en}">
 <meta property="og:description" content="Leak detection, clogged drains and pipe repair in Pyeongtaek, Osan and Gyeonggi. Message us in English.">
-<meta property="og:image" content="{esc((SITE_URL or '') + u('og/default.jpg'))}"><meta property="og:url" content="{esc(canonical)}">
+<meta property="og:image" content="{esc((SITE_URL or '') + u('og/default.jpg') + og_ver('og/default.jpg'))}"><meta property="og:url" content="{esc(canonical)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1F3D36">
 <link rel="icon" href="{u('favicon.svg')}" type="image/svg+xml">
