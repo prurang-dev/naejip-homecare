@@ -36,6 +36,7 @@
  "case/2026-11-yongin-bathroom-floor-drain": "2026-11-25",
  "guide/bathroom-drain-smell": "2026-12-01",
  "guide/bathroom-grout-leak": "2026-12-01",
+ "guide/bathroom-partial-waterproofing": "2026-12-02",
  "guide/condensation-or-leak-wall-stain": "2026-11-25",
  "guide/downstairs-leak-responsibility": "2026-11-17",
  "guide/empty-house-water-drain": "2026-12-01",
@@ -50,7 +51,7 @@
  "guide/leak-repair-landlord-tenant": "2026-11-23",
  "guide/main-water-valve-shutoff": "2026-12-01",
  "guide/one-room-heating-cold": "2026-12-01",
- "guide/pipe-freeze-prevention": "2026-12-01",
+ "guide/pipe-freeze-prevention": "2026-12-02",
  "guide/pipe-freeze-temperature": "2026-11-26",
  "guide/sewer-backflow-causes": "2026-12-01",
  "guide/sink-clog-grease-prevention": "2026-11-26",
@@ -60,5 +61,6 @@
  "guide/underground-leak-yard-signs": "2026-12-01",
  "guide/water-bill-spike-leak": "2026-11-25",
  "guide/water-meter-leak-check": "2026-11-26",
- "guide/water-pressure-drop-after-main-repair": "2026-11-27"
+ "guide/water-pressure-drop-after-main-repair": "2026-11-27",
+ "guide/winter-water-supply-work": "2026-12-02"
 }
