@@ -72,6 +72,22 @@ button.on.c{background:var(--terra);border-color:var(--terra)}
 .big{position:absolute;left:18px;top:16px;font-weight:900;font-size:34px;color:#fff;padding:8px 16px;border-radius:12px;display:none}
 .sub2{position:absolute;left:18px;top:78px;font-weight:700;font-size:23px;color:#1F3D36;background:rgba(255,255,255,.85);padding:5px 12px;border-radius:9px;display:none}
 body.still .wrap{padding:0;max-width:none}
+.loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#EAE6DC url(../hydrant-3d-winter.jpg) center/auto 100% no-repeat;z-index:4;transition:opacity .35s}
+.loading::before{content:'';position:absolute;inset:0;background:rgba(234,230,220,.55)}
+.loading b{position:relative;background:#1F3D36;color:#fff;font-size:15px;padding:9px 16px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.loading i{position:relative;width:34px;height:34px;border-radius:50%;border:4px solid rgba(31,61,54,.25);border-top-color:#1F3D36;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading.done{opacity:0;pointer-events:none}
+body.still .loading{display:none}
+body.rec .inset{display:none!important}
+body.embed .wrap{padding:0;max-width:none}
+body.embed .top,body.embed h1,body.embed .lead,body.embed .note,body.embed .state,body.embed .hint,body.embed .badge,body.embed .grp .gs{display:none!important}
+body.embed .stage{height:calc(100vh - 162px)!important;min-height:0!important;border-radius:0;border:0}
+body.embed .ctrl{grid-template-columns:1fr!important;margin:6px 8px;gap:6px}
+body.embed .grp{padding:5px 8px;display:flex;align-items:center;gap:8px}body.embed .grp .gt{font-size:12.5px;margin:0;flex:0 0 auto;white-space:nowrap;line-height:1.3}
+body.embed .grp .row{flex:1}body.embed .ctrl button{font-size:13.5px;padding:7px 6px;white-space:nowrap}
+body.embed .views{margin:0 8px;gap:6px;flex-wrap:nowrap;overflow-x:auto}body.embed .views button{font-size:12.5px;padding:6px 10px}
+body.embed .info{max-height:72%;overflow:auto}
 body.still h1,body.still .lead,body.still .ctrl,body.still .views,body.still .state,body.still .note,body.still .hint{display:none}
 body.still .stage{border-radius:0;border:0;height:100vh;min-height:0}
 body.still .lbl span{font-size:24px;padding:7px 14px;border-radius:11px}
@@ -89,6 +105,7 @@ body.still .inset,body.still .big,body.still .sub2{display:block}
     <div class="big" id="big"></div>
     <div class="sub2" id="sub2"></div>
     <div class="inset" id="inset"><div class="it">하부 본체 확대</div><div class="ib" id="ib"></div></div>
+    <div class="loading" id="loading"><i></i><b>3D 모형 불러오는 중…</b></div>
     <div class="hint">👆 핸들·꼭지를 눌러 열고 잠그기 · 이름표 ⓘ 누르면 설명 · 드래그로 돌리기</div>
     <div class="info" id="info"><button class="x" id="infoX" aria-label="닫기">×</button><div id="infoBody"></div></div>
     <div class="badge">내집홈케어 · 3D 모형</div>
@@ -101,6 +118,7 @@ body.still .inset,body.still .big,body.still .sub2{display:block}
   <div class="state" id="state"></div>
   <p class="note">이해를 돕기 위한 모형이에요. 몸통 굵기는 잘 보이게 실제보다 굵게 그렸고, 제품마다 핸들 모양·퇴수구멍 위치·속 부속이 조금씩 다릅니다.</p>
 </div>
+<link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
 <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -108,14 +126,17 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 const qs=new URLSearchParams(location.search);
-const STILL=qs.has('still');
+const REC=qs.has('rec'), STILL=qs.has('still')||REC, EMBED=qs.has('embed');
 if(STILL) document.body.classList.add('still');
+if(EMBED) document.body.classList.add('embed');
+if(REC) document.body.classList.add('rec');
+function ev(n,p){try{if(window.gtag)gtag('event',n,Object.assign({page_path:location.pathname,embed:EMBED?1:0},p||{}));}catch(e){}}
 // h: 퇴수 밸브(상부 핸들) 1=open, f: 수도꼭지 1=open
 let H=qs.has('h')?+qs.get('h'):0, F=qs.has('f')?+qs.get('f'):1;
 
 const stage=document.getElementById('stage');
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:STILL});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,STILL?2:1.75));
 renderer.localClippingEnabled=true;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
@@ -135,7 +156,7 @@ controls.maxPolarAngle=Math.PI*0.62;controls.minAzimuthAngle=-0.35;controls.maxA
 
 scene.add(new THREE.HemisphereLight('#ffffff','#8a7a66',0.55));
 const sun=new THREE.DirectionalLight('#fff6e8',1.6);sun.position.set(8,18,14);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-10,right:10,top:12,bottom:-16,near:1,far:60});sun.shadow.bias=-0.0006;scene.add(sun);
+sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-10,right:10,top:12,bottom:-16,near:1,far:60});sun.shadow.bias=-0.0006;scene.add(sun);
 
 // 1 unit ≈ 10cm (몸통·부속 굵기는 과장)
 const FROST=-6.0, VALVE_Y=-11.0, TOP=8.0;
@@ -171,19 +192,19 @@ const pave=new THREE.Mesh(new THREE.BoxGeometry(W,0.25,D),[paveCut,paveCut,new T
 pave.position.set(0,-0.125,FZ-D/2);pave.receiveShadow=true;scene.add(pave);
 
 // ---------- materials ----------
-const steel=new THREE.MeshPhysicalMaterial({color:'#d9dde0',metalness:1,roughness:.22,clearcoat:.4,clippingPlanes:cut,side:THREE.DoubleSide,clipShadows:true});
+const steel=new THREE.MeshStandardMaterial({color:'#d9dde0',metalness:1,roughness:.22,clippingPlanes:cut,side:THREE.DoubleSide,clipShadows:true});
 const steelIn=new THREE.MeshStandardMaterial({color:'#c9ced2',metalness:.55,roughness:.4,clippingPlanes:cut,side:THREE.DoubleSide});
-const brass=new THREE.MeshPhysicalMaterial({color:'#c8964a',metalness:1,roughness:.3,clearcoat:.3,clippingPlanes:cut,side:THREE.DoubleSide});
-const brassSolid=new THREE.MeshPhysicalMaterial({color:'#c8964a',metalness:1,roughness:.3,clearcoat:.3});
-const chrome=new THREE.MeshPhysicalMaterial({color:'#eef1f3',metalness:1,roughness:.12,clearcoat:.8});
-const knobMat=new THREE.MeshPhysicalMaterial({color:'#2f5fc4',roughness:.25,clearcoat:.7});
+const brass=new THREE.MeshStandardMaterial({color:'#c8964a',metalness:1,roughness:.3,clippingPlanes:cut,side:THREE.DoubleSide});
+const brassSolid=new THREE.MeshStandardMaterial({color:'#c8964a',metalness:1,roughness:.3});
+const chrome=new THREE.MeshStandardMaterial({color:'#eef1f3',metalness:1,roughness:.12});
+const knobMat=new THREE.MeshStandardMaterial({color:'#2f5fc4',roughness:.25});
 const pvc=new THREE.MeshStandardMaterial({color:'#e8e4da',roughness:.6});
 const rubber=new THREE.MeshStandardMaterial({color:'#1b1b1b',roughness:.8});
 const whitePl=new THREE.MeshStandardMaterial({color:'#f4f3ee',roughness:.45});
-const rodMat=new THREE.MeshPhysicalMaterial({color:'#9aa1a6',metalness:1,roughness:.35});
-const springMat=new THREE.MeshPhysicalMaterial({color:'#cfd4d8',metalness:1,roughness:.25});
-const waterMat=new THREE.MeshPhysicalMaterial({color:'#3a93d8',roughness:.1,transparent:true,opacity:.62,clippingPlanes:cut,side:THREE.DoubleSide,depthWrite:false});
-const streamMat=new THREE.MeshPhysicalMaterial({color:'#6fb6ea',roughness:.05,transparent:true,opacity:.7,depthWrite:false});
+const rodMat=new THREE.MeshStandardMaterial({color:'#9aa1a6',metalness:1,roughness:.35});
+const springMat=new THREE.MeshStandardMaterial({color:'#cfd4d8',metalness:1,roughness:.25});
+const waterMat=new THREE.MeshStandardMaterial({color:'#3a93d8',roughness:.1,transparent:true,opacity:.62,clippingPlanes:cut,side:THREE.DoubleSide,depthWrite:false});
+const streamMat=new THREE.MeshStandardMaterial({color:'#6fb6ea',roughness:.05,transparent:true,opacity:.7,depthWrite:false});
 
 const hyd=new THREE.Group();scene.add(hyd);
 function add(geo,mat,x,y,z,parent=hyd){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
@@ -261,7 +282,7 @@ const wLow=new THREE.Mesh(C(0.68,0.68,1,64,false),waterMat);hyd.add(wLow);
 const WT=TB+0.6;
 const stCurve=new THREE.CatmullRomCurve3([SPOUT.clone(),SPOUT.clone().add(new THREE.Vector3(0.08,-1.5,0)),new THREE.Vector3(SPOUT.x+0.25,4,0),new THREE.Vector3(SPOUT.x+0.45,0.05,0.1)]);
 const stream=new THREE.Mesh(new THREE.TubeGeometry(stCurve,60,0.16,16,false),streamMat);scene.add(stream);
-const puddle=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshPhysicalMaterial({color:'#7fb9e0',transparent:true,opacity:.45,roughness:.05}));puddle.rotation.x=-Math.PI/2;puddle.position.set(SPOUT.x+0.45,0.02,-0.2);scene.add(puddle);
+const puddle=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshStandardMaterial({color:'#7fb9e0',transparent:true,opacity:.45,roughness:.05}));puddle.rotation.x=-Math.PI/2;puddle.position.set(SPOUT.x+0.45,0.02,-0.2);scene.add(puddle);
 const drops=[];for(let i=0;i<46;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(0.09,12,8),streamMat);d.userData.p=rnd(i*7.1);scene.add(d);drops.push(d);}
 // 공기 들어가는 표시(수도꼭지 열어 둔 채 퇴수할 때)
 const airMat=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.85});
@@ -320,18 +341,20 @@ function refresh(){
  const T=H===1&&F===1?['물을 쓸 때','#1F3D36','퇴수 밸브 열림 · 수도꼭지 열림']:H===0&&F===1?['겨울에 잠글 때','#A8472A','퇴수 밸브 잠금 · 꼭지 열어 둠']:H===1?['수도꼭지만 잠근 상태','#1F3D36','퇴수 밸브 열림 · 수도꼭지 잠금']:['둘 다 잠근 상태','#A8472A','퇴수 밸브 잠금 · 수도꼭지 잠금'];
  big.textContent=T[0];big.style.background=T[1];sub2.textContent=T[2];
 }
-document.getElementById('hOpen').onclick=()=>{H=1;refresh();};
-document.getElementById('hClose').onclick=()=>{H=0;refresh();};
-document.getElementById('fOpen').onclick=()=>{F=1;refresh();};
-document.getElementById('fClose').onclick=()=>{F=0;refresh();};
-document.getElementById('zoomBtn').onclick=()=>{camera.position.set(3.4,-9.0,7.6);controls.target.set(0.2,-11.0,0);};
-document.getElementById('topBtn').onclick=()=>{camera.position.set(4.5,10.5,10);controls.target.set(1.2,TB+0.6,0);};
-document.getElementById('viewBtn').onclick=()=>{camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);};
+document.getElementById('hOpen').onclick=()=>{H=1;refresh();ev('hydrant3d_toggle',{part:'h',state:1,via:'button'});};
+document.getElementById('hClose').onclick=()=>{H=0;refresh();ev('hydrant3d_toggle',{part:'h',state:0,via:'button'});};
+document.getElementById('fOpen').onclick=()=>{F=1;refresh();ev('hydrant3d_toggle',{part:'f',state:1,via:'button'});};
+document.getElementById('fClose').onclick=()=>{F=0;refresh();ev('hydrant3d_toggle',{part:'f',state:0,via:'button'});};
+let fly=null;
+function flyTo(p,t,name){fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:p.clone(),t1:t.clone(),k:0};controls.enabled=false;controls.enableDamping=false;controls.update();ev('hydrant3d_view',{view:name});}
+document.getElementById('zoomBtn').onclick=()=>flyTo(new THREE.Vector3(3.4,-9.0,7.6),new THREE.Vector3(0.2,-11.0,0),'bottom');
+document.getElementById('topBtn').onclick=()=>flyTo(new THREE.Vector3(4.5,10.5,10),new THREE.Vector3(1.2,TB+0.6,0),'top');
+document.getElementById('viewBtn').onclick=()=>flyTo(HOME.pos,HOME.tgt,'home');
 refresh();
 
 const infoEl=document.getElementById('info'),infoBody=document.getElementById('infoBody');
 let selEl=null;
-function showInfo(key,el,noScroll){const d=INFO[key];if(!d)return;
+function showInfo(key,el,noScroll){const d=INFO[key];if(!d)return;if(!noScroll)ev('hydrant3d_info',{label:key});
  if(selEl)selEl.classList.remove('sel');selEl=el;if(el)el.classList.add('sel');
  let act='';
  if(d.act==='h')act=`<div class="act"><button data-a="h1">열기</button><button data-a="h0" class="c">끝까지 잠그기</button></div>`;
@@ -339,7 +362,7 @@ function showInfo(key,el,noScroll){const d=INFO[key];if(!d)return;
  infoBody.innerHTML=`<h3>${d.t}</h3><ul>${d.b.map(x=>'<li>'+x+'</li>').join('')}</ul>${d.tip?'<div class="tip">'+d.tip+'</div>':''}${d.src?'<div class="src">'+d.src+'</div>':''}${act}`;
  infoBody.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a[0]==='h')H=+a[1];else F=+a[1];refresh();});
  syncAct();infoEl.classList.add('show');
- if(matchMedia('(max-width:700px)').matches){if(!infoEl.classList.contains('below')){infoEl.classList.add('below');stage.after(infoEl);}if(!noScroll)infoEl.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+ if(matchMedia('(max-width:700px)').matches&&!EMBED){if(!infoEl.classList.contains('below')){infoEl.classList.add('below');stage.after(infoEl);}if(!noScroll)infoEl.scrollIntoView({behavior:'smooth',block:'nearest'});}}
 function syncAct(){document.getElementById('infoBody').querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a;b.classList.toggle('on',(a[0]==='h'?H:F)===+a[1]);});}
 document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');if(selEl)selEl.classList.remove('sel');selEl=null;};
 // 터치로 핸들·꼭지 열고 잠그기
@@ -351,21 +374,22 @@ function pick(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.
  const hit=ray.intersectObjects([hitKnob,hitTap],false)[0];return hit?hit.object:null;}
 renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};});
 let lastT=0;renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;if(performance.now()-lastT<400){down=null;return;}lastT=performance.now();const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(mv>8)return;
- const o=pick(e);if(o===hitKnob){H=H?0:1;refresh();showInfo('퇴수 밸브(상부 핸들)',L[0].el,true);used=true;}else if(o===hitTap){F=F?0:1;refresh();showInfo('수도꼭지',L[1].el,true);used=true;}});
+ const o=pick(e);if(o===hitKnob){H=H?0:1;refresh();ev('hydrant3d_toggle',{part:'h',state:H,via:'tap'});showInfo('퇴수 밸브(상부 핸들)',L[0].el,true);used=true;}else if(o===hitTap){F=F?0:1;refresh();ev('hydrant3d_toggle',{part:'f',state:F,via:'tap'});showInfo('수도꼭지',L[1].el,true);used=true;}});
 renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;renderer.domElement.style.cursor=pick(e)?'pointer':'';});
 let used=false;
 const taps=[0,1].map(()=>{const d=document.createElement('div');d.className='tap';stage.appendChild(d);return d;});
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=!STILL&&w<560;if(MOB&&!was){HOME.tgt.set(0.4,-1.9,0);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=STILL?(w/h<1?30:26):(w/h<0.8?31:30);camera.updateProjectionMatrix();}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=!STILL&&w<560;if(MOB&&!was){HOME.tgt.set(0.4,-1.9,0);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=REC?32:STILL?(w/h<1?30:26):(w/h<0.8?31:30);camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);resize();
 const insCam=new THREE.PerspectiveCamera(30,1,0.1,100);insCam.position.set(3.0,-9.4,7.4);insCam.lookAt(0.15,-11.15,0);
 
 let h=H,f=F,level=H,tt=0;const clock=new THREE.Clock();
 function place(arr,cam,w,h,ox=0,oy=0,show=true){arr.forEach(o=>{const v=o.p().project(cam);o.el.style.left=(ox+(v.x+1)/2*w)+'px';o.el.style.top=(oy+(1-v.y)/2*h)+'px';o.el.classList.toggle('hide',!show||v.z>1||v.x<-1.05||v.x>1.05||v.y<-1.05||v.y>1.05);});}
 function tick(){
- const dt=Math.min(clock.getDelta(),0.05);tt+=dt;
+ const dt=REC?recDt:Math.min(clock.getDelta(),0.05);tt+=dt;
+ if(fly){fly.k=Math.min(1,fly.k+dt/0.6);const e=fly.k<.5?2*fly.k*fly.k:1-Math.pow(-2*fly.k+2,2)/2;camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.t0,fly.t1,e);if(fly.k>=1){fly=null;controls.enableDamping=true;controls.enabled=true;}}
  h+=(H-h)*Math.min(1,dt*3);f+=(F-f)*Math.min(1,dt*4);
  if(H===1) level=Math.min(1,level+dt*1.5*(h>0.6?1:0)); else level=Math.max(0,level-dt*(F===1?0.35:0.06)*(h<0.4?1:0));
- if(STILL){h=H;f=F;level=H;}
+ if(STILL&&!REC){h=H;f=F;level=H;}
  rodG.position.y=THREE.MathUtils.lerp(ROD_CLOSED,ROD_OPEN,h);
  knob.rotation.y=h*Math.PI*3;knob.position.y=TB+2.05+h*0.15;
  const pY=THREE.MathUtils.lerp(P_CLOSED,P_OPEN,Math.min(1,h*1.3));pistonG.position.y=pY;
@@ -377,7 +401,7 @@ function tick(){
  wCap.position.y=top;wCap.visible=level>0.01&&level<0.99;
  const flowing=H===1&&F===1&&level>0.98&&f>0.5;
  stream.visible=flowing;puddle.visible=flowing;streamMat.opacity=0.55+0.15*Math.sin(tt*20);
- const draining=STILL?H===0:(H===0&&level>0.02&&h<0.4);
+ const draining=(STILL&&!REC)?H===0:(H===0&&level>0.02&&h<0.4);
  drops.forEach((d,i)=>{d.userData.p+=dt*(F===1?0.9:0.35);if(d.userData.p>1)d.userData.p-=1;const p=d.userData.p;d.visible=draining&&(F===1||i%3===0);
   const off=rnd(i*3.3)-.5;d.position.set(0.8+p*1.4+off*0.15*p,DRAIN_Y-0.05-p*p*1.7+off*0.2*p,-0.25+off*0.2);d.scale.setScalar(1-p*0.4);});
  airs.forEach((a,i)=>{a.userData.p+=dt*0.6;if(a.userData.p>1)a.userData.p-=1;const p=a.userData.p;a.visible=draining&&F===1;const pt=fSpCurve.getPoint(1-p);a.position.set(pt.x,pt.y-0.05,0.25);});
@@ -388,15 +412,20 @@ function tick(){
  const zoomed=!STILL&&camera.position.distanceTo(controls.target)<13&&controls.target.y<-8;
  place(L,camera,w,hh,0,0,!zoomed);
  if(!STILL){[[knob.getWorldPosition(new THREE.Vector3())],[new THREE.Vector3(FX+0.65,FY+0.7,0)]].forEach(([p],i)=>{const v=p.project(camera);taps[i].style.left=((v.x+1)/2*w)+'px';taps[i].style.top=((1-v.y)/2*hh)+'px';taps[i].style.display=used?'none':'block';});}
- if(STILL){const sz=Math.round(w*0.42),x0=20,y0=Math.round(hh*0.15);
+ if(STILL&&!REC){const sz=Math.round(w*0.42),x0=20,y0=Math.round(hh*0.15);
   const ins=document.getElementById('inset');Object.assign(ins.style,{left:(x0-4)+'px',top:(y0-4)+'px',width:(sz+8)+'px',height:(sz+8)+'px'});
   const ib=document.getElementById('ib');ib.textContent=H?'퇴수구멍 막힘 → 물이 위로':'퇴수구멍 열림 → 물이 빠짐';ib.style.background=H?'#1F3D36':'#A8472A';
   insCam.aspect=1;insCam.updateProjectionMatrix();
   renderer.setScissorTest(true);renderer.setScissor(x0,hh-y0-sz,sz,sz);renderer.setViewport(x0,hh-y0-sz,sz,sz);renderer.render(scene,insCam);renderer.setScissorTest(false);
   place(LZ.filter(o=>o.txt!=='퇴수구멍'),insCam,sz,sz,x0,y0,true);LZ.find(o=>o.txt==='퇴수구멍').el.classList.add('hide');
- } else place(LZ,camera,w,hh,0,0,zoomed);
- requestAnimationFrame(tick);
+ } else if(REC){LZ.forEach(o=>o.el.classList.add('hide'));L.forEach(o=>{if(!['퇴수구멍','얼지 않는 깊이','겨울에 땅이 어는 깊이'].includes(o.txt))o.el.classList.add('hide');});} else place(LZ,camera,w,hh,0,0,zoomed);
+ if(!firstDone){firstDone=true;const ld=document.getElementById('loading');if(ld)ld.classList.add('done');ev('hydrant3d_ready');}
+ if(!REC)requestAnimationFrame(tick);
 }
+let firstDone=false,recDt=1/30;
+window.recStep=(n)=>{for(let i=0;i<n;i++)tick();};
+window.recSet=(hv,fv,title,sub,color)=>{H=hv;F=fv;refresh();if(title){big.textContent=title;big.style.background=color||'#1F3D36';sub2.textContent=sub||'';}};
+window.recCam=(az)=>{const t=new THREE.Vector3(-3.6,-2.3,0),d=HOME.pos.distanceTo(t),pol=Math.acos((HOME.pos.y-t.y)/d);camera.position.set(t.x+d*Math.sin(pol)*Math.sin(az),t.y+d*Math.cos(pol),t.z+d*Math.sin(pol)*Math.cos(az));controls.target.copy(t);};
 tick();window.__ready=true;
 </script>
 </body>

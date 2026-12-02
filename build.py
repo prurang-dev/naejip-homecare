@@ -465,11 +465,20 @@ def home():
     owner = '' if B['owner'].startswith('[') else B['owner']
     kakao_btn = (f'<a class="st-kakao cta-hero-kakao" href="{esc(KAKAO)}" target="_blank" rel="noopener">{icon("talk", 18)}카톡 상담</a>') if KAKAO else ''
     winter_sec = ''
+    g3 = next((g for g in GUIDES if g.get('model_page') and g.get('model_loop')), None)
+    card3d = ''
+    if g3:
+        lp = g3['model_loop']
+        card3d = (f'<li><a class="st-card st-prod st-3d" href="{u("guide/" + g3["slug"] + "/")}#model-3d"><span class="st-p-img">'
+                  f'<video class="st-3dv" poster="{u(lp.rsplit(".", 1)[0].lstrip("/") + ".jpg")}" muted loop playsinline autoplay preload="metadata" aria-label="부동전 3D 모형이 잠기며 몸통 물이 빠지는 모습">'
+                  f'<source src="{u(lp.rsplit(".", 1)[0].lstrip("/") + ".webm")}" type="video/webm"><source src="{u(lp.lstrip("/"))}" type="video/mp4"></video>'
+                  f'<span class="v3d-badge">3D</span></span><span class="st-p-tag">직접 만져 보는 3D</span>'
+                  f'<span class="st-p-t">부동전 속을 3D로 열어 보세요</span><span class="st-p-d">핸들을 잠그면 땅속에서 물이 빠지는 원리</span><span class="st-go" aria-hidden="true">›</span></a></li>')
     if winter:
         winter_sec = (f'<section class="st-sec" id="winter"><div class="st-head st-px"><h2 class="st-h2"><span class="k">겨울 대비.</span> <span class="s">얼기 전에 읽어 두세요.</span></h2></div>'
                       f'<ul class="st-row"><li><a class="st-card st-big st-pad st-mist" href="{u("guide/pipe-freeze-prevention/")}"><span class="st-lab">겨울철 설비 상식</span>'
                       f'<span class="st-ct">동파는<br>어디부터 얼까?</span><span class="st-cd">채우고, 감싸고, 흘리기.<br>추위 오기 전에 할 일 세 가지.</span><span class="st-foot">읽어 보기 &rarr;</span></a></li>'
-                      + ''.join(gcard(g) for g in winter) + f'</ul>{paddles}</section>')
+                      + card3d + ''.join(gcard(g) for g in winter if not g.get('model_page')) + f'</ul>{paddles}</section>')
     valve_card = ''
     if valve:
         valve_card = (f'<li><a class="st-card st-big st-oak" href="{u("guide/main-water-valve-shutoff/")}"><span class="st-pad" style="display:block"><span class="st-lab">가장 먼저 할 일</span>'
@@ -481,7 +490,7 @@ def home():
         area_sec = (f'<section class="st-sec" id="area"><div class="st-head st-px"><h2 class="st-h2"><span class="k">지역 안내.</span> <span class="s">평택을 중심으로 {esc(B["region"])}.</span></h2>'
                     f'<a class="st-all" href="{u("area/")}">전체 지역 ›</a></div><ul class="st-row">{area_cards}</ul></section>')
     kakao_pill = (f'<a class="st-pill" href="{esc(KAKAO)}" target="_blank" rel="noopener">카카오톡 상담 ↗</a>') if KAKAO else ''
-    js = ("<script>(function(){var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;"
+    js = ("<script>(function(){var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(calm)document.querySelectorAll('.st-3dv').forEach(function(v){v.removeAttribute('autoplay');v.pause()});"
           "document.querySelectorAll('.st-paddle').forEach(function(b){b.addEventListener('click',function(){var r=b.closest('section').querySelector('.st-row');"
           "if(r)r.scrollBy({left:+b.dataset.dir*r.clientWidth*0.8,behavior:calm?'auto':'smooth'})})});"
           "document.querySelectorAll('.st-row').forEach(function(r){var s=r.closest('section'),ps=s&&s.querySelectorAll('.st-paddle');if(!ps||!ps.length)return;"
@@ -730,7 +739,7 @@ def ld_case(c):
 # ---------------- guides (설비 상식) ----------------
 def guide_card(g):
     thumb = f"guides/{g['slug']}/thumb.jpg"
-    img = (f'<span class="guide-img">{pic(thumb, '', '(min-width: 1000px) 360px, (min-width: 640px) 50vw, 100vw')}</span>'
+    img = (f'<span class="guide-img">{pic(thumb, '', '(min-width: 1000px) 360px, (min-width: 640px) 50vw, 100vw')}{"<span class=v3d-badge>3D</span>" if g.get("model_page") else ""}</span>'
            if os.path.exists(os.path.join(ROOT, 'static', thumb)) else '')
     return f'''<a class="guide-card{' has-img' if img else ''}" href="{u('guide/' + g['slug'] + '/')}">{img}
   <span class="tags">{guide_tags(g)}</span>
@@ -789,6 +798,34 @@ def ld_article(g):
     return json.dumps(d, ensure_ascii=False)
 
 
+V3D_JS = ("<script>document.querySelectorAll('.v3d').forEach(function(fg){var st=fg.querySelector('.v3d-stage'),bar=fg.querySelector('.v3d-bar'),orig=st.innerHTML;"
+          "function open(){var h=Math.round(Math.min(760,Math.max(560,window.innerHeight*0.86)));"
+          "st.innerHTML='<iframe src=\"'+fg.dataset.src+'?embed\" title=\"부동전 3D 모형\" style=\"height:'+h+'px\" loading=\"eager\"></iframe>';"
+          "bar.hidden=false;fg.classList.add('on');if(window.gtag)gtag('event','hydrant3d_open',{page_path:location.pathname});"
+          "fg.scrollIntoView({behavior:'smooth',block:'start'})}"
+          "fg.addEventListener('click',function(e){if(e.target.closest('.v3d-btn'))open()});"
+          "fg.querySelector('.v3d-close').addEventListener('click',function(){st.innerHTML=orig;bar.hidden=true;fg.classList.remove('on')})})</script>")
+
+
+def viewer3d(html, g):
+    """frontmatter model_page(3D 페이지 주소)·model_poster(본문 그림)가 있으면, 그 그림 위에 '눌러서 3D로 돌려 보기' 버튼을 얹고
+    누르면 그 자리에서 3D(iframe ?embed)를 띄운다. 처음엔 그림만 내려받아 글 속도는 그대로."""
+    src, poster = g.get('model_page'), g.get('model_poster')
+    if not src or not poster or poster not in html:
+        return html
+    i = html.index(poster)
+    a = html.rindex('<figure class="fig">', 0, i)
+    b = html.index('<figcaption>', i)
+    e = html.index('</figure>', b)
+    inner = html[a + len('<figure class="fig">'):b]
+    fig = (f'<figure class="fig v3d" id="model-3d" data-src="{u(src.lstrip("/"))}"><div class="v3d-stage">{inner}'
+           '<span class="v3d-badge">3D</span>'
+           '<button type="button" class="v3d-btn"><span class="ic" aria-hidden="true">👆</span>눌러서 3D로 돌려 보기<small>핸들과 꼭지를 직접 열고 잠가 보세요</small></button></div>'
+           f'<p class="v3d-bar" hidden><a href="{u(src.lstrip("/"))}" target="_blank" rel="noopener">전체 화면으로 보기 ↗</a><button type="button" class="v3d-close">그림으로 돌아가기</button></p>'
+           f'{html[b:e]}</figure>')
+    return html[:a] + fig + html[e + len('</figure>'):] + V3D_JS
+
+
 def guide_page(g):
     rel_cases = [BY_SLUG[x.strip()] for x in g.get('related_cases', '').split(',') if x.strip() in BY_SLUG]
     if not rel_cases:
@@ -817,7 +854,7 @@ def guide_page(g):
     {cover_html}
     {toc_html(g['body'])}
     {'<p class="sc-jump"><a href="#selfcheck">↓ 우리 집도 해당될까? 30초 자가진단</a></p>' if g.get('selfcheck') else ''}
-    <div class="prose">{md_to_html(g['body'])}</div>
+    <div class="prose">{viewer3d(md_to_html(g['body']), g)}</div>
     <div id="selfcheck">{selfcheck_html(g)}</div>
     {author_box(call=False)}
     {call_block('혼자 해결이 어렵다면 전화 주세요', f"{esc(B['hours'])} · {esc(B['region'])} 출동")}
