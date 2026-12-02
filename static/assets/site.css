@@ -685,3 +685,8 @@ picture{display:contents}
 .st-photo .st-ct{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .st-p-t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .st-pad .st-cd{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+
+.st-vlist{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:0 22px 6px}
+.st-vlist>span{display:flex;align-items:baseline;gap:10px;background:rgba(255,255,255,.55);border-radius:12px;padding:11px 14px;font-size:15px;color:var(--oak-fg)}
+.st-vlist b{flex:none;min-width:44px;font-weight:800}
+.st-px2{margin-top:0!important;padding:8px 22px 22px}

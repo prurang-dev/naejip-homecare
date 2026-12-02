@@ -474,7 +474,8 @@ def home():
     if valve:
         valve_card = (f'<li><a class="st-card st-big st-oak" href="{u("guide/main-water-valve-shutoff/")}"><span class="st-pad" style="display:block"><span class="st-lab">가장 먼저 할 일</span>'
                       f'<span class="st-ct">물이 새면<br>메인 밸브부터.</span><span class="st-cd">집 유형별 위치와 잠그는 법</span></span>'
-                      f'<span style="margin-top:auto;display:block;height:46%;overflow:hidden">{pic(valve.get("cover", ""), "집 유형별 수도 메인 밸브 위치", "(min-width: 734px) 400px, 300px")}</span></a></li>')
+                      '<span class="st-vlist"><span><b>아파트</b>현관 옆 계량기함</span><span><b>빌라</b>계단·복도 계량기함</span><span><b>단독</b>마당 땅속 계량기함</span></span>'
+                      '<span class="st-foot st-px2">읽어 보기 &rarr;</span></a></li>')
     area_sec = ''
     if LOCALS:
         area_sec = (f'<section class="st-sec" id="area"><div class="st-head st-px"><h2 class="st-h2"><span class="k">지역 안내.</span> <span class="s">평택을 중심으로 {esc(B["region"])}.</span></h2>'
