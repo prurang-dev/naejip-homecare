@@ -19,22 +19,22 @@ ICON = {  # 큰 배경 그림 (stroke)
 }
 def title_html(t):
     lines = [html.escape(x.strip()) for x in t.split('|')]
-    lines = [re.sub(r'\*(.+?)\*', r'<span style="color:#FF8A4C">\1</span>', l) for l in lines]
+    lines = [re.sub(r'\*(.+?)\*', r'<span style="color:#E9B07A">\1</span>', l) for l in lines]
     return '<br>'.join(lines)
 def card(g):
     icon = ICON.get(g.get('category'), ICON['leak'])
     cat = build.GUIDE_CAT.get(g.get('category'), '설비 상식')
     return f'''<div style="width:1080px;height:1080px;position:relative;overflow:hidden;font-family:{F};color:#fff;
-background:radial-gradient(90% 70% at 85% 90%,#1d4479 0%,#0B1F3A 65%);letter-spacing:-.03em;word-break:keep-all">
+background:radial-gradient(90% 70% at 85% 90%,#2F5A4F 0%,#1F3D36 65%);letter-spacing:-.03em;word-break:keep-all">
 <svg style="position:absolute;right:-90px;bottom:-60px;opacity:.13" width="640" height="640" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{icon}</svg>
 <div style="position:absolute;left:84px;top:96px;display:flex;gap:14px">
-<span style="background:#E2510C;border-radius:999px;padding:12px 30px;font-size:34px;font-weight:800">설비 상식</span>
-<span style="border:3px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 28px;font-size:34px;font-weight:700;color:#C9D6EA">{html.escape(cat)}</span></div>
+<span style="background:#A8472A;border-radius:999px;padding:12px 30px;font-size:34px;font-weight:800">설비 상식</span>
+<span style="border:3px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 28px;font-size:34px;font-weight:700;color:#CFDDD6">{html.escape(cat)}</span></div>
 <div style="position:absolute;left:84px;right:84px;top:250px;font-size:116px;font-weight:900;line-height:1.18">{title_html(g.get('thumb_title') or g['title'])}</div>
-<div style="position:absolute;left:84px;right:84px;bottom:220px;font-size:44px;font-weight:700;color:#E4ECF8;line-height:1.35">{html.escape(g.get('thumb_sub',''))}</div>
+<div style="position:absolute;left:84px;right:84px;bottom:220px;font-size:44px;font-weight:700;color:#E8EFEA;line-height:1.35">{html.escape(g.get('thumb_sub',''))}</div>
 <div style="position:absolute;left:84px;bottom:84px;display:flex;align-items:center;gap:20px">
 <div style="width:88px;height:88px">{LOGO}</div><div style="font-size:46px;font-weight:900">내집홈케어</div>
-<div style="font-size:30px;color:#9FB3CC;font-weight:700;margin-left:6px">설비 경력 20년 이상</div></div></div>'''
+<div style="font-size:30px;color:#A9BDB4;font-weight:700;margin-left:6px">설비 경력 20년 이상</div></div></div>'''
 want = sys.argv[1:]
 with sync_playwright() as p:
     br = p.chromium.launch(); pg = br.new_page(viewport={'width': 1080, 'height': 1080})

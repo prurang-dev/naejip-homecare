@@ -10,33 +10,33 @@ FONT = "'Pretendard','Noto Sans CJK KR','Noto Sans KR',sans-serif"
 def data_uri(p):
     return 'data:image/jpeg;base64,' + base64.b64encode(open(p, 'rb').read()).decode()
 def card_default():
-    return f'''<div style="width:1200px;height:630px;background:radial-gradient(900px 500px at 90% -10%,#1C3F73,transparent 60%),#0B1F3A;color:#fff;font-family:{FONT};display:flex;flex-direction:column;justify-content:center;padding:0 90px;box-sizing:border-box">
+    return f'''<div style="width:1200px;height:630px;background:radial-gradient(900px 500px at 90% -10%,#2F5A4F,transparent 60%),#1F3D36;color:#fff;font-family:{FONT};display:flex;flex-direction:column;justify-content:center;padding:0 90px;box-sizing:border-box">
 <div style="display:flex;align-items:center;gap:30px"><div style="width:150px;height:150px;border-radius:34px;box-shadow:0 0 0 3px rgba(255,255,255,.18);overflow:hidden">{logo}</div>
 <div><div style="font-size:96px;font-weight:800;letter-spacing:-3px;line-height:1">{B['name']}</div>
-<div style="font-size:38px;color:#C9D6EA;margin-top:14px;font-weight:600">{B['tagline']}</div></div></div>
+<div style="font-size:38px;color:#CFDDD6;margin-top:14px;font-weight:600">{B['tagline']}</div></div></div>
 <div style="margin-top:56px;display:flex;align-items:center;gap:22px">
-<div style="background:#E2510C;border-radius:20px;padding:18px 34px;font-size:46px;font-weight:800;white-space:nowrap">☎ {B['phone']}</div>
-<div style="font-size:32px;color:#E4ECF8;font-weight:600;line-height:1.4">{B['hours']} · {B['region']} 출동<br>{' · '.join(B['areas'])}</div></div></div>'''
+<div style="background:#A8472A;border-radius:20px;padding:18px 34px;font-size:46px;font-weight:800;white-space:nowrap">☎ {B['phone']}</div>
+<div style="font-size:32px;color:#E8EFEA;font-weight:600;line-height:1.4">{B['hours']} · {B['region']} 출동<br>{' · '.join(B['areas'])}</div></div></div>'''
 def card_case(c):
     img = data_uri(os.path.join(ROOT, 'static', c['cover'].lstrip('/')))
-    return f'''<div style="width:1200px;height:630px;position:relative;font-family:{FONT};color:#fff;overflow:hidden;background:#0B1F3A">
+    return f'''<div style="width:1200px;height:630px;position:relative;font-family:{FONT};color:#fff;overflow:hidden;background:#1F3D36">
 <img src="{img}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
-<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,31,58,0) 30%,rgba(11,31,58,.92) 72%)"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(31,61,54,0) 30%,rgba(31,61,54,.92) 72%)"></div>
 <div style="position:absolute;left:60px;right:60px;bottom:50px;display:flex;align-items:center;gap:26px">
 <div style="width:110px;height:110px;flex:none">{logo}</div>
 <div style="flex:1;min-width:0"><div style="font-size:58px;font-weight:800;letter-spacing:-2px">{B['name']}</div>
-<div style="font-size:32px;color:#DCE6F5;font-weight:600;margin-top:6px">{build.case_place(c)} · {build.SERVICE.get(c.get('service'),'')} 실제 현장</div></div>
-<div style="background:#E2510C;border-radius:18px;padding:16px 26px;font-size:38px;font-weight:800;white-space:nowrap">☎ {B['phone']}</div></div></div>'''
+<div style="font-size:32px;color:#E2ECE6;font-weight:600;margin-top:6px">{build.case_place(c)} · {build.SERVICE.get(c.get('service'),'')} 실제 현장</div></div>
+<div style="background:#A8472A;border-radius:18px;padding:16px 26px;font-size:38px;font-weight:800;white-space:nowrap">☎ {B['phone']}</div></div></div>'''
 def card_guide(g):
     cover = g.get('cover')
     bg = f'<img src="{data_uri(os.path.join(ROOT, "static", cover.lstrip("/")))}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35">' if cover else ''
-    return f'''<div style="width:1200px;height:630px;position:relative;font-family:{FONT};color:#fff;overflow:hidden;background:#0B1F3A">{bg}
-<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,31,58,.97) 0%,rgba(11,31,58,.85) 60%,rgba(11,31,58,.6) 100%)"></div>
-<div style="position:absolute;left:70px;right:70px;top:70px"><div style="display:inline-block;background:#E2510C;border-radius:999px;padding:8px 22px;font-size:28px;font-weight:800">설비 상식</div>
+    return f'''<div style="width:1200px;height:630px;position:relative;font-family:{FONT};color:#fff;overflow:hidden;background:#1F3D36">{bg}
+<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(31,61,54,.97) 0%,rgba(31,61,54,.85) 60%,rgba(31,61,54,.6) 100%)"></div>
+<div style="position:absolute;left:70px;right:70px;top:70px"><div style="display:inline-block;background:#A8472A;border-radius:999px;padding:8px 22px;font-size:28px;font-weight:800">설비 상식</div>
 <div style="font-size:60px;font-weight:800;letter-spacing:-2px;line-height:1.25;margin-top:28px;word-break:keep-all">{g['title']}</div></div>
 <div style="position:absolute;left:70px;right:70px;bottom:50px;display:flex;align-items:center;gap:22px">
 <div style="width:84px;height:84px;flex:none">{logo}</div><div style="flex:1;font-size:42px;font-weight:800">{B['name']}</div>
-<div style="background:#E2510C;border-radius:18px;padding:14px 24px;font-size:36px;font-weight:800;white-space:nowrap">☎ {B['phone']}</div></div></div>'''
+<div style="background:#A8472A;border-radius:18px;padding:14px 24px;font-size:36px;font-weight:800;white-space:nowrap">☎ {B['phone']}</div></div></div>'''
 with sync_playwright() as p:
     br = p.chromium.launch(); pg = br.new_page(viewport={'width':1200,'height':630})
     def shot(html, out):

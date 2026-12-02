@@ -11,7 +11,7 @@ item 종류:
 import json,sys
 from PIL import Image,ImageDraw,ImageFont
 FONT='/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
-COL={'navy':(13,30,60,230),'orange':(200,70,10,235)}
+COL={'navy':(31,61,54,232),'orange':(168,71,42,236)}  # 브랜드 B(2026-12): 포레스트 그린·테라코타
 F=lambda s:ImageFont.truetype(FONT,s)
 OUT_W=1200
 CAPTION='내집홈케어 · AI 단면 이미지'

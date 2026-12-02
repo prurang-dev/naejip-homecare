@@ -217,7 +217,7 @@ def ld_business():
     return json.dumps(d, ensure_ascii=False)
 
 
-def page(title, desc, path, body, og_image=None):
+def page(title, desc, path, body, og_image=None, body_cls=''):
     canonical = (SITE_URL + u(path)) if SITE_URL else ''
     robots = 'index,follow' if INDEX else 'noindex,nofollow'
     og_image = og_image or 'og/default.jpg'
@@ -244,7 +244,7 @@ def page(title, desc, path, body, og_image=None):
 <meta property="og:site_name" content="{esc(B['name'])}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="naver-site-verification" content="513c391f367bddbff12bcc71363935d685d76473">
-<meta name="theme-color" content="#0B1F3A">
+<meta name="theme-color" content="#1F3D36">
 <link rel="icon" href="{u('favicon.svg')}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{u('apple-touch-icon.png')}">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -256,7 +256,7 @@ def page(title, desc, path, body, og_image=None):
 <script type="application/ld+json">{ld_business()}</script>
 {ld_website() if path == '' else ''}
 </head>
-<body{' class="reading"' if path.startswith('guide/') and path != 'guide/' else ''}>
+<body{(' class="' + ' '.join(x for x in ['reading' if path.startswith('guide/') and path != 'guide/' else '', body_cls] if x) + '"') if (body_cls or (path.startswith('guide/') and path != 'guide/')) else ''}>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="top">
   <div class="wrap top-in">
@@ -382,184 +382,163 @@ def case_card(c, small=False, first=False):
 
 # ---------------- home ----------------
 def home():
-    trust = ['장비로 원인부터 확인', '필요한 곳만 부분 시공', '작업 사진·영상 공유']
-    if B.get('experience_years'):
-        trust.insert(0, B.get('experience_label') or f"설비 경력 {B['experience_years']}년")
-    if B.get('arrival_minutes'):
-        trust.insert(0, f"평균 {B['arrival_minutes']}분 출동")
-    if B.get('warranty_months'):
-        trust.append(f"시공 후 A/S {B['warranty_months']}개월")
-    trust_html = ''.join(f'<li>{icon("check", 18)}<span>{esc(t)}</span></li>' for t in trust)
+    # ===== 2026-12 개편: 스토어형 구조(길남 확정) =====
+    def gcard(g, tag=None):
+        return (f'<li><a class="st-card st-prod" href="{u("guide/" + g["slug"] + "/")}">'
+                f'<span class="st-p-img">{pic(g.get("cover", ""), "", "(min-width: 734px) 230px, 200px")}</span>'
+                f'<span class="st-p-tag">{esc(tag or GUIDE_CAT.get(g.get("category"), "설비 상식"))}</span>'
+                f'<span class="st-p-t">{esc(g["title"])}</span><span class="st-go" aria-hidden="true">›</span></a></li>')
 
-    hero_pics = [BY_SLUG[s] for s in [
-        '2026-10-godeok-villa-heating-thermal-check', '2026-11-03-cheonan-buldang-villa-hotwater-leak',
-        '2026-11-songtan-villa-floor-heating-leak', '2026-11-yeoksam-villa-bathroom-dye-test'] if s in BY_SLUG]
-    hero_main = ''
-    if hero_pics:
-        h = hero_pics[0]
-        hero_main = (f'<a class="hx-main" href="{u("case/" + h["slug"] + "/")}">'
-                     f'{pic(h["cover"], case_place(h) + " 실제 현장 사진", "(min-width: 1000px) 560px, 100vw", lazy=False, priority=True)}'
-                     f'{stamp(h, "열화상으로 바닥 속 난방 배관 확인")}</a>')
-    hero_row = ''.join(
-        f'<a class="hx-s" href="{u("case/" + c["slug"] + "/")}">'
-        f'{pic(c["cover"], case_place(c) + " 실제 현장 사진", "(min-width: 1000px) 180px, 33vw", lazy=False)}'
-        f'{stamp(c)}</a>' for c in hero_pics[1:4])
+    def band(cls, t, s, dark=False):
+        return (f'<section class="st-max st-px" style="margin-top:40px"><div class="st-band{" st-band-dark" if dark else ""}">'
+                f'<p class="st-band-t">{t}<span>{s}</span></p><div class="st-band-a">'
+                f'<a class="c {cls}-call" href="tel:{TEL}">{icon("phone", 18)}전화 상담</a>'
+                f'<a class="m {cls}-sms" href="sms:{SMS}">{icon("camera", 18)}사진 문자 보내기</a></div></div></section>')
 
-    # 증상 → 실제 비슷한 현장(사진도 그 현장 것)
-    symptoms = [
-        ('아랫집 천장에 물이 샌다', '위층 배관·욕실 방수·유가 문제일 수 있어요', '2026-11-cheonan-dongnam-apt-aircon-drain-laundry-leak', None),
-        ('바닥·장판 밑에서 물이 올라온다', '바닥 속 난방·온수 배관이 새는 경우가 많아요', '2026-11-songtan-villa-floor-heating-leak', None),
-        ('싱크대·하수구가 막혔다', '물이 안 내려가거나 거꾸로 올라올 때', '2026-02-cheonan-sink-drain-scaling', None),
-        ('변기가 막혔다', '뚫어뻥으로 안 될 때, 물이 넘칠 때', '2026-11-anseong-ayang-apt-toilet-sewer-clog', None),
-        ('수도요금이 갑자기 올랐다', '안 보이는 곳에서 새고 있을 수 있어요', '2025-12-pyeongtaek-seojeong-shop-house-two-meters-leak',
-         '/cases/2025-12-pyeongtaek-seojeong-shop-house-two-meters-leak/air-pressure-test-gauge.jpg'),
-        ('욕실 배수구 주변이 샌다', '유가 둘레·줄눈 틈으로 스며드는 경우', '2026-11-paengseong-bathroom-drain-grout', None),
-    ]
-    sym_rows = []
-    for t, d, sl, img in symptoms:
-        c = BY_SLUG.get(sl)
-        if not c:
-            continue
-        sym_rows.append(f'''<li class="sy">
-  <a class="sy-a" href="{u('case/' + sl + '/')}">
-    <span class="sy-img">{pic(img or c['cover'], '', '120px')}</span>
-    <span class="sy-txt"><span class="sy-t">{esc(t)}</span><span class="sy-d">{esc(d)}</span>
-    <span class="sy-c">비슷한 현장: {esc(case_place(c))} {esc(c.get('building', ''))}</span></span>
-  </a>
-  <a class="sy-call" href="tel:{TEL}" aria-label="{esc(t)} 전화 상담">{icon('phone', 20)}</a>
-</li>''')
-    sym_html = ''.join(sym_rows)
-
-    equip = [
-        ('가압 테스트', '배관에 압력을 걸어 어느 배관이 새는지 숫자로 확인합니다.', '2026-11-03-cheonan-buldang-villa-hotwater-leak'),
-        ('수소가스 누수탐지', '바닥 속 새는 지점을 가스 농도로 좁혀, 바닥을 손바닥만큼만 엽니다.', '2026-11-songtan-villa-floor-heating-leak'),
-        ('열화상 카메라', '바닥을 뜯지 않고 난방 배관의 흐름과 이상 여부를 봅니다.', '2026-10-godeok-villa-heating-thermal-check'),
-        ('관로탐지기', '도면 없는 건물에서도 하수구 배관이 지나가는 길을 찾습니다.', '2026-11-yeoksam-stairs-drain-locating'),
-        ('담수·색소 테스트', '방수 문제인지 하수관 문제인지, 색으로 원인을 가립니다.', '2026-11-yeoksam-villa-bathroom-dye-test'),
-    ]
-    eq_html = ''.join(f'''<a class="eq2" href="{u('case/' + s + '/')}">
-  <span class="eq2-img">{pic(BY_SLUG[s]['cover'], n + ' 실제 사용 현장', '(min-width: 760px) 260px, 70vw')}{stamp(BY_SLUG[s])}</span>
-  <span class="eq2-n">{esc(n)}</span><span class="eq2-d">{esc(d)}</span>
-</a>''' for n, d, s in equip if s in BY_SLUG)
-
-    cases_html = ''.join(case_card(c) for c in CASES[:6])
-    guides_rows = ''.join(f'''<li><a href="{u('guide/' + g['slug'] + '/')}"><b>{esc(g['title'])}</b><span>{esc(g.get('description', ''))}</span></a></li>'''
-                          for g in GUIDES[:4])
-
-    reviews_html = ''
-    if RV.get('reviews'):
-        cards = []
-        for r in RV['reviews'][:6]:
-            stars = '★' * int(r.get('rating', 5))
-            img = f'<img src="{u(r["image"])}" alt="{esc(r.get("source", ""))} 실제 리뷰 캡처" loading="lazy">' if r.get('image') else ''
-            cards.append(f'<figure class="rv"><p class="rv-stars" aria-label="별점 {len(stars)}점">{stars}</p>'
-                         f'<blockquote>{esc(r.get("text", ""))}</blockquote>{img}'
-                         f'<figcaption>{esc(r.get("area", ""))} {esc(r.get("source", ""))} 리뷰</figcaption></figure>')
-        links = ''.join(f'<a class="more" href="{esc(url)}">{label} 리뷰 전체 보기</a>'
-                        for label, url in [('구글', RV.get('google_review_url')), ('네이버', RV.get('naver_place_url'))] if url)
-        reviews_html = f'''<section class="s2" id="reviews">
-  <div class="wrap">
-    <div class="s2-head"><h2 class="h2">직접 맡겨 보신 분들의 이야기</h2><div>{links}</div></div>
-    <div class="rv-grid">{''.join(cards)}</div>
-  </div>
-</section>'''
-
+    paddles = ('<div class="st-paddles st-px"><button type="button" class="st-paddle" data-dir="-1" aria-label="이전">‹</button>'
+               '<button type="button" class="st-paddle" data-dir="1" aria-label="다음">›</button></div>')
+    G = {g['slug']: g for g in GUIDES}
+    sym = [('천장 누수', 'downstairs-leak-responsibility', '/guides/condensation-or-leak-wall-stain/condensation-real-suwon-ceiling.jpg'),
+           ('바닥에 물', 'floor-water-rising-cause', '/guides/floor-water-rising-cause/floor-real-anseong.jpg'),
+           ('싱크대 막힘', 'sink-clog-grease-prevention', '/cases/2026-02-cheonan-sink-drain-scaling/sink-cabinet-inspection.jpg'),
+           ('변기 막힘', 'toilet-clog-diy', '/guides/toilet-base-leak/toilet-real-flange.jpg'),
+           ('수도요금 폭탄', 'water-bill-spike-leak', '/guides/water-bill-spike-leak/bill-real-pyeongtaek-meters.jpg'),
+           ('하수구 냄새', 'bathroom-drain-smell', '/guides/bathroom-drain-smell/bath-real-drain-gap.jpg'),
+           ('동파', 'pipe-freeze-prevention', '/guides/pipe-freeze-prevention/freeze-real-burst.jpg'),
+           ('난방 이상', 'heating-pipe-leak-signs', '/guides/heating-pipe-leak-signs/heating-real-wet-floor.jpg')]
+    cats_html = ''.join(f'<li><a class="st-cat" href="{u("guide/" + s + "/")}"><span class="st-cat-img">{pic(img, "", "120px")}</span><b>{esc(n)}</b></a></li>'
+                        for n, s, img in sym if s in G)
+    case_cards = []
+    for i, c in enumerate(CASES[:6]):
+        d = stamp_date(c)
+        where = case_place(c) + (' ' + c['building'] if c.get('building') else '')
+        lab = ' · '.join(x for x in [d, where, SERVICE.get(c.get('service'), '')] if x)
+        case_cards.append(f'<li><a class="st-card st-big st-photo" href="{u("case/" + c["slug"] + "/")}">'
+                          f'{pic(c.get("cover") or "", case_place(c) + " 실제 현장 사진", "(min-width: 734px) 400px, 300px", lazy=i > 1)}'
+                          f'<span class="st-ov"><span class="st-lab">{esc(lab)}</span><span class="st-ct">{esc(c["title"])}</span></span></a></li>')
+    case_cards.append(f'<li><a class="st-card st-big st-pad" href="{u("case/")}"><span class="st-lab" style="color:var(--sub)">현장 사례</span>'
+                      f'<span class="st-ct" style="color:var(--navy)">다녀온 현장<br>{len(CASES)}곳 모두 보기</span>'
+                      f'<span class="st-cd" style="color:var(--muted)">누수 · 하수구 · 난방 배관, 작업 전후 사진과 원인을 그대로 적었습니다.</span>'
+                      f'<span class="st-go" aria-hidden="true">›</span></a></li>')
+    equip = [('가압 테스트', '배관에 압력을 걸어 어느 배관이 새는지 숫자로 확인합니다.', '2026-11-03-cheonan-buldang-villa-hotwater-leak'),
+             ('수소가스 누수탐지', '바닥 속 새는 지점을 가스 농도로 좁혀, 바닥을 손바닥만큼만 엽니다.', '2026-11-songtan-villa-floor-heating-leak'),
+             ('열화상 카메라', '바닥을 뜯지 않고 난방 배관의 흐름과 이상 여부를 봅니다.', '2026-10-godeok-villa-heating-thermal-check'),
+             ('관로탐지기', '도면 없는 건물에서도 하수구 배관이 지나가는 길을 찾습니다.', '2026-11-yeoksam-stairs-drain-locating'),
+             ('담수·색소 테스트', '방수 문제인지 하수관 문제인지, 색으로 원인을 가립니다.', '2026-11-yeoksam-villa-bathroom-dye-test')]
+    eq_html = ''.join(f'<li><a class="st-card st-prod" href="{u("case/" + s + "/")}"><span class="st-p-img">{pic(BY_SLUG[s]["cover"], n + " 실제 사용 현장", "(min-width: 734px) 230px, 200px")}</span>'
+                      f'<span class="st-p-tag">탐지 장비</span><span class="st-p-t">{esc(n)}</span><span class="st-p-d">{esc(d)}</span><span class="st-go" aria-hidden="true">›</span></a></li>'
+                      for n, d, s in equip if s in BY_SLUG)
+    winter = [g for g in GUIDES if g.get('category') == 'season'][:5]
+    more = [G[s] for s in ['bathroom-drain-smell', 'toilet-base-leak', 'sewer-backflow-causes', 'heating-pipe-leak-signs'] if s in G]
+    valve = G.get('main-water-valve-shutoff')
     steps = [('전화·문자 상담', '증상을 말씀해 주세요. 사진을 보내 주시면 더 정확합니다.'),
              ('방문해서 원인 확인', '장비로 새는 곳, 막힌 곳을 먼저 찾습니다.'),
              ('설명드리고 작업', '확인한 원인과 작업 범위를 말씀드린 뒤 시작합니다.'),
              ('사진·영상으로 결과 공유', '작업 전후를 사진과 영상으로 보여 드립니다.')]
-    steps_html = ''.join(f'<li><span class="st2-t">{esc(t)}</span><span class="st2-d">{esc(d)}</span></li>' for t, d in steps)
-
+    steps_html = ''.join(f'<li><i>{n}</i><span><b>{esc(t)}</b><span>{esc(d)}</span></span></li>' for n, (t, d) in enumerate(steps, 1))
     faqs = [
         ('어디서 새는지 모르는데 불러도 되나요?', '네. 원인을 찾는 것부터가 저희 일입니다. 가압 테스트, 가스 탐지, 열화상, 색소 테스트 등 상황에 맞는 장비로 새는 배관과 위치를 먼저 확인합니다.'),
         ('바닥을 다 뜯어야 하나요?', '대부분 아닙니다. 새는 지점을 장비로 좁힌 뒤 그 자리만 부분적으로 열어 작업하고, 연 자리는 다시 메워 복구합니다.'),
         ('아랫집에 피해가 생겼어요.', '가입하신 보험에 일상생활배상책임 특약이 있는지 확인해 보세요. 보험 처리에는 누수 원인 확인 자료가 필요한 경우가 많아, 탐지 과정을 사진과 영상으로 남겨 드립니다.'),
         ('욕실 방수를 전부 다시 해야 하나요?', '원인이 유가 둘레나 줄눈처럼 한 부분에 있다면 그 부분만 고쳐 비용을 줄일 수 있습니다. 하수관 문제라면 방수를 해도 계속 새기 때문에, 테스트로 원인을 먼저 가립니다.'),
     ]
-    faq_html = ''.join(f'<details class="faq"><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faqs)
-    area_html = ''.join(f'<li class="chip chip-strong">{icon("pin", 16)}{esc(a)}</li>' for a in B['areas']) + \
-        ''.join(f'<li class="chip">{esc(a)}</li>' for a in B['areas_more'])
-    local_links = ''.join(f'<a href="{u("area/" + l["slug"] + "/")}">{esc(l["title"])} 안내</a>' for l in LOCALS)
+    faq_html = ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faqs)
+    area_cards = ''.join(f'<li><a class="st-card st-prod st-pad" href="{u("area/" + l["slug"] + "/")}"><span class="st-lab" style="color:var(--sub)">지역 안내</span>'
+                         f'<span class="st-ct" style="color:var(--navy)">{esc(l["title"])}</span>'
+                         f'<span class="st-cd" style="color:var(--muted)">{esc(l.get("description") or "")}</span><span class="st-go" aria-hidden="true">›</span></a></li>' for l in LOCALS)
     exp = B.get('experience_label') or ''
     owner = '' if B['owner'].startswith('[') else B['owner']
+    kakao_btn = (f'<a class="st-kakao cta-hero-kakao" href="{esc(KAKAO)}" target="_blank" rel="noopener">{icon("talk", 18)}카톡 상담</a>') if KAKAO else ''
+    winter_sec = ''
+    if winter:
+        winter_sec = (f'<section class="st-sec" id="winter"><div class="st-head st-px"><h2 class="st-h2"><span class="k">겨울 대비.</span> <span class="s">얼기 전에 읽어 두세요.</span></h2></div>'
+                      f'<ul class="st-row"><li><a class="st-card st-big st-pad st-mist" href="{u("guide/pipe-freeze-prevention/")}"><span class="st-lab">겨울철 설비 상식</span>'
+                      f'<span class="st-ct">동파는<br>어디부터 얼까?</span><span class="st-cd">채우고, 감싸고, 흘리기.<br>추위 오기 전에 할 일 세 가지.</span><span class="st-foot">읽어 보기 &rarr;</span></a></li>'
+                      + ''.join(gcard(g) for g in winter) + f'</ul>{paddles}</section>')
+    valve_card = ''
+    if valve:
+        valve_card = (f'<li><a class="st-card st-big st-oak" href="{u("guide/main-water-valve-shutoff/")}"><span class="st-pad" style="display:block"><span class="st-lab">가장 먼저 할 일</span>'
+                      f'<span class="st-ct">물이 새면<br>메인 밸브부터.</span><span class="st-cd">집 유형별 위치와 잠그는 법</span></span>'
+                      f'<span style="margin-top:auto;display:block;height:46%;overflow:hidden">{pic(valve.get("cover", ""), "집 유형별 수도 메인 밸브 위치", "(min-width: 734px) 400px, 300px")}</span></a></li>')
+    area_sec = ''
+    if LOCALS:
+        area_sec = (f'<section class="st-sec" id="area"><div class="st-head st-px"><h2 class="st-h2"><span class="k">지역 안내.</span> <span class="s">평택을 중심으로 {esc(B["region"])}.</span></h2>'
+                    f'<a class="st-all" href="{u("area/")}">전체 지역 ›</a></div><ul class="st-row">{area_cards}</ul></section>')
+    kakao_pill = (f'<a class="st-pill" href="{esc(KAKAO)}" target="_blank" rel="noopener">카카오톡 상담 ↗</a>') if KAKAO else ''
+    js = ("<script>(function(){var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;"
+          "document.querySelectorAll('.st-paddle').forEach(function(b){b.addEventListener('click',function(){var r=b.closest('section').querySelector('.st-row');"
+          "if(r)r.scrollBy({left:+b.dataset.dir*r.clientWidth*0.8,behavior:calm?'auto':'smooth'})})});"
+          "document.querySelectorAll('.st-row').forEach(function(r){var s=r.closest('section'),ps=s&&s.querySelectorAll('.st-paddle');if(!ps||!ps.length)return;"
+          "function f(){ps[0].disabled=r.scrollLeft<4;ps[1].disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-4}r.addEventListener('scroll',f,{passive:true});f()})})()</script>")
 
     body = f'''
-<section class="hx">
-  <div class="wrap hx-in">
-    <div class="hx-text">
-      <p class="live"><span class="dot" aria-hidden="true"></span>{esc(B['hours'])}, {esc(B['region'])} 출동</p>
-      <h1>물이 새거나 막혔나요?<br>지금 전화 주세요.</h1>
-      <p class="hx-sub">장비로 원인부터 찾고, 필요한 곳만 고칩니다. {esc(exp)}, 대표가 직접 갑니다.</p>
-      <div class="hx-cta">
-        <a class="btn btn-call btn-xl" href="tel:{TEL}">{icon('phone', 26)}<span class="b-col"><small>24시간 전화 상담 · 누르면 바로 연결</small><span>{esc(B['phone'])}</span></span></a>
-        {alt_contacts(True)}
-      </div>
-    </div>
-    <div class="hx-pics" aria-label="최근 다녀온 현장 사진">
-      {hero_main}
-      <div class="hx-row">{hero_row}</div>
-      <p class="hx-note">사진 위 날짜는 실제로 작업한 날입니다(최근 3개월 현장)</p>
-    </div>
+<p class="st-note">{esc(B['hours'])} · 평택을 중심으로 {esc(' · '.join(B['areas'][1:]))} 등 {esc(B['region'])} 출동</p>
+<section class="st-max st-px st-hero" id="top">
+  <div class="st-hero-t">
+    <p class="st-eyebrow">{esc(B['name'])} · 누수탐지 · 하수구 · 배관</p>
+    <h1 class="st-h1">물 새는 곳, 장비로 찾아<br>필요한 곳만 고칩니다.</h1>
+    <ul class="st-chips"><li>{esc(B['hours'])}</li><li>{esc(' · '.join(B['areas']))}</li><li>{esc(exp)} 대표 직접 방문</li></ul>
+  </div>
+  <div class="st-cta hx-cta">
+    <a class="st-call cta-hero-call" href="tel:{TEL}">{icon('phone', 22)}{esc(B['phone'])}</a>
+    <div class="st-alt">{kakao_btn}<a class="st-sms cta-hero-sms" href="sms:{SMS}">{icon('camera', 18)}사진 문자</a></div>
+    <p class="st-cta-note">사진 한 장 보내 주시면 먼저 봐 드립니다.</p>
   </div>
 </section>
 
-<section class="s2" id="symptoms">
-  <div class="wrap">
-    <div class="s2-head"><h2 class="h2">지금 어떤 상황인가요?</h2>
-    <p class="lead">비슷한 증상을 누르면 저희가 실제로 고친 현장을, 전화 버튼을 누르면 바로 상담으로 이어집니다.</p></div>
-    <ul class="sy-list">{sym_html}</ul>
-  </div>
+<nav aria-label="증상별 바로가기"><ul class="st-cats st-max st-px" id="symptoms">{cats_html}</ul></nav>
+
+<section class="st-sec" id="cases">
+  <div class="st-head st-px"><h2 class="st-h2"><span class="k">최근 다녀온 현장.</span> <span class="s">사진은 전부 직접 찍었습니다.</span></h2><a class="st-all" href="{u('case/')}">{len(CASES)}곳 모두 보기 ›</a></div>
+  <ul class="st-row">{''.join(case_cards)}</ul>{paddles}
+</section>
+{band('cta-band1', '비슷한 증상이 있으신가요?', '사진 한 장 보내 주시면 어디부터 봐야 할지 먼저 알려 드립니다.')}
+
+<section class="st-sec" id="equipment">
+  <div class="st-head st-px"><h2 class="st-h2"><span class="k">장비로 찾습니다.</span> <span class="s">짐작으로 뜯지 않습니다.</span></h2></div>
+  <ul class="st-row">
+    <li><div class="st-card st-big st-pad st-sage"><span class="st-lab">내집홈케어 원칙</span><span class="st-ct">다 뜯지 않습니다.</span><span class="st-cd">상황에 맞는 장비로 새는 곳을 먼저 확인하고, 필요한 곳만 고칩니다. 사진은 모두 그 장비를 실제로 쓴 현장입니다.</span></div></li>
+    {eq_html}
+  </ul>{paddles}
+</section>
+{winter_sec}
+<section class="st-sec" id="guides">
+  <div class="st-head st-px"><h2 class="st-h2"><span class="k">설비 상식.</span> <span class="s">부르기 전에 읽어 보세요.</span></h2><a class="st-all" href="{u('guide/')}">{len(GUIDES)}개 모두 보기 ›</a></div>
+  <ul class="st-row">{valve_card}{''.join(gcard(g) for g in more)}</ul>{paddles}
 </section>
 
-<section class="s2 s2-soft" id="equipment">
-  <div class="wrap">
-    <div class="s2-head"><h2 class="h2">짐작으로 뜯지 않고, 장비로 찾습니다</h2>
-    <p class="lead">원인을 모르고 뜯으면 공사가 커집니다. 상황에 맞는 장비로 새는 곳을 먼저 확인합니다. 사진은 모두 그 장비를 실제로 쓴 현장입니다.</p></div>
-    <div class="eq2-row">{eq_html}</div>
-  </div>
+<section class="st-sec" id="principles">
+  <div class="st-head st-px"><h2 class="st-h2"><span class="k">대표가 직접 갑니다.</span> <span class="s">{esc(exp)}.</span></h2></div>
+  <ul class="st-row">
+    <li><div class="st-card st-big st-pad st-dark"><span class="st-lab" style="color:#F3F1EB">{esc((owner + ' 대표') if owner else '대표')}</span><span class="st-ct">20년 넘게 배관만 해 온<br>대표가 직접 갑니다.</span><span class="st-cd">현장 경험으로 원인을 짚고, 설명드린 대로 작업합니다.</span>
+      <a class="st-call cta-owner-call" href="tel:{TEL}" style="margin-top:auto;font-size:16px;min-height:48px">{icon('phone', 18)}{esc(B['phone'])} 전화하기</a></div></li>
+    <li class="st-stack"><div class="st-card st-small st-pad st-clay"><span class="st-lab">약속 1</span><span class="st-ct" style="font-size:22px">필요한 곳만<br>고칩니다.</span></div>
+      <div class="st-card st-small st-pad st-oak"><span class="st-lab">약속 2</span><span class="st-ct" style="font-size:22px">한 일은 사진·영상으로<br>그대로 보여 드립니다.</span></div></li>
+    <li><div class="st-card st-big st-pad"><span class="st-lab" style="color:var(--sub)">상담부터 마무리까지</span><span class="st-ct" style="color:var(--navy)">이렇게 진행합니다.</span><ol class="st-steps">{steps_html}</ol></div></li>
+  </ul>
 </section>
+{area_sec}
+<section class="st-sec st-max st-px" id="faq" style="max-width:1280px">
+  <h2 class="st-h2" style="margin-bottom:18px"><span class="k">자주 묻는 질문.</span></h2>
+  <div class="st-faq">{faq_html}</div>
+</section>
+{band('cta-band2', '물 새는 건 기다릴수록 피해가 커집니다.', esc(B['hours']) + ' · 평택을 중심으로 ' + esc(B['region']), dark=True)}
 
-<section class="s2" id="cases">
-  <div class="wrap">
-    <div class="s2-head s2-split"><h2 class="h2">최근 다녀온 현장</h2><a class="more" href="{u('case/')}">현장 {len(CASES)}건 모두 보기</a></div>
-    <div class="case-grid">{cases_html}</div>
-    {(f'<div class="gl"><h3 class="gl-h">부르기 전에 읽어 보세요</h3><ul class="gl-list">{guides_rows}</ul><a class="more" href="{u("guide/")}">설비 상식 {len(GUIDES)}개 모두 보기</a></div>') if GUIDES else ''}
+<section class="st-sec st-max st-px" style="max-width:1280px;padding-bottom:56px">
+  <h2 class="st-h2" style="margin-bottom:18px"><span class="k">빠른 링크</span></h2>
+  <div class="st-pills">
+    <a class="st-pill" href="tel:{TEL}">전화 상담</a>{kakao_pill}
+    <a class="st-pill" href="sms:{SMS}">사진 문자 보내기</a>
+    <a class="st-pill" href="{u('case/')}">현장 사례</a>
+    <a class="st-pill" href="{u('guide/')}">설비 상식</a>
+    <a class="st-pill" href="{u('area/')}">지역 안내</a>
   </div>
 </section>
-{reviews_html}
-<section class="s2 s2-navy" id="principles">
-  <div class="wrap how">
-    <div class="how-who">
-      <h2 class="h2">대표가 직접 갑니다</h2>
-      <p>{esc(exp)}. 모르고 뜯으면 공사가 커지기 때문에, 원인부터 찾고 필요한 만큼만 고칩니다. 한 일은 작업 전후 사진과 영상으로 그대로 보여 드립니다.</p>
-      <a class="btn btn-call" href="tel:{TEL}">{icon('phone', 18)}<span>{esc(B['phone'])}</span></a>
-    </div>
-    <ol class="st2">{steps_html}</ol>
-  </div>
-</section>
-
-<section class="s2" id="area">
-  <div class="wrap area">
-    <div>
-      <h2 class="h2">평택을 중심으로<br>{esc(B['region'])} 출동</h2>
-      <p class="lead">{esc(' · '.join(B['areas']))}을 중심으로 출동합니다.</p>
-      <ul class="chips">{area_html}</ul>
-      {(f'<p class="area-links">{local_links}</p>') if LOCALS else ''}
-    </div>
-    <div class="faqs" id="faq">
-      <h2 class="h3">자주 묻는 질문</h2>
-      {faq_html}
-    </div>
-  </div>
-</section>
-
-<section class="s2 s2-last">
-  <div class="wrap">{call_block('물 새는 건 기다릴수록 피해가 커집니다', f"{esc(B['hours'])}, {esc(B['region'])} 출동")}</div>
-</section>
+{js}
 '''
     title = f"{B['name']} | {' · '.join(B['areas'])} 누수탐지 · 하수구 · 배관"
     desc = f"{B['region']} {' · '.join(B['areas'])} 누수탐지, 하수구 막힘, 배관 공사. 가압·가스·열화상 장비로 원인을 찾고 필요한 곳만 고칩니다. {B['phone']}"
-    return page(title, desc, '', body, og_image='og/default.jpg')
+    return page(title, desc, '', body, og_image='og/default.jpg', body_cls='home')
 
 
 # ---------------- case list / detail ----------------
@@ -1010,7 +989,7 @@ def en_home():
 <meta property="og:description" content="Leak detection, clogged drains and pipe repair in Pyeongtaek, Osan and Gyeonggi. Message us in English.">
 <meta property="og:image" content="{esc((SITE_URL or '') + u('og/default.jpg'))}"><meta property="og:url" content="{esc(canonical)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0B1F3A">
+<meta name="theme-color" content="#1F3D36">
 <link rel="icon" href="{u('favicon.svg')}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{u('apple-touch-icon.png')}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
