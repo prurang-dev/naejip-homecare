@@ -702,7 +702,7 @@ picture{display:contents}
 .v3d-badge{position:absolute;right:10px;top:10px;background:#A8472A;color:#fff;font-weight:900;font-size:13px;line-height:1;padding:6px 10px;border-radius:999px;letter-spacing:.5px;pointer-events:none}
 .guide-img{position:relative}
 .v3d iframe{display:block;width:100%;border:1px solid var(--line);border-radius:14px;background:#EAE6DC}
-.v3d-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 0;font-size:14px}
+.v3d-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 0;font-size:14px}.v3d-bar[hidden]{display:none}
 .v3d-bar a{font-weight:700}
 .v3d-bar button{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;cursor:pointer}
 .st-3d .st-p-img{position:relative}

@@ -478,7 +478,7 @@ def home():
         winter_sec = (f'<section class="st-sec" id="winter"><div class="st-head st-px"><h2 class="st-h2"><span class="k">겨울 대비.</span> <span class="s">얼기 전에 읽어 두세요.</span></h2></div>'
                       f'<ul class="st-row"><li><a class="st-card st-big st-pad st-mist" href="{u("guide/pipe-freeze-prevention/")}"><span class="st-lab">겨울철 설비 상식</span>'
                       f'<span class="st-ct">동파는<br>어디부터 얼까?</span><span class="st-cd">채우고, 감싸고, 흘리기.<br>추위 오기 전에 할 일 세 가지.</span><span class="st-foot">읽어 보기 &rarr;</span></a></li>'
-                      + card3d + ''.join(gcard(g) for g in winter if not g.get('model_page')) + f'</ul>{paddles}</section>')
+                      + card3d + ''.join(gcard(g) for g in winter if g is not g3) + f'</ul>{paddles}</section>')
     valve_card = ''
     if valve:
         valve_card = (f'<li><a class="st-card st-big st-oak" href="{u("guide/main-water-valve-shutoff/")}"><span class="st-pad" style="display:block"><span class="st-lab">가장 먼저 할 일</span>'
@@ -800,8 +800,8 @@ def ld_article(g):
 
 V3D_JS = ("<script>document.querySelectorAll('.v3d').forEach(function(fg){var st=fg.querySelector('.v3d-stage'),bar=fg.querySelector('.v3d-bar'),orig=st.innerHTML;"
           "function open(){var h=Math.round(Math.min(760,Math.max(560,window.innerHeight*0.86)));"
-          "st.innerHTML='<iframe src=\"'+fg.dataset.src+'?embed\" title=\"부동전 3D 모형\" style=\"height:'+h+'px\" loading=\"eager\"></iframe>';"
-          "bar.hidden=false;fg.classList.add('on');if(window.gtag)gtag('event','hydrant3d_open',{page_path:location.pathname});"
+          "st.innerHTML='<iframe src=\"'+fg.dataset.src+'?embed\" title=\"'+(fg.dataset.title||'3D 모형')+'\" style=\"height:'+h+'px\" loading=\"eager\"></iframe>';"
+          "bar.hidden=false;fg.classList.add('on');if(window.gtag)gtag('event',fg.dataset.ev||'model3d_open',{page_path:location.pathname});"
           "fg.scrollIntoView({behavior:'smooth',block:'start'})}"
           "fg.addEventListener('click',function(e){if(e.target.closest('.v3d-btn'))open()});"
           "fg.querySelector('.v3d-close').addEventListener('click',function(){st.innerHTML=orig;bar.hidden=true;fg.classList.remove('on')})})</script>")
@@ -818,9 +818,9 @@ def viewer3d(html, g):
     b = html.index('<figcaption>', i)
     e = html.index('</figure>', b)
     inner = html[a + len('<figure class="fig">'):b]
-    fig = (f'<figure class="fig v3d" id="model-3d" data-src="{u(src.lstrip("/"))}"><div class="v3d-stage">{inner}'
+    fig = (f'<figure class="fig v3d" id="model-3d" data-src="{u(src.lstrip("/"))}" data-title="{esc(g.get("model_title", "부동전 3D 모형"))}" data-ev="{esc(g.get("model_event", "hydrant3d_open"))}"><div class="v3d-stage">{inner}'
            '<span class="v3d-badge">3D</span>'
-           '<button type="button" class="v3d-btn"><span class="ic" aria-hidden="true">👆</span>눌러서 3D로 돌려 보기<small>핸들과 꼭지를 직접 열고 잠가 보세요</small></button></div>'
+           f'<button type="button" class="v3d-btn"><span class="ic" aria-hidden="true">👆</span>눌러서 3D로 돌려 보기<small>{esc(g.get("model_hint", "핸들과 꼭지를 직접 열고 잠가 보세요"))}</small></button></div>'
            f'<p class="v3d-bar" hidden><a href="{u(src.lstrip("/"))}" target="_blank" rel="noopener">전체 화면으로 보기 ↗</a><button type="button" class="v3d-close">그림으로 돌아가기</button></p>'
            f'{html[b:e]}</figure>')
     return html[:a] + fig + html[e + len('</figure>'):] + V3D_JS
