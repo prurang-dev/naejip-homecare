@@ -5,9 +5,9 @@ category: season
 service: leak
 date: 2026-12-01
 issue: 2026-12-01
-issue_source: 팔당유역신문
-issue_title: 한파에도 안정적인 수돗물 공급… 가평군 상수도 비상대응체계 가동
-issue_url: https://hanaronews.kr/news/articleView.html?idxno=111898
+issue_source: 매일일보
+issue_title: 가평군, '겨울철 한파 대비 상수도 종합대책' 내년 2월까지 추진
+issue_url: https://www.m-i.kr/news/articleView.html?idxno=2025817
 related_cases: 2026-01-pyeongtaek-paengseong-shop-toilet-frozen-pipe, 2026-02-osan-restaurant-burst-pipe
 thumb_title: "집 비울 때|*물 빼고* 갈까?"
 thumb_sub: "관 끝자락부터 어는 이유와 외출 전 점검"
@@ -23,7 +23,7 @@ selfcheck_n: 2
 
 ## 가평군은 왜 주민에게 물을 빼 달라고 할까요?
 
-팔당유역신문(12월 1일) 기사에 따르면 가평군이 12월 1일부터 내년 2월 28일까지 겨울철 상수도 대책을 시작했대요. 32명이 비상근무를 하면서 "관말지역과 동파 우려가 큰 취약가구"를 미리 점검하고, 필요하면 퇴수 같은 주민 협조를 요청하겠다고 했어요.
+매일일보(12월 2일) 기사에 따르면 가평군이 12월 1일부터 내년 2월 28일까지 겨울철 상수도 대책을 시작했대요. 32명이 비상근무를 하면서 "관말(관로가 끝나는 부분) 지역 등 동파 취약 가구를 대상으로는 사전 점검과 퇴수 협조를 추진한다"고 했어요.
 
 낯선 말이 두 개 나오죠. 관말은 수도관의 끝자락이에요. 큰 관에서 갈라져 나가다 맨 마지막에 닿는 구간이요. 퇴수는 관 속에 든 물을 빼 두는 일이고요. 수도사업소가 굳이 끝자락을 콕 집어 살피는 데는 이유가 있어요.
 
@@ -67,6 +67,6 @@ selfcheck_n: 2
 
 ## 참고한 자료
 
-- [팔당유역신문: 한파에도 안정적인 수돗물 공급… 가평군 상수도 비상대응체계 가동 (2026.12.01)](https://hanaronews.kr/news/articleView.html?idxno=111898)
+- [매일일보: 가평군, '겨울철 한파 대비 상수도 종합대책' 내년 2월까지 추진 (2026.12.02)](https://www.m-i.kr/news/articleView.html?idxno=2025817)
 - [서울시 내 손안에 서울: 월동 준비 완료! 우리집 수도계량기 동파 이렇게 예방해요 (2021.11.22)](https://mediahub.seoul.go.kr/archives/2003230)
 - [서울시 내 손안에 서울: 한파에 '수도계량기' 지키는 3가지 방법 (2026.01.05)](https://mediahub.seoul.go.kr/archives/2016694)
