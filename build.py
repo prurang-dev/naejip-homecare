@@ -255,7 +255,7 @@ def page(title, desc, path, body, og_image=None, body_cls=''):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="naver-site-verification" content="513c391f367bddbff12bcc71363935d685d76473">
 <meta name="theme-color" content="#1F3D36">
-<link rel="icon" href="{u('favicon.svg')}" type="image/svg+xml">
+<link rel="icon" href="{u('favicon.ico')}" sizes="48x48"><link rel="icon" href="{u('favicon-96.png')}" type="image/png" sizes="96x96"><link rel="icon" href="{u('favicon-192.png')}" type="image/png" sizes="192x192"><link rel="icon" href="{u('favicon.svg')}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{u('apple-touch-icon.png')}">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -1048,7 +1048,7 @@ def en_home():
 <meta property="og:image" content="{esc((SITE_URL or '') + u('og/default.jpg') + og_ver('og/default.jpg'))}"><meta property="og:url" content="{esc(canonical)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1F3D36">
-<link rel="icon" href="{u('favicon.svg')}" type="image/svg+xml">
+<link rel="icon" href="{u('favicon.ico')}" sizes="48x48"><link rel="icon" href="{u('favicon-96.png')}" type="image/png" sizes="96x96"><link rel="icon" href="{u('favicon-192.png')}" type="image/png" sizes="192x192"><link rel="icon" href="{u('favicon.svg')}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{u('apple-touch-icon.png')}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="{u('assets/site.css')}?v={CSS_VER}">
