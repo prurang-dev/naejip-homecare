@@ -38,6 +38,7 @@
  "guide/bathroom-flood-test": "2026-12-03",
  "guide/bathroom-grout-leak": "2026-12-01",
  "guide/bathroom-partial-waterproofing": "2026-12-02",
+ "guide/boiler-condensate-hose-cold": "2026-12-04",
  "guide/condensation-or-leak-wall-stain": "2026-11-25",
  "guide/downstairs-leak-responsibility": "2026-11-17",
  "guide/empty-house-water-drain": "2026-12-03",
@@ -49,6 +50,7 @@
  "guide/leak-daily-liability-insurance": "2026-11-25",
  "guide/leak-detection-cost": "2026-11-20",
  "guide/leak-detection-equipment": "2026-11-26",
+ "guide/leak-left-unrepaired": "2026-12-04",
  "guide/leak-repair-landlord-tenant": "2026-11-23",
  "guide/main-water-valve-shutoff": "2026-12-01",
  "guide/one-room-heating-cold": "2026-12-01",
@@ -63,6 +65,6 @@
  "guide/underground-leak-yard-signs": "2026-12-01",
  "guide/water-bill-spike-leak": "2026-11-25",
  "guide/water-meter-leak-check": "2026-11-26",
- "guide/water-pressure-drop-after-main-repair": "2026-11-27",
+ "guide/water-pressure-drop-after-main-repair": "2026-12-03",
  "guide/winter-water-supply-work": "2026-12-02"
 }

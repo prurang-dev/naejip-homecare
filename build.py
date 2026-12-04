@@ -1037,13 +1037,13 @@ def en_home():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Plumber &amp; Leak Detection in Pyeongtaek and Osan | {name_en}</title>
-<meta name="description" content="Leak detection, clogged drains, floor-heating and pipe repair in Pyeongtaek, Osan and across Gyeonggi, including homes near Camp Humphreys and Osan Air Base. Message us in English on KakaoTalk or by text.">
+<title>Plumber in Pyeongtaek &amp; Osan: Leaks, Clogged Drains, English on KakaoTalk | {name_en}</title>
+<meta name="description" content="Local plumber in Pyeongtaek and Osan for leaks, clogged drains, floor heating and pipe repair, including off-post homes near Camp Humphreys and Osan Air Base. Send photos and message us in English on KakaoTalk or by text, 24/7.">
 <meta name="robots" content="{'index,follow' if INDEX else 'noindex,nofollow'}">
 {f'<link rel="canonical" href="{esc(canonical)}">' if canonical else ''}
 {f'<link rel="alternate" hreflang="en" href="{esc(canonical)}"><link rel="alternate" hreflang="ko" href="{esc(SITE_URL + u(""))}"><link rel="alternate" hreflang="x-default" href="{esc(SITE_URL + u(""))}">' if SITE_URL else ''}
 <meta property="og:type" content="website">
-<meta property="og:title" content="Plumber &amp; Leak Detection in Pyeongtaek and Osan | {name_en}">
+<meta property="og:title" content="Plumber in Pyeongtaek &amp; Osan: Leaks, Clogged Drains, English on KakaoTalk | {name_en}">
 <meta property="og:description" content="Leak detection, clogged drains and pipe repair in Pyeongtaek, Osan and Gyeonggi. Message us in English.">
 <meta property="og:image" content="{esc((SITE_URL or '') + u('og/default.jpg') + og_ver('og/default.jpg'))}"><meta property="og:url" content="{esc(canonical)}">
 <meta name="twitter:card" content="summary_large_image">
