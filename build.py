@@ -1038,7 +1038,7 @@ def en_home():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Plumber in Pyeongtaek &amp; Osan: Leaks, Clogged Drains, English on KakaoTalk | {name_en}</title>
-<meta name="description" content="Local plumber in Pyeongtaek and Osan for leaks, clogged drains, floor heating and pipe repair, including off-post homes near Camp Humphreys and Osan Air Base. Send photos and message us in English on KakaoTalk or by text, 24/7.">
+<meta name="description" content="Water leak or clogged drain in Pyeongtaek or Osan? We find the exact spot before tearing up floors, then fix only what is broken. Send photos and message us in English on KakaoTalk, 24/7.">
 <meta name="robots" content="{'index,follow' if INDEX else 'noindex,nofollow'}">
 {f'<link rel="canonical" href="{esc(canonical)}">' if canonical else ''}
 {f'<link rel="alternate" hreflang="en" href="{esc(canonical)}"><link rel="alternate" hreflang="ko" href="{esc(SITE_URL + u(""))}"><link rel="alternate" hreflang="x-default" href="{esc(SITE_URL + u(""))}">' if SITE_URL else ''}
