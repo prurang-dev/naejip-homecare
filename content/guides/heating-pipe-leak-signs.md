@@ -10,6 +10,11 @@ thumb_sub: "난방 배관 누수 증상 5가지"
 cover: /guides/heating-pipe-leak-signs/heating-leak-signs.jpg
 selfcheck: "보일러에 물 보충 알림이나 물부족 에러가 자주 뜬다|보일러 압력을 채워도 다시 떨어진다|장판 아래가 축축하거나 물기가 있다|아랫집 천장이나 벽에 물 얼룩이 생겼다|바닥에 하얀 가루(백화)나 곰팡이가 보인다"
 selfcheck_n: 2
+model_page: /guides/heating-pipe-leak-signs/3d/
+model_poster: /guides/heating-pipe-leak-signs/ondol-3d.jpg
+model_title: 온돌 바닥 단면 3D 모형
+model_hint: 난방 배관이 묻힌 층을 펼쳐 보고, 새면 물이 어디로 번지는지 보세요
+model_event: ondol3d_open
 ---
 
 ## 결론부터: 난방 배관이 새면 어떤 증상이 보이나요?
@@ -27,6 +32,9 @@ selfcheck_n: 2
 배관 구성은 집마다 다릅니다. 오른쪽 작은 사진은 실제 현장(천안 단독주택)의 계량기입니다. 어느 배관이 새는지는 압력 테스트로 가립니다.
 
 그래서 난방 배관 누수는 [수도 계량기 별침](/guide/water-meter-leak-check/)보다 보일러 쪽 신호로 먼저 알게 되는 경우가 많습니다. 보일러 기종에 따라 알림 방식과 압력계 표시가 다르니, 설명서에서 물 보충 표시와 정상 압력 범위를 한 번 확인해 두세요.
+
+![온돌 바닥 단면 3D 모형: 아파트 바닥에서 흔한 순서로 콘크리트 슬래브, 완충재, 경량기포콘크리트, 난방 배관을 묻은 마감 모르타르, 마감재가 층층이 쌓인 모습](/guides/heating-pipe-leak-signs/ondol-3d.jpg)
+그림을 누르면 층을 펼쳐 볼 수 있습니다. 난방 배관은 마감재 바로 아래 모르타르 층에 묻혀 있고, 두께는 마감 모르타르 40mm 말고는 건물마다 달라 예시로 그렸습니다.
 
 ## 증상 5가지는 각각 어떻게 보이나요?
 
