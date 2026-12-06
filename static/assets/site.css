@@ -694,9 +694,10 @@ picture{display:contents}
 /* 3D 모형(2026-12-02) */
 .v3d{scroll-margin-top:84px}
 .v3d-stage{position:relative;display:block}
-.v3d-btn{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(31,61,54,.95);color:#fff;border:0;border-radius:18px;padding:16px 24px;font:inherit;font-weight:800;font-size:18px;line-height:1.35;box-shadow:0 10px 28px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap}
-.v3d-btn small{font-weight:600;font-size:13.5px;opacity:.92}
-.v3d-btn .ic{font-size:30px;line-height:1;animation:v3dp 1.6s ease-in-out infinite}
+.v3d-btn{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(31,61,54,.94);color:#fff;border:0;border-radius:999px;padding:9px 18px;font:inherit;font-weight:800;font-size:15px;line-height:1.3;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;white-space:nowrap}
+.v3d-btn small{font-weight:600;font-size:12.5px;opacity:.9}
+@media (max-width:700px){.v3d-btn small{display:none}}
+.v3d-btn .ic{font-size:20px;line-height:1;animation:v3dp 1.6s ease-in-out infinite}
 @keyframes v3dp{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @media (hover:hover){.v3d-btn:hover{background:#1F3D36}}
 .v3d-badge{position:absolute;right:10px;top:10px;background:#A8472A;color:#fff;font-weight:900;font-size:13px;line-height:1;padding:6px 10px;border-radius:999px;letter-spacing:.5px;pointer-events:none}

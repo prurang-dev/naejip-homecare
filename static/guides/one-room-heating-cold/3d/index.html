@@ -103,7 +103,7 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
     <div class="big" id="big"></div>
     <div class="gauge" id="gauge"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fff" stroke="#1F3D36" stroke-width="4"/><path d="M12 44 A23 23 0 1 1 52 44" fill="none" stroke="#DCE5DD" stroke-width="6"/><line id="needle" x1="32" y1="32" x2="32" y2="12" stroke="#A8472A" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#1F3D36"/></svg><div><b>압력계</b><em id="gTxt">유지</em></div></div>
     <div class="loading" id="loading"><b>3D 모형 불러오는 중…</b></div>
-    <div class="hint">👆 번호를 누르면 이름과 설명 · 분배기 밸브를 눌러 열고 잠그기 · 드래그로 돌리기</div>
+    <div class="hint">👆 번호를 누르면 설명이 뜨고, 같은 번호를 다시 누르면 닫혀요 · 분배기 밸브를 눌러 열고 잠그기 · 드래그로 돌리기</div>
     <div class="info" id="info"><button class="x" id="infoX" aria-label="닫기">×</button><div id="infoBody"></div></div>
     <div class="badge">내집홈케어 · 3D 모형</div>
     <svg class="leaders" id="leaders"></svg>
@@ -324,7 +324,7 @@ function mk(o,n){o.n=n;const p=document.createElement('div');p.className='pin '+
  const go=e=>{e.stopPropagation();select(o);};if(!STILL){p.onclick=go;c.onclick=go;}
  stage.appendChild(p);stage.appendChild(c);o.pin=p;o.call=c;}
 {let n=0;L.forEach(o=>mk(o,LITE&&LITE_HIDE.includes(o.k)?0:++n));}LZ.forEach((o,i)=>mk(o,i+1));
-function select(o){selKey=o.k;if(pulsing){pulsing=false;[...L,...LZ].forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o.k,null);buildLegend(true);}
+function select(o){if(selKey===o.k&&infoEl.classList.contains('show')){closeInfo();return;}selKey=o.k;if(pulsing){pulsing=false;[...L,...LZ].forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o.k,null);buildLegend(true);}
 function buildLegend(keep){if(STILL)return;legend.innerHTML='';(curSet||L).forEach(o=>{const b=document.createElement('button');b.className=(o.cls||'')+(o.k===selKey?' sel':'');b.innerHTML='<i>'+o.n+'</i>'+o.k;b.onclick=()=>select(o);legend.appendChild(b);});}
 
 // ----- UI -----
@@ -355,11 +355,15 @@ document.getElementById('cutBtn').onclick=()=>flyTo(CUT.pos,CUT.tgt,'cut');
 document.getElementById('manBtn').onclick=()=>flyTo(MAN.pos,MAN.tgt,'manifold');
 document.getElementById('homeBtn').onclick=()=>flyTo(HOME.pos,HOME.tgt,'home');
 const infoEl=document.getElementById('info'),infoBody=document.getElementById('infoBody');let selEl=null;
+let infoTimer=null;
+function closeInfo(){clearTimeout(infoTimer);infoTimer=null;infoEl.classList.remove('show');if(selEl){selEl.classList.remove('sel');selEl=null;}selKey=null;buildLegend();}
+function armInfo(){clearTimeout(infoTimer);if(STILL)return;const n=(infoBody.textContent||'').length;infoTimer=setTimeout(closeInfo,Math.min(30000,9000+n*70));}
+infoEl.addEventListener('pointerdown',()=>clearTimeout(infoTimer));infoEl.addEventListener('pointerup',armInfo);infoEl.addEventListener('pointercancel',armInfo);
 function showInfo(k,el){const d=INFO[k];if(!d)return;ev('heating3d_info',{label:k});if(selEl)selEl.classList.remove('sel');selEl=el;el&&el.classList.add('sel');
  infoBody.innerHTML=`<h3>${d.t}</h3><ul>${d.b.map(x=>'<li>'+x+'</li>').join('')}</ul>${d.tip?'<div class="tip">'+d.tip+'</div>':''}${d.src?'<div class="src">'+d.src+'</div>':''}`;
- infoEl.classList.add('show');
+ infoEl.classList.add('show');armInfo();
  if(matchMedia('(max-width:700px)').matches&&!EMBED){if(!infoEl.classList.contains('below')){infoEl.classList.add('below');stage.after(infoEl);}infoEl.scrollIntoView({behavior:'smooth',block:'nearest'});}}
-document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');selKey=null;buildLegend();};
+document.getElementById('infoX').onclick=closeInfo;
 document.getElementById('namesBtn').onclick=()=>{NAMES=!NAMES;document.getElementById('namesBtn').textContent=NAMES?'🏷 이름 숨기기':'🏷 이름 모두 보기';ev('heating3d_names',{on:NAMES?1:0});};
 // 밸브 직접 누르기
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let down=null;
