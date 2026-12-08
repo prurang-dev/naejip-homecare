@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수도관이 얼어 터지는 순서 3D로 보기 | 내집홈케어</title>
+<meta name="description" content="바깥에 드러난 수도관을 반으로 잘라 3D로 보여 줍니다. 관 벽부터 얼음이 자라 얼음 마개가 생기고, 닫힌 수도꼭지 쪽에 갇힌 물의 압력이 올라 관이 터지는 순서를 단계별로 직접 넘겨 보세요.">
+<link rel="canonical" href="https://naezipcare.kr/guides/pipe-freeze-temperature/3d/">
+<meta property="og:title" content="수도관이 얼어 터지는 순서 3D로 보기">
+<meta property="og:description" content="관 벽 얼음 → 얼음 마개 → 갇힌 물 압력 → 터짐, 단계별로 넘겨 보는 3D 단면 모형">
+<meta property="og:image" content="https://naezipcare.kr/guides/pipe-freeze-temperature/freeze-3d.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8SPFGWM801"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-8SPFGWM801");</script>
+<style>
+:root{--green:#1F3D36;--terra:#A8472A;--mist:#2F6F78;--bg:#F3F1EB;--ink:#1E2723;--sub:#5F6660;--card:#fff;--line:#E2DED3}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16201D;--ink:#EEF1EC;--sub:#A9B2AC;--card:#1F2B27;--line:#2E3B36}}
+:root[data-theme="dark"]{--bg:#16201D;--ink:#EEF1EC;--sub:#A9B2AC;--card:#1F2B27;--line:#2E3B36}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;word-break:keep-all}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 32px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.top a{color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.top .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:16px}
+.top .brand img{width:30px;height:30px;border-radius:50%}
+h1{font-size:clamp(22px,4vw,30px);margin:0 0 4px;font-weight:900;letter-spacing:-.02em}
+.lead{color:var(--sub);margin:0 0 14px;font-size:15px;line-height:1.6}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#EAE6DC;border:1px solid var(--line);height:min(70vh,680px);min-height:460px;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+.pin{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#1F3D36;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;z-index:2;transition:opacity .3s,transform .15s}
+.pin.t{background:#A8472A}.pin.m{background:#2F6F78}.pin.w{background:#fff;color:#1F3D36;border-color:#1F3D36}
+.pin.pulse::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:3px solid #E0A46A;animation:pp 1.6s infinite}
+@keyframes pp{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.pin.hide{opacity:0;pointer-events:none}.pin.sel{transform:scale(1.25);box-shadow:0 0 0 4px #E0A46A}
+@media (hover:hover){.pin:hover{transform:scale(1.15)}}
+.call{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:auto;cursor:pointer;z-index:2;display:none}
+.call.show{display:block}
+.call span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.96);color:#1F3D36;font-weight:800;font-size:13px;padding:4px 9px 4px 5px;border-radius:9px;box-shadow:0 2px 8px rgba(0,0,0,.16);border:1.5px solid #1F3D36}
+.call span i{font-style:normal;width:19px;height:19px;border-radius:50%;background:#1F3D36;color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.call.t span{border-color:#A8472A}.call.t span i{background:#A8472A}.call.m span{border-color:#2F6F78}.call.m span i{background:#2F6F78}
+svg.leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.legend button{flex:0 0 auto;font-size:13px;padding:6px 10px 6px 6px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.legend button i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#1F3D36;color:#fff;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center}
+.legend button.t i{background:#A8472A}.legend button.m i{background:#2F6F78}.legend button.w i{background:#fff;color:#1F3D36;border:1.5px solid #1F3D36}
+.legend button.sel{border-color:#E0A46A;background:#FFF6EC}
+.legend button.dim{opacity:.45}
+.info{position:absolute;right:12px;top:12px;max-width:330px;background:#fff;color:#1E2723;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:14px 16px;display:none;z-index:5;line-height:1.65;font-size:14.5px}
+.info.show{display:block;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.info h3{margin:0 34px 6px 0;font-size:17px;color:#1F3D36}
+.info ul{margin:4px 0 0;padding-left:18px}.info li{margin:2px 0}
+.info .tip{margin-top:8px;background:#F4DED3;color:#6B2A17;border-radius:8px;padding:7px 10px;font-weight:700;font-size:13.5px}
+.info .src{margin-top:8px;font-size:11.5px;color:#5F6660;line-height:1.5}
+.info .x{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;border:0;background:#EEF0EC;font-size:18px;line-height:1;padding:0;color:#1E2723;cursor:pointer}
+.gauge{position:absolute;left:12px;bottom:40px;background:rgba(255,255,255,.95);border-radius:14px;padding:10px 12px;display:none;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:3;max-width:230px}
+.gauge.show{display:flex}
+.gauge svg{width:26px;height:78px;flex:0 0 auto}
+.gauge b{display:block;font-size:13px;color:#1F3D36}
+.gauge em{font-style:normal;font-weight:800;font-size:14px;line-height:1.35;display:block;margin-top:2px}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 10px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.grp .gt{font-weight:800;font-size:14px;margin-bottom:8px}
+.grp .gs{color:var(--sub);font-size:12.5px;margin-top:6px;line-height:1.5}
+.row{display:flex;gap:8px}
+button{font:inherit;font-weight:700;font-size:15px;border-radius:11px;padding:10px 12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:1}
+button.on{background:var(--green);border-color:var(--green);color:#fff}
+button.lk.on{background:var(--terra);border-color:var(--terra)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 0}
+.steps button{font-size:13.5px;padding:9px 4px;line-height:1.3}
+.steps button small{display:block;font-weight:600;font-size:11.5px;opacity:.8}
+.views{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.views button{flex:0 0 auto;font-size:13.5px;padding:8px 12px}
+.state{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;line-height:1.7;font-size:15px}
+.state b{color:var(--terra)}
+.note{color:var(--sub);font-size:12.5px;margin-top:10px;line-height:1.6}
+.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:#5F6660;background:rgba(255,255,255,.8);padding:3px 8px;border-radius:6px}
+.badge{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:#5F6660;background:rgba(255,255,255,.8);padding:3px 8px;border-radius:6px}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#EAE6DC;z-index:4;transition:opacity .35s}
+.loading b{background:#1F3D36;color:#fff;font-size:15px;padding:9px 16px;border-radius:999px}
+.loading.done{opacity:0;pointer-events:none}
+.big{position:absolute;left:18px;top:16px;font-weight:900;font-size:34px;color:#fff;padding:8px 16px;border-radius:12px;display:none;background:#1F3D36}
+body.still .wrap{padding:0;max-width:none}
+body.still .top,body.still h1,body.still .lead,body.still .ctrl,body.still .steps,body.still .views,body.still .state,body.still .note,body.still .hint,body.still .loading,body.still .info{display:none!important}
+body.still .stage{border-radius:0;border:0;height:100vh;min-height:0}
+body.still .call span{font-size:22px;padding:6px 14px 6px 8px;border-width:2.5px}body.still .call span i{width:30px;height:30px;font-size:16px}body.still .pin{width:36px;height:36px;margin:-18px 0 0 -18px;font-size:17px}body.still .legend{display:none}
+body.still .big{display:block}
+body.still .gauge{bottom:22px;left:22px;max-width:330px}body.still .gauge b{font-size:18px}body.still .gauge em{font-size:20px}body.still .gauge svg{width:34px;height:100px}
+body.embed .wrap{padding:0;max-width:none}
+body.embed .top,body.embed h1,body.embed .lead,body.embed .note,body.embed .hint,body.embed .badge,body.embed .grp .gs{display:none!important}
+body.embed .stage{height:calc(100vh - 210px)!important;min-height:0!important;border-radius:0;border:0}
+body.embed .steps{margin:6px 8px 0;gap:4px}body.embed .steps button{font-size:12px;padding:6px 2px}body.embed .steps button small{display:none}
+body.embed .ctrl{grid-template-columns:1fr 1fr!important;margin:6px 8px;gap:6px}
+body.embed .grp{padding:5px 8px}
+body.embed .grp .gt{font-size:12px;margin:0 0 4px}
+body.embed .ctrl button{font-size:12.5px;padding:6px 4px;white-space:nowrap}
+body.embed .views{margin:0 8px;gap:6px;flex-wrap:nowrap;overflow-x:auto}body.embed .views button{font-size:12.5px;padding:6px 10px}
+body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5}
+@media (max-width:700px){.pin{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:12px}.call span{font-size:12px}.stage{height:60vh;min-height:420px}.ctrl{grid-template-columns:1fr}.hint,.badge{display:none}.steps button small{display:none}.gauge{bottom:10px;left:10px;padding:8px 10px}.gauge svg{height:60px}.gauge em{font-size:12.5px}.info.below{position:static;max-width:none;margin-top:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);border:1px solid var(--line);background:var(--card);color:var(--ink)}.info.below h3{color:var(--ink)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/guide/pipe-freeze-temperature/">‹ 수도는 몇 도부터 얼까 글로 돌아가기</a><a class="brand" href="/"><img src="/logo.svg" alt="">내집홈케어</a></div>
+  <h1>수도관은 왜 얼면 터질까?</h1>
+  <p class="lead">바깥에 드러난 수도관을 <b>반으로 잘라</b> 3D로 옮겼어요. 아래 <b>①~⑤ 단계</b>를 넘기면서, 관 벽부터 얼음이 자라 <b>얼음 마개</b>가 생기고, 닫힌 수도꼭지 쪽에 <b>갇힌 물</b>이 밀려 관이 터지는 순서를 보세요.</p>
+  <div class="stage" id="stage">
+    <div class="big" id="big"></div>
+    <div class="loading" id="loading"><b>3D 모형 불러오는 중…</b></div>
+    <div class="hint">👆 번호를 누르면 이름과 설명 · 드래그로 돌리기 · 두 손가락으로 확대</div>
+    <div class="info" id="info"><button class="x" id="infoX" aria-label="닫기">×</button><div id="infoBody"></div></div>
+    <div class="gauge" id="gauge"><svg viewBox="0 0 26 78"><rect x="5" y="2" width="16" height="74" rx="8" fill="#EEF0EC" stroke="#C9CEC8"/><rect id="gBar" x="7" y="74" width="12" height="0" rx="6" fill="#2F6F78"/></svg><div><b>갇힌 물의 압력</b><em id="gTxt">낮음</em></div></div>
+    <div class="badge">내집홈케어 · 3D 단면 모형</div>
+    <svg class="leaders" id="leaders"></svg>
+  </div>
+  <div class="steps" id="steps"></div>
+  <div class="legend" id="legend"></div>
+  <div class="ctrl">
+    <div class="grp"><div class="gt">관 재질</div><div class="row"><button id="mCu">동관(구리)</button><button id="mXl">XL관(PEX 계열)</button></div><div class="gs">딱딱한 동관은 늘어나지 못하고 갈라지고, PEX(XL 계열)는 늘어났다 돌아오는 성질이 있어요.</div></div>
+    <div class="grp"><div class="gt">수도꼭지</div><div class="row"><button id="tShut" class="lk">꽉 잠금</button><button id="tDrip">약하게 틀어 둠</button></div><div class="gs">한파가 이틀 넘게 가면 꼭지를 약하게 틀어 두라는 게 서울시 안내예요.</div></div>
+  </div>
+  <div class="views"><button id="playBtn">▶ 처음부터 순서대로</button><button id="cutBtn">🔍 단면 가까이</button><button id="namesBtn">🏷 이름 모두 보기</button><button id="homeBtn">처음 각도로</button></div>
+  <div class="state" id="state"></div>
+  <p class="note">이해를 돕기 위한 단면 모형이에요. 물이 얼면 부피가 약 9% 는다는 것(두 곳), 관 벽부터 가운데로 얼고 얼음 마개와 닫힌 꼭지 사이에 물이 갇혀 압력이 오른다는 것(세 곳)은 출처로 확인했어요. 터지는 자리는 출처마다 표현이 달라(마개와 꼭지 사이·관 길이 방향·이음부나 약한 곳) 세 곳 모두와 어긋나지 않게 '마개와 꼭지 사이, 길이 방향 갈라짐'으로 그렸어요. <b>관 굵기·벽·꼭지 모양, 얼음이 자라는 빠르기, XL관 색, 압력 막대는 예시</b>예요. 압력 숫자는 출처가 한 곳뿐이라 넣지 않았어요. PEX(XL 계열)가 늘어났다 돌아온다는 것은 업계 단체·제조사 자료예요.<br>출처: JLC “Understanding How Water Pipes Freeze” · Live Science “Why do freezing pipes burst?” · This Old House “How a Frozen Pipe Bursts” · University of Illinois Physics Van “Volume of Water After Freezing” · PM Magazine(PPI TR-52 소개) · Uponor “Freeze resilience” · 서울시 내 손안에 서울 「한파에 ‘수도계량기’ 지키는 3가지 방법」</p>
+</div>
+<link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
+<script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const qs=new URLSearchParams(location.search);
+const STILL=qs.has('still'), EMBED=qs.has('embed'), LITE=qs.has('lite');
+if(STILL)document.body.classList.add('still');
+if(EMBED)document.body.classList.add('embed');
+function ev(n,p){try{if(window.gtag)gtag('event',n,Object.assign({page_path:location.pathname,embed:EMBED?1:0},p||{}));}catch(e){}}
+let STEP=Math.max(0,Math.min(4,(parseInt(qs.get('step'))||1)-1)), XL=qs.has('xl')?1:0, DRIP=qs.has('drip')?1:0;
+
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:STILL});
+renderer.setPixelRatio(Math.min(devicePixelRatio,STILL?2:1.75));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+stage.prepend(renderer.domElement);
+const BG_M=new THREE.Color('#E9E5DA'),BG_C=new THREE.Color('#DCE4EA');
+const scene=new THREE.Scene();scene.background=BG_M.clone();scene.fog=new THREE.Fog(scene.background,70,160);
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+const camera=new THREE.PerspectiveCamera(30,1,0.1,400);
+const HOME={pos:new THREE.Vector3(2.5,11,25),tgt:new THREE.Vector3(-0.4,2.3,-0.4)};
+if(STILL){HOME.tgt.set(-0.2,2.2,-0.4);HOME.pos.set(1.6,11.5,27);}
+camera.position.copy(HOME.pos);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.copy(HOME.tgt);controls.enableDamping=true;controls.minDistance=4;controls.maxDistance=90;controls.maxPolarAngle=Math.PI*0.49;
+scene.add(new THREE.HemisphereLight('#ffffff','#8a7a66',0.7));
+const sun=new THREE.DirectionalLight('#fff6e8',1.35);sun.position.set(8,26,18);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-18,right:18,top:14,bottom:-6,near:1,far:90});sun.shadow.bias=-0.0006;scene.add(sun);
+
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+function rnd(s){let x=Math.sin(s)*10000;return x-Math.floor(x);}
+function speck(base,n,col,sz){return canvasTex(512,512,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){g.fillStyle=col(i);const r=rnd(i+.2)*sz+1;g.beginPath();g.arc(rnd(i)*w,rnd(i+.5)*h,r,0,7);g.fill();}});}
+
+// ----- 바닥·바깥벽(예시) -----
+const floorTex=speck('#b9b3a6',2600,i=>`rgba(${90+rnd(i)*60|0},${88+rnd(i)*55|0},${80+rnd(i)*50|0},.35)`,2);floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(8,4);
+const floorMat=M('#fff',{map:floorTex,roughness:1});
+{const m=new THREE.Mesh(new THREE.PlaneGeometry(80,40),floorMat);m.rotation.x=-Math.PI/2;m.position.set(0,0,8);m.receiveShadow=true;scene.add(m);}
+const wallTex=canvasTex(1024,512,(g,w,h)=>{g.fillStyle='#E7DFCF';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){g.fillStyle=`rgba(${120+rnd(i)*60|0},${110+rnd(i+1)*50|0},${90+rnd(i+2)*40|0},${.06+rnd(i+3)*.08})`;g.fillRect(rnd(i*2)*w,rnd(i*3)*h,2+rnd(i)*3,2+rnd(i)*3);}});
+wallTex.wrapS=THREE.RepeatWrapping;wallTex.repeat.set(3,1);
+const wall=new THREE.Mesh(new THREE.BoxGeometry(44,10,0.8),M('#fff',{map:wallTex,roughness:1}));wall.position.set(0,5,-3.0);wall.receiveShadow=true;scene.add(wall);
+// 한파 때 바깥벽에 서리
+const frostTex=canvasTex(1024,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'rgba(240,247,250,0)');gr.addColorStop(.25,'rgba(240,247,250,.75)');gr.addColorStop(.7,'rgba(240,247,250,.75)');gr.addColorStop(1,'rgba(240,247,250,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ for(let i=0;i<1600;i++){g.fillStyle=`rgba(255,255,255,${.3+rnd(i+9)*.5})`;g.beginPath();g.arc(rnd(i+3)*w,rnd(i+7)*h,rnd(i+1)*3+1,0,7);g.fill();}});
+const frostMat=new THREE.MeshBasicMaterial({map:frostTex,transparent:true,opacity:0,depthWrite:false});
+{const m=new THREE.Mesh(new THREE.PlaneGeometry(26,7),frostMat);m.position.set(-1,4.2,-2.58);scene.add(m);}
+
+// ----- 수도관 단면(앞쪽 반을 잘라 냄) -----
+const PY=2.4,RO=1.0,RI=0.84,X0=-9.0,X1=8.2,N=60,DX=(X1-X0)/N;
+const CU=new THREE.Color('#B8733F'),CUC=new THREE.Color('#D9946A'),XLC=new THREE.Color('#E3E0D7'),XLCC=new THREE.Color('#F1EFE8');
+const WATER=new THREE.Color('#3E8FD0'),ICE=new THREE.Color('#E6F3F9');
+const shellMat=M('#B8733F',{metalness:.7,roughness:.38,side:THREE.DoubleSide});
+const cutMat=new THREE.MeshStandardMaterial({color:'#D9946A',roughness:.5,metalness:.4,side:THREE.DoubleSide});
+const frontMat=new THREE.MeshPhysicalMaterial({color:'#C98A5E',transparent:true,opacity:.1,roughness:.2,depthWrite:false,side:THREE.DoubleSide});
+const iceTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.strokeStyle='rgba(150,190,210,.55)';g.lineWidth=2;for(let i=0;i<26;i++){g.beginPath();const x=rnd(i)*w,y=rnd(i+1)*h;g.moveTo(x,y);g.lineTo(x+(rnd(i+2)-.5)*80,y+(rnd(i+3)-.5)*80);g.stroke();}
+ for(let i=0;i<300;i++){g.fillStyle=`rgba(255,255,255,${rnd(i+5)*.8})`;g.fillRect(rnd(i*3)*w,rnd(i*7)*h,3,3);}});
+const iceMat=new THREE.MeshStandardMaterial({color:'#D3E8F3',map:iceTex,roughness:.35,emissive:'#cfe6ef',emissiveIntensity:.15,side:THREE.DoubleSide});
+const backGeo=new THREE.CylinderGeometry(RO,RO,DX*1.02,40,1,true,Math.PI/2,Math.PI);
+const frontGeo=new THREE.CylinderGeometry(RO,RO,DX*1.02,40,1,true,-Math.PI/2,Math.PI);
+const borGeo=new THREE.CylinderGeometry(RI,RI,DX*1.02,40,1,true,Math.PI/2,Math.PI);
+const stripGeo=new THREE.PlaneGeometry(DX*1.02,RO-RI);
+const faceGeo=new THREE.PlaneGeometry(DX*1.02,2*RI);
+const slices=[];
+for(let i=0;i<N;i++){const x=X0+(i+.5)*DX;const g=new THREE.Group();g.position.set(x,PY,0);scene.add(g);
+ const back=new THREE.Mesh(backGeo,shellMat);back.rotation.z=Math.PI/2;back.castShadow=true;g.add(back);
+ const front=new THREE.Mesh(frontGeo,frontMat);front.rotation.z=Math.PI/2;g.add(front);
+ const bore=new THREE.Mesh(borGeo,new THREE.MeshStandardMaterial({color:'#3E8FD0',roughness:.25,side:THREE.DoubleSide}));bore.rotation.z=Math.PI/2;g.add(bore);
+ const sT=new THREE.Mesh(stripGeo,cutMat);sT.position.y=(RO+RI)/2;g.add(sT);
+ const sB=new THREE.Mesh(stripGeo,cutMat);sB.position.y=-(RO+RI)/2;g.add(sB);
+ const ice=new THREE.Mesh(faceGeo,iceMat);ice.position.z=0.002;g.add(ice);
+ slices.push({x,g,bore});}
+// 물 단면(한 장, 매 프레임 위아래 가장자리를 얼음 두께만큼 줄임)
+const WSEG=220;const waterGeo=new THREE.PlaneGeometry(X1-X0,2*RI,WSEG,1);
+const waterMat=new THREE.MeshStandardMaterial({color:'#ffffff',vertexColors:true,roughness:.15,metalness:0,emissive:'#1b4f7a',emissiveIntensity:.12});
+const waterMesh=new THREE.Mesh(waterGeo,waterMat);waterMesh.position.set((X0+X1)/2,PY,0.012);scene.add(waterMesh);
+waterGeo.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(waterGeo.attributes.position.count*3),3));
+const W_N=new THREE.Color('#3E8FD0'),W_P=new THREE.Color('#1F4E9E');
+// 관 양 끝: 벽으로 들어가는 쪽(왼쪽) / 수도꼭지(오른쪽) — 모양은 예시
+const solidMat=M('#B8733F',{metalness:.7,roughness:.38});
+{const c=new THREE.Mesh(new THREE.CylinderGeometry(RO,RO,1.4,40),solidMat);c.rotation.z=Math.PI/2;c.position.set(X0-0.7,PY,0);c.castShadow=true;scene.add(c);
+ const e=new THREE.Mesh(new THREE.SphereGeometry(RO*1.02,32,20),solidMat);e.position.set(X0-1.4,PY,0);scene.add(e);
+ const d=new THREE.Mesh(new THREE.CylinderGeometry(RO,RO,3.0,40),solidMat);d.rotation.x=Math.PI/2;d.position.set(X0-1.4,PY,-1.5);d.castShadow=true;scene.add(d);
+ const sl=new THREE.Mesh(new THREE.CylinderGeometry(RO*1.5,RO*1.5,0.2,40),M('#9a958b'));sl.rotation.x=Math.PI/2;sl.position.set(X0-1.4,PY,-2.55);scene.add(sl);}
+// 관 고정 새들(예시)
+[-5.6,4.6].forEach(x=>{const b=new THREE.Mesh(new THREE.TorusGeometry(RO+0.08,0.09,10,40,Math.PI),M('#8E9491',{metalness:.6,roughness:.4}));b.rotation.y=Math.PI/2;b.rotation.x=0;b.position.set(x,PY,0);
+ b.rotation.set(0,Math.PI/2,Math.PI/2);scene.add(b);});
+// 수도꼭지(예시 모양)
+const brass=M('#B48A45',{metalness:.75,roughness:.38});
+const tap=new THREE.Group();tap.position.set(X1,PY,0);scene.add(tap);
+{const nut=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,0.6,6),brass);nut.rotation.z=Math.PI/2;nut.position.x=0.3;nut.castShadow=true;tap.add(nut);
+ const body=new THREE.Mesh(new THREE.SphereGeometry(1.25,32,20),brass);body.position.x=1.4;body.scale.set(1.2,1,1);body.castShadow=true;tap.add(body);
+ const sp=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.5,1.8,24),brass);sp.position.set(2.1,-1.25,0);sp.castShadow=true;tap.add(sp);
+ const st=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,1.0,16),brass);st.position.set(1.4,1.5,0);tap.add(st);}
+const handle=new THREE.Group();handle.position.set(X1+1.4,PY+2.05,0);scene.add(handle);
+{const hm=M('#2F64B4',{roughness:.45});for(let k=0;k<4;k++){const a=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.22,0.34),hm);a.rotation.y=k*Math.PI/4;handle.add(a);}
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.38,0.3,20),hm);handle.add(cap);}
+const SPOUT=V(X1+2.1,PY-2.2,0);
+
+// ----- 터진 자리(동관 갈라짐) — 마개와 꼭지 사이, 관 길이 방향 -----
+const CRX=4.6;
+const crackMat=new THREE.MeshBasicMaterial({color:'#2a160c',transparent:true,opacity:0});
+{const pts=[];for(let k=0;k<=12;k++){const x=CRX-0.9+k*0.15;const a=0.42+(rnd(k*3)-.5)*0.18;pts.push(V(x,PY+(RO+0.01)*Math.cos(a),-(RO+0.01)*Math.sin(a)));}
+ const t=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,0.055,8,false),crackMat);scene.add(t);
+ const pts2=[];for(let k=0;k<=12;k++){const x=CRX-0.9+k*0.15;pts2.push(V(x,PY+RO+0.012,0.0+(rnd(k*5)-.5)*0.0));}
+ const t2=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts2),40,0.06,8,false),crackMat);scene.add(t2);}
+// 새어 나오는 물방울(갈라진 뒤)
+const spray=[];{const g=new THREE.SphereGeometry(0.08,8,6);const sm=new THREE.MeshStandardMaterial({color:'#5BA6DE',roughness:.1,transparent:true,opacity:0});
+ for(let i=0;i<46;i++){const m=new THREE.Mesh(g,sm);m.userData={p:rnd(i*7),vx:(rnd(i)-.5)*1.4,vz:-0.3-rnd(i+2)*0.9,vy:2.2+rnd(i+1)*1.6,x0:CRX-0.8+rnd(i*5)*1.6};scene.add(m);spray.push(m);}spray.mat=sm;}
+// 꼭지에서 떨어지는 물(틀어 둠)
+const drops=[];{const g=new THREE.SphereGeometry(0.12,10,8);const dm=new THREE.MeshStandardMaterial({color:'#5BA6DE',roughness:.1,transparent:true,opacity:0});
+ for(let i=0;i<5;i++){const m=new THREE.Mesh(g,dm);m.scale.set(1,1.4,1);m.userData={p:i/5};scene.add(m);drops.push(m);}drops.mat=dm;}
+// 밀리는 물 화살표(갇힌 물)
+const arrows=[];{const g=new THREE.ConeGeometry(0.2,0.5,12);g.rotateZ(-Math.PI/2);const am=new THREE.MeshBasicMaterial({color:'#FFD9C9',transparent:true,opacity:0,depthWrite:false});
+ for(let i=0;i<7;i++){const m=new THREE.Mesh(g,am);m.userData={p:i/7};m.position.set(0,PY,0.05);scene.add(m);arrows.push(m);}arrows.mat=am;}
+// 찬 바람
+const air=[];{const g=new THREE.CylinderGeometry(0.03,0.03,0.9,6);g.rotateX(Math.PI/2);const am=new THREE.MeshBasicMaterial({color:'#F4FAFD',transparent:true,opacity:.9,toneMapped:false});
+ for(let i=0;i<42;i++){const m=new THREE.Mesh(g,am);m.userData={x:-6.5+rnd(i*3)*10,y:PY-0.4+rnd(i*5)*3.6,p:rnd(i*7)};scene.add(m);air.push(m);}air.mat=am;}
+
+// ----- 얼음이 자라는 모양 -----
+const XC=-1.6,W=3.6;
+const coldAt=x=>Math.exp(-Math.pow((x-XC)/W,2));
+const AMP=[0,0.38,1.05,1.75,1.75];
+const PRESS=[0,0.05,0.35,0.95,0.3];
+function iceAt(x,a){return Math.min(1,a*coldAt(x));}
+function plugEdge(a){if(a<1)return XC;return XC+W*Math.sqrt(Math.log(a));}
+
+// ----- 이름표 -----
+let MOB=false;
+const SRC_P='JLC “Understanding How Water Pipes Freeze” · Live Science “Why do freezing pipes burst?” · This Old House “How a Frozen Pipe Bursts”';
+const SRC_9='University of Illinois Physics Van · This Old House';
+const SRC_X='PM Magazine(PPI TR-52 소개) · Uponor(제조사)';
+const SRC_S='서울시 내 손안에 서울 「한파에 ‘수도계량기’ 지키는 3가지 방법」';
+let aK=AMP[STEP],burstK=0;
+const L=[
+ {id:'ring',k:'관 벽 얼음',cls:'m',p:()=>V(XC-W*0.95,PY+RI*0.82,0.05),on:()=>STEP>=1,d:{t:'얼음은 관 벽부터 생겨요',b:['찬 바람을 맞는 관은 바깥(관 벽)부터 식어서, 관 안쪽 벽에 얼음이 먼저 생기고 가운데로 자라요. 가운데 물이 가장 늦게 얼어요.','물은 얼면 부피가 약 9% 늘어나요.'],src:SRC_P+' · '+SRC_9}},
+ {id:'plug',k:'얼음 마개',cls:'m',p:()=>V(XC,PY,0.05),on:()=>STEP>=2&&!DRIP,d:{t:'얼음 마개',b:['가운데까지 얼음이 차면 관이 얼음으로 막혀요. 이걸 얼음 마개라고 해요.','마개가 생기면 물이 앞뒤로 오갈 수 없어요. 이때부터가 위험해요.'],src:SRC_P}},
+ {id:'trap',k:'갇힌 물',cls:'t',p:()=>V(6.4,PY-0.25,0.05),on:()=>STEP>=2&&!DRIP,d:{t:'마개와 꼭지 사이에 갇힌 물',b:['얼음이 더 자라면서 앞쪽 물을 밀어내는데, 꼭지가 잠겨 있으면 물이 갈 곳이 없어요.','물은 거의 눌리지 않아서 조금만 밀려도 압력이 크게 올라요. 관이 버틸 수 있는 힘보다 훨씬 커질 수 있어요.'],tip:'그래서 관은 얼음이 꽉 찬 곳보다 이 구간에서 터지는 일이 많아요.',src:SRC_P}},
+ {id:'tap',k:'수도꼭지',cls:'w',p:()=>V(X1+1.4,PY+2.2,0),d:{t:'닫힌 꼭지 · 틀어 둔 꼭지',b:['꼭지가 꽉 잠겨 있으면 마개와 꼭지 사이가 막힌 방이 돼요.','서울시는 한파가 이틀 넘게 이어지면 수도꼭지를 약하게 틀어 두라고 안내해요(2분에 종이컵 한 잔 정도). 물이 흐르면 잘 얼지 않아요.'],src:SRC_S+' · '+SRC_P}},
+ {id:'burst',k:()=>XL?'늘어난 관':'갈라진 곳',cls:'t',p:()=>V(CRX,PY+RO+0.1,-0.2),on:()=>STEP>=4&&!DRIP,d:{t:'',b:[],src:''}},
+ {id:'home',k:'집 안 쪽(수원)',cls:'w',lite:1,p:()=>V(X0-1.4,PY+1.2,-1.0),d:{t:'집 안 쪽 · 물이 오는 쪽',b:['물이 들어오는 쪽(수원 쪽)이에요. 얼음 마개의 이쪽 편은 밀린 물이 뒤로 물러날 수 있어 대체로 덜 위험하다는 설명이 있어요(출처 한 곳).','따뜻한 벽 속은 잘 얼지 않고, 바람 맞는 바깥 노출 구간이 먼저 얼어요.'],src:'Live Science “Why do freezing pipes burst?”'}},
+ {id:'wind',k:'찬 바람',cls:'m',p:()=>V(XC-1.2,PY+2.6,1.0),on:()=>STEP>=1,d:{t:'바람 맞는 노출 구간',b:['바깥벽이나 난방 안 되는 곳에 드러난 관이 가장 위험해요.','노출된 배관(보일러 배관 포함)은 보온재로 감싸 두라는 게 보일러 제조사 안내예요.'],src:'This Old House · Live Science · 파이낸셜뉴스 2024-12-11(경동나비엔 겨울철 보일러 관리법)'}},
+];
+function burstInfo(){return XL?{t:'XL관(PEX 계열)은 늘어나요',b:['PEX(가교 폴리에틸렌, 현장에서 쓰는 XL관과 같은 계열)는 얼면 늘어났다가 녹으면 원래 굵기로 돌아오는 성질이 있다고 업계 단체·제조사가 밝혀요.','그래도 시공 상태에 따라 터질 수 있다고 함께 밝혀요.','늘어난 정도는 이 모형처럼 과장해서 그렸어요(예시).'],tip:'잘 안 터지는 관이라도 동파는 막아야 해요 — 보온·물 흐르게 두기.',src:SRC_X}
+ :{t:'동관은 길이 방향으로 갈라져요',b:['딱딱한 동관은 늘어나지 못해서, 압력이 관이 버티는 힘을 넘으면 갈라져요.','갈라지는 방향은 관 끝이 아니라 관 길이 방향이라는 설명이 있어요. 이음부나 이미 약해진 곳이 먼저 터지기도 해요.'],tip:'물이 새면 계량기 옆 밸브부터 잠그고 연락 주세요.',src:SRC_P}}
+let NAMES=STILL, pulsing=!STILL, selKey=null;
+const leaders=document.getElementById('leaders'),legend=document.getElementById('legend');
+L.forEach((o,idx)=>{o.n=idx+1;const p=document.createElement('div');p.className='pin '+(o.cls||'')+(pulsing&&o.id==='plug'?' pulse':'');p.textContent=o.n;
+ const c=document.createElement('div');c.className='call '+(o.cls||'');
+ const go=e=>{e.stopPropagation();select(o);};if(!STILL){p.onclick=go;c.onclick=go;}
+ stage.appendChild(p);stage.appendChild(c);o.pin=p;o.call=c;});
+const kname=o=>typeof o.k==='function'?o.k():o.k;
+function relabel(){L.forEach(o=>{o.call.innerHTML='<span><i>'+o.n+'</i>'+kname(o)+'</span>';o.pin.title=kname(o);});buildLegend();}
+function select(o){selKey=o.id;if(pulsing){pulsing=false;L.forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o);buildLegend();}
+function buildLegend(){if(STILL)return;legend.innerHTML='';L.forEach(o=>{const b=document.createElement('button');const on=!o.on||o.on();b.className=(o.cls||'')+(o.id===selKey?' sel':'')+(on?'':' dim');b.innerHTML='<i>'+o.n+'</i>'+kname(o);b.onclick=()=>select(o);legend.appendChild(b);});}
+const infoEl=document.getElementById('info'),infoBody=document.getElementById('infoBody');
+function showInfo(o){const d=o.id==='burst'?burstInfo():o.d;ev('freeze3d_info',{label:o.id});
+ infoBody.innerHTML=`<h3>${d.t}</h3><ul>${d.b.map(x=>'<li>'+x+'</li>').join('')}</ul>${d.tip?'<div class="tip">'+d.tip+'</div>':''}${d.src?'<div class="src">'+d.src+'</div>':''}`;
+ infoEl.classList.add('show');
+ if(matchMedia('(max-width:700px)').matches&&!EMBED){if(!infoEl.classList.contains('below')){infoEl.classList.add('below');stage.after(infoEl);}infoEl.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');selKey=null;buildLegend();};
+
+// ----- UI -----
+const SNAME=['보통','관 벽부터 얼어요','얼음 마개','갇힌 물 압력','터짐'];
+const stepsEl=document.getElementById('steps');
+SNAME.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=['①','②','③','④','⑤'][i]+'<small>'+s+'</small>';b.onclick=()=>{stopPlay();setStep(i);};stepsEl.appendChild(b);});
+const stateEl=document.getElementById('state'),big=document.getElementById('big'),gauge=document.getElementById('gauge'),gBar=document.getElementById('gBar'),gTxt=document.getElementById('gTxt');
+function pressT(){if(DRIP||STEP<2)return 0;if(STEP===4)return XL?0.75:0.25;return PRESS[STEP];}
+function refresh(){
+ const set=(id,on)=>{const b=document.getElementById(id);b.classList.toggle('on',!!on);};
+ set('mCu',!XL);set('mXl',XL);set('tShut',!DRIP);set('tDrip',DRIP);
+ [...stepsEl.children].forEach((b,i)=>b.classList.toggle('on',i===STEP));
+ let t,bg='#1F3D36',bt;
+ if(DRIP&&STEP>=1){t='<b>꼭지를 약하게 틀어 둔 경우</b> — 관 속 물이 계속 흘러서 관 벽에 얇은 얼음이 생겨도 <b>얼음 마개까지 잘 가지 않아요</b>. 꼭지 쪽으로 물이 빠질 길도 열려 있어 압력이 쌓이지 않아요. 서울시 안내: 한파가 이틀 넘게 가면 2분에 종이컵 한 잔 정도로 틀어 두기.';bt='꼭지를 틀어 두면: 잘 안 얼어요';}
+ else if(STEP===0){t='<b>① 보통 날씨</b> — 관 속이 물로 가득 차 있어요. 꼭지를 열면 흐르고, 잠그면 멈춰 있어요. 아래 ②부터 한파가 오면 어떻게 되는지 넘겨 보세요.';bt='① 보통: 관 속은 물';}
+ else if(STEP===1){t='<b>② 관 벽부터 얼어요</b> — 바람 맞는 노출 구간에서 관 안쪽 벽에 얼음이 먼저 생기고 가운데로 자라요. 물은 얼면 부피가 <b>약 9%</b> 늘어나요.';bt='② 관 벽부터 얼음이 자라요';}
+ else if(STEP===2){t='<b>③ 얼음 마개</b> — 가장 찬 곳에서 얼음이 가운데까지 차 관을 막았어요. 이제 마개와 <b>닫힌 꼭지 사이의 물</b>은 갈 곳이 없어요.';bt='③ 얼음 마개가 관을 막아요';}
+ else if(STEP===3){t='<b>④ 갇힌 물의 압력</b> — 얼음이 꼭지 쪽으로 더 자라며 갇힌 물을 밀어요. 물은 거의 눌리지 않아서 압력이 <b>관이 버틸 수 있는 힘보다 훨씬 크게</b> 오를 수 있어요.';bt='④ 갇힌 물의 압력이 올라요';bg='#A8472A';}
+ else {t=XL?'<b>⑤ XL관(PEX 계열)</b> — 갇힌 물에 밀려 관이 <b>늘어났어요</b>. PEX는 녹으면 원래 굵기로 돌아오는 성질이 있다고 하지만(업계 단체·제조사), 시공 상태에 따라 터질 수 있어 동파는 막아야 해요.'
+  :'<b>⑤ 동관이 터졌어요</b> — 얼음이 꽉 찬 곳이 아니라 <b>마개와 꼭지 사이</b>가 관 길이 방향으로 갈라졌어요.';bt=XL?'⑤ XL관: 늘어났어요':'⑤ 동관: 마개와 꼭지 사이가 갈라져요';bg='#A8472A';}
+ stateEl.innerHTML=t;big.textContent=bt;big.style.background=bg;
+ const p=pressT();gBar.setAttribute('height',(70*p).toFixed(1));gBar.setAttribute('y',(74-70*p).toFixed(1));gBar.setAttribute('fill',p>0.6?'#A8472A':'#2F6F78');
+ gTxt.textContent=DRIP?'흐르는 물 — 쌓이지 않음':STEP<2?'낮음':STEP===2?'오르기 시작':STEP===3?'관이 버티는 힘보다 훨씬 큼':(XL?'관이 늘어나며 버팀':'갈라진 틈으로 빠짐');
+ gTxt.style.color=p>0.6?'#A8472A':'#1F3D36';
+ gauge.classList.toggle('show',STEP>=1);
+ relabel();if(selKey){const o=L.find(x=>x.id===selKey);if(o&&infoEl.classList.contains('show'))showInfo(o);}
+}
+function setStep(i){STEP=i;refresh();ev('freeze3d_step',{step:i+1});}
+document.getElementById('mCu').onclick=()=>{XL=0;refresh();ev('freeze3d_material',{xl:0});};
+document.getElementById('mXl').onclick=()=>{XL=1;refresh();ev('freeze3d_material',{xl:1});};
+document.getElementById('tShut').onclick=()=>{DRIP=0;refresh();ev('freeze3d_tap',{drip:0});};
+document.getElementById('tDrip').onclick=()=>{DRIP=1;refresh();ev('freeze3d_tap',{drip:1});};
+let playT=null;
+function stopPlay(){if(playT){clearInterval(playT);playT=null;document.getElementById('playBtn').textContent='▶ 처음부터 순서대로';}}
+document.getElementById('playBtn').onclick=()=>{if(playT){stopPlay();return;}DRIP=0;setStep(0);document.getElementById('playBtn').textContent='■ 멈추기';ev('freeze3d_play');
+ playT=setInterval(()=>{if(STEP>=4){stopPlay();return;}setStep(STEP+1);},2600);};
+let fly=null;
+function flyTo(p,t,name){fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:p.clone(),t1:t.clone(),k:0};controls.enabled=false;ev('freeze3d_view',{view:name});}
+const CUT={pos:V(1.6,6.2,11.5),tgt:V(1.6,PY,0)};
+document.getElementById('cutBtn').onclick=()=>flyTo(CUT.pos,CUT.tgt,'cut');
+document.getElementById('homeBtn').onclick=()=>flyTo(HOME.pos,HOME.tgt,'home');
+document.getElementById('namesBtn').onclick=()=>{NAMES=!NAMES;document.getElementById('namesBtn').textContent=NAMES?'🏷 이름 숨기기':'🏷 이름 모두 보기';ev('freeze3d_names',{on:NAMES?1:0});};
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=w<560;if(MOB&&!was&&!fly){HOME.pos.set(0.6,15,40);HOME.tgt.set(0.2,2.6,-0.4);CUT.pos.set(2.0,7,17);camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<0.9?40:30;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage);resize();
+refresh();
+
+// ----- 그리기 -----
+const clock=new THREE.Clock();let tt=0,firstDone=false,coldK=STEP>=1?1:0,xlK=XL,dripK=DRIP;
+const CW=new THREE.Color(),tmp=new THREE.Color();
+function place(){const w=stage.clientWidth,h=stage.clientHeight;L.forEach(o=>{const v=o.p().project(camera);o.sx=(v.x+1)/2*w;o.sy=(1-v.y)/2*h;o.vis=v.z<1&&Math.abs(v.x)<1.02&&Math.abs(v.y)<1.02&&!(LITE&&o.lite)&&(!o.on||o.on());o.pin.style.left=o.sx+'px';o.pin.style.top=o.sy+'px';o.pin.classList.toggle('hide',!o.vis);o.pin.classList.toggle('sel',o.id===selKey);});}
+function layout(){let svg='';const w=stage.clientWidth,h=stage.clientHeight,pad=STILL?22:10,gap=STILL?52:34,top=STILL?96:12,bot=h-(STILL?170:(MOB?100:130));
+ const act=L.filter(o=>o.vis&&(NAMES||o.id===selKey));L.forEach(o=>o.call.classList.toggle('show',act.includes(o)));
+ const sides={l:[],r:[]};act.forEach(o=>sides[o.sx<w*0.5?'l':'r'].push(o));
+ for(const sd of ['l','r']){const gg=sides[sd].sort((a,b)=>a.sy-b.sy);let y=top;gg.forEach(o=>{o.cy=Math.max(y,o.sy);y=o.cy+gap;});
+  if(gg.length&&gg[gg.length-1].cy>bot){let yy=bot;for(let i=gg.length-1;i>=0;i--){gg[i].cy=Math.min(gg[i].cy,yy);yy=gg[i].cy-gap;}}
+  gg.forEach(o=>{const cw=o.call.offsetWidth,ch=o.call.offsetHeight;const x=sd==='l'?pad:w-pad-cw;o.call.style.left=x+'px';o.call.style.top=(o.cy-ch/2)+'px';
+   const ex=sd==='l'?x+cw:x;const col=o.cls==='t'?'#A8472A':o.cls==='m'?'#2F6F78':'#1F3D36';const mx=sd==='l'?Math.min(o.sx-18,ex+30):Math.max(o.sx+18,ex-30);
+   svg+=`<polyline points="${ex},${o.cy} ${mx},${o.cy} ${o.sx},${o.sy}" fill="none" stroke="#fff" stroke-width="${STILL?6:4.5}" stroke-linejoin="round"/><polyline points="${ex},${o.cy} ${mx},${o.cy} ${o.sx},${o.sy}" fill="none" stroke="${col}" stroke-width="${STILL?2.5:1.8}" stroke-linejoin="round"/>`;});}
+ return svg;}
+function tick(){
+ const dt=Math.min(clock.getDelta(),0.05);tt+=dt;const sp=STILL?99:2.2;
+ if(fly){fly.k=Math.min(1,fly.k+dt/0.7);const e=fly.k<.5?2*fly.k*fly.k:1-Math.pow(-2*fly.k+2,2)/2;camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.t0,fly.t1,e);if(fly.k>=1){fly=null;controls.enabled=true;}}
+ const cold=STEP>=1?1:0;coldK+=(cold-coldK)*Math.min(1,dt*sp);
+ let aT=AMP[STEP];if(DRIP)aT=Math.min(aT,0.3);aK+=(aT-aK)*Math.min(1,dt*(STILL?99:1.6));
+ const bT=STEP>=4&&!DRIP?1:0;burstK+=(bT-burstK)*Math.min(1,dt*(STILL?99:(bT?2.5:4)));
+ xlK+=(XL-xlK)*Math.min(1,dt*(STILL?99:4));dripK+=(DRIP-dripK)*Math.min(1,dt*(STILL?99:4));
+ scene.background.copy(BG_M).lerp(BG_C,coldK);scene.fog.color.copy(scene.background);frostMat.opacity=coldK*0.9;
+ // 재질 색
+ shellMat.color.copy(CU).lerp(XLC,xlK);shellMat.metalness=0.7*(1-xlK);shellMat.roughness=0.38+0.3*xlK;
+ cutMat.color.copy(CUC).lerp(XLCC,xlK);cutMat.metalness=0.4*(1-xlK);frontMat.color.copy(CU).lerp(XLC,xlK);
+ solidMat.color.copy(CU).lerp(XLC,xlK);solidMat.metalness=0.7*(1-xlK);
+ // 얼음·물
+ const edge=plugEdge(aK);
+ const bulAt=x=>x>edge?1+0.16*Math.exp(-Math.pow((x-CRX)/2.4,2))*xlK*burstK:1;
+ slices.forEach(s=>{const f=iceAt(s.x,aK);s.bore.material.color.copy(WATER).lerp(ICE,Math.min(1,f*1.6));const sc=bulAt(s.x);s.g.scale.set(1,sc,sc);});
+ const pr=(aK>=1&&!DRIP)?Math.min(1,(aK-1)/0.7)*(1-burstK*(1-xlK)*0.7):0;
+ {const P=waterGeo.attributes.position,C=waterGeo.attributes.color;for(let i=0;i<P.count;i++){const lx=((i%(WSEG+1))/WSEG-0.5)*(X1-X0);const x=lx+(X0+X1)/2;const f=iceAt(x,aK);const sg=i<=WSEG?1:-1;P.setY(i,sg*RI*Math.max(0.002,1-f)*bulAt(x));
+  tmp.copy(W_N);if(x>edge)tmp.lerp(W_P,pr);C.setXYZ(i,tmp.r,tmp.g,tmp.b);}P.needsUpdate=true;C.needsUpdate=true;}
+ crackMat.opacity=burstK*(1-xlK);
+ // 물방울(동관 갈라짐)
+ const spOn=burstK*(1-xlK);spray.mat.opacity=spOn*0.95;spray.forEach(m=>{m.visible=spOn>0.05;const u=m.userData;u.p=(u.p+dt*0.9)%1;const t=u.p*0.9;
+  m.position.set(u.x0+u.vx*t,PY+RO*0.95+u.vy*t-4.9*t*t,-0.35+u.vz*t);});
+ // 꼭지 물
+ drops.mat.opacity=dripK*0.95;drops.forEach(m=>{m.visible=dripK>0.05;const u=m.userData;u.p=(u.p+dt*0.55)%1;m.position.set(SPOUT.x,SPOUT.y-u.p*(SPOUT.y-0.1),0);});
+ handle.rotation.y=dripK*0.6;
+ // 밀리는 물 화살표(④ 단계)
+ const arOn=(STEP===3&&!DRIP)?1:0;arrows.mat.opacity+=(arOn*0.9-arrows.mat.opacity)*Math.min(1,dt*(STILL?99:4));
+ const a0=Math.max(edge+0.4,XC),a1=X1-0.6;arrows.forEach(m=>{const u=m.userData;u.p=(u.p+dt*0.35)%1;m.visible=arrows.mat.opacity>0.03;m.position.x=a0+(a1-a0)*u.p;});
+ // 찬 바람
+ air.mat.opacity=0.85*coldK;air.forEach((m,i)=>{m.visible=coldK>0.05;const u=m.userData;u.p=(u.p+dt*0.35)%1;m.position.set(u.x+Math.sin(tt+i)*0.3,u.y,7.5-u.p*7.0);m.scale.setScalar(u.p>0.85?Math.max(0.05,(1-u.p)/0.15):1);});
+ controls.update();renderer.render(scene,camera);
+ place();leaders.innerHTML=layout();
+ if(!firstDone){firstDone=true;document.getElementById('loading').classList.add('done');ev('freeze3d_ready');}
+ requestAnimationFrame(tick);
+}
+if(qs.has('cut')){camera.position.copy(CUT.pos);controls.target.copy(CUT.tgt);}
+tick();window.__ready=true;
+</script>
+</body>
+</html>
