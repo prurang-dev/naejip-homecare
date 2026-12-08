@@ -808,8 +808,8 @@ V3D_JS = ("<script>document.querySelectorAll('.v3d').forEach(function(fg){var st
 
 
 def viewer3d(html, g):
-    """frontmatter model_page(3D 페이지 주소)·model_poster(본문 그림)가 있으면, 그 그림 위에 '눌러서 3D로 돌려 보기' 버튼을 얹고
-    누르면 그 자리에서 3D(iframe ?embed)를 띄운다. 처음엔 그림만 내려받아 글 속도는 그대로."""
+    """frontmatter model_page(3D 페이지 주소)·model_poster(본문 그림)가 있으면, 글 속 그림은 명칭만 보여 주는 정적 그림으로 두고
+    '전체 화면에서 3D 보기' 버튼으로 3D 페이지(전체 화면)에 넘긴다. 글 안에서는 3D를 돌리지 않는다."""
     src, poster = g.get('model_page'), g.get('model_poster')
     if not src or not poster or poster not in html:
         return html
@@ -818,12 +818,14 @@ def viewer3d(html, g):
     b = html.index('<figcaption>', i)
     e = html.index('</figure>', b)
     inner = html[a + len('<figure class="fig">'):b]
-    fig = (f'<figure class="fig v3d" id="model-3d" data-src="{u(src.lstrip("/"))}" data-title="{esc(g.get("model_title", "부동전 3D 모형"))}" data-ev="{esc(g.get("model_event", "hydrant3d_open"))}"><div class="v3d-stage">{inner}'
+    ev = esc(g.get("model_event", "hydrant3d_open"))
+    fig = (f'<figure class="fig v3d" id="model-3d"><div class="v3d-stage">{inner}'
            '<span class="v3d-badge">3D</span>'
-           f'<button type="button" class="v3d-btn"><span class="ic" aria-hidden="true">👆</span>눌러서 3D로 돌려 보기<small>{esc(g.get("model_hint", "핸들과 꼭지를 직접 열고 잠가 보세요"))}</small></button></div>'
-           f'<p class="v3d-bar" hidden><a href="{u(src.lstrip("/"))}" target="_blank" rel="noopener">전체 화면으로 보기 ↗</a><button type="button" class="v3d-close">그림으로 돌아가기</button></p>'
+           f'<a class="v3d-btn" href="{u(src.lstrip("/"))}" onclick="if(window.gtag)gtag(\'event\',\'{ev}\',{{page_path:location.pathname}})">'
+           '<span class="ic" aria-hidden="true">👆</span>전체 화면에서 3D로 돌려 보기'
+           f'<small>{esc(g.get("model_hint", "핸들과 꼭지를 직접 열고 잠가 보세요"))}</small></a></div>'
            f'{html[b:e]}</figure>')
-    return html[:a] + fig + html[e + len('</figure>'):] + V3D_JS
+    return html[:a] + fig + html[e + len('</figure>'):]
 
 
 def guide_page(g):

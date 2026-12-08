@@ -46,7 +46,7 @@ svg.leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .info{position:absolute;right:12px;top:12px;max-width:330px;background:#fff;color:#1E2723;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:14px 16px;display:none;z-index:5;line-height:1.65;font-size:14.5px}
 .info.show{display:block;animation:up .2s ease-out}
 @keyframes up{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
-.info h3{margin:0 34px 6px 0;font-size:17px;color:#1F3D36}
+.info h3{margin:0 34px 6px 0;font-size:17px;color:#1F3D36}.info h3 .ino{display:inline-block;width:24px;height:24px;border-radius:50%;background:#1F3D36;color:#fff;font-size:13px;line-height:24px;text-align:center;margin-right:6px;vertical-align:middle}
 .info ul{margin:4px 0 0;padding-left:18px}.info li{margin:2px 0}
 .info .tip{margin-top:8px;background:#F4DED3;color:#6B2A17;border-radius:8px;padding:7px 10px;font-weight:700;font-size:13.5px}
 .info .src{margin-top:8px;font-size:11.5px;color:#5F6660;line-height:1.5}
@@ -91,7 +91,7 @@ body.embed .grp .gt{font-size:12.5px;margin:0;white-space:nowrap}
 body.embed .grp .row{flex:1}body.embed .ctrl button{font-size:13px;padding:7px 6px;white-space:nowrap}
 body.embed .views{margin:0 8px;gap:6px;flex-wrap:nowrap;overflow-x:auto}body.embed .views button{font-size:12.5px;padding:6px 10px}
 body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5}
-@media (max-width:700px){.pin{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:12px}.call span{font-size:12px}.stage{height:64vh;min-height:440px}.ctrl{grid-template-columns:1fr}.hint,.badge{display:none} .info.below{position:static;max-width:none;margin-top:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);border:1px solid var(--line);background:var(--card);color:var(--ink)}.info.below h3{color:var(--ink)}}
+@media (max-width:700px){.pin{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:12px}.call span{font-size:12px}.stage{height:64vh;min-height:440px}.ctrl{grid-template-columns:1fr}.legend,#namesBtn{display:none!important}.hint,.badge{display:none} .info.below{position:static;max-width:none;margin-top:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);border:1px solid var(--line);background:var(--card);color:var(--ink)}.info.below h3{color:var(--ink)}}
 </style>
 </head>
 <body>
@@ -150,7 +150,7 @@ const camera=new THREE.PerspectiveCamera(32,1,0.1,400);
 const HOME={pos:new THREE.Vector3(10,24,44),tgt:new THREE.Vector3(0,0.5,0)};
 camera.position.copy(HOME.pos);
 const controls=new OrbitControls(camera,renderer.domElement);
-controls.target.copy(HOME.tgt);controls.enableDamping=true;controls.minDistance=8;controls.maxDistance=110;controls.maxPolarAngle=Math.PI*0.48;
+controls.target.copy(HOME.tgt);controls.enableDamping=true;controls.minDistance=8;controls.maxDistance=110;controls.maxPolarAngle=Math.PI*0.40;controls.minPolarAngle=Math.PI*0.05;
 scene.add(new THREE.HemisphereLight('#ffffff','#8a7a66',0.6));
 const sun=new THREE.DirectionalLight('#fff6e8',1.5);sun.position.set(14,30,22);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:25,bottom:-25,near:1,far:120});sun.shadow.bias=-0.0005;scene.add(sun);
@@ -317,7 +317,7 @@ const INFO={
  '콘크리트 슬래브':{t:'콘크리트 슬래브',b:['건물 구조체 바닥이에요. 이 아래가 아랫집 천장이에요.','바닥 배관에서 샌 물이 슬래브 틈을 타고 아랫집 천장이나 에어컨 구멍으로 나오기도 해요.'],src:SRC_FLOOR},
 };
 INFO['안방 배관']=INFO['작은방 배관']=INFO['거실 배관'];
-let NAMES=STILL, pulsing=!STILL, curSet=null, selKey=null;
+let NAMES=STILL||matchMedia('(max-width:700px)').matches, pulsing=!STILL, curSet=null, selKey=null;
 const leaders=document.getElementById('leaders'),legend=document.getElementById('legend');
 function mk(o,n){o.n=n;const p=document.createElement('div');p.className='pin '+(o.cls||'')+(pulsing?' pulse':'');p.textContent=n;p.title=o.k;
  const c=document.createElement('div');c.className='call '+(o.cls||'');c.innerHTML='<span><i>'+n+'</i>'+o.k+'</span>';
@@ -360,7 +360,7 @@ function closeInfo(){clearTimeout(infoTimer);infoTimer=null;infoEl.classList.rem
 function armInfo(){clearTimeout(infoTimer);if(STILL)return;const n=(infoBody.textContent||'').length;infoTimer=setTimeout(closeInfo,Math.min(30000,9000+n*70));}
 infoEl.addEventListener('pointerdown',()=>clearTimeout(infoTimer));infoEl.addEventListener('pointerup',armInfo);infoEl.addEventListener('pointercancel',armInfo);
 function showInfo(k,el){const d=INFO[k];if(!d)return;ev('heating3d_info',{label:k});if(selEl)selEl.classList.remove('sel');selEl=el;el&&el.classList.add('sel');
- infoBody.innerHTML=`<h3>${d.t}</h3><ul>${d.b.map(x=>'<li>'+x+'</li>').join('')}</ul>${d.tip?'<div class="tip">'+d.tip+'</div>':''}${d.src?'<div class="src">'+d.src+'</div>':''}`;
+ const pinNo=([...L,...LZ].find(x=>x.k===k)||{}).n;infoBody.innerHTML=`<h3>${pinNo?'<span class="ino">'+pinNo+'</span>':''}${d.t}</h3><ul>${d.b.map(x=>'<li>'+x+'</li>').join('')}</ul>${d.tip?'<div class="tip">'+d.tip+'</div>':''}${d.src?'<div class="src">'+d.src+'</div>':''}`;
  infoEl.classList.add('show');armInfo();
  if(matchMedia('(max-width:700px)').matches&&!EMBED){if(!infoEl.classList.contains('below')){infoEl.classList.add('below');stage.after(infoEl);}infoEl.scrollIntoView({behavior:'smooth',block:'nearest'});}}
 document.getElementById('infoX').onclick=closeInfo;
