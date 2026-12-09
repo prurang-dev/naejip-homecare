@@ -1028,7 +1028,7 @@ def en_home():
         ('You get before-and-after photos', 'So you, your landlord or housing office can see exactly what was done.'),
     ]
     st = ''.join(f'<li><b>{esc(a)}</b><span>{esc(b)}</span></li>' for a, b in steps)
-    areas = 'Pyeongtaek (Songtan, Godeok, Paengseong), Osan, Suwon, Dongtan, Hwaseong, Yongin, Cheonan, Seoul and the rest of Gyeonggi-do'
+    areas = 'Pyeongtaek (Songtan, Godeok, Paengseong), Osan, Cheonan, Asan, Suwon, Dongtan, Hwaseong, Yongin, Seoul (Gangnam) and the rest of Gyeonggi-do'
     ld = {'@context': 'https://schema.org', '@type': 'Plumber', 'name': B.get('name_en') or B['name'], 'alternateName': B['name'],
           'telephone': B['phone'], 'url': canonical, 'inLanguage': 'en', 'openingHours': 'Mo-Su 00:00-23:59',
           'areaServed': ['Pyeongtaek', 'Osan', 'Suwon', 'Dongtan', 'Hwaseong', 'Yongin', 'Cheonan', 'Seoul', 'Gyeonggi-do'],
