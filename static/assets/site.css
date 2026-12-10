@@ -709,3 +709,7 @@ picture{display:contents}
 .st-3d .st-p-img{position:relative}
 .st-3d .st-p-img{background:#E9E5DA}.st-3d video{display:block;width:100%;height:100%;object-fit:contain}
 @media (prefers-reduced-motion:reduce){.v3d-btn .ic{animation:none}}
+
+.st-quiz{display:block;margin-top:12px;padding:12px 14px;border-radius:12px;background:#F3EFE6;border:1px dashed #A8472A;color:var(--text);font-size:14px;line-height:1.45;text-align:center;text-decoration:none;word-break:keep-all}
+.st-quiz b{display:block;color:#A8472A;font-size:15px;margin-top:2px}
+.sc-more{margin-top:10px;font-size:14px}.sc-more a{color:#A8472A;font-weight:700}

@@ -273,6 +273,7 @@ def page(title, desc, path, body, og_image=None, body_cls=''):
     <a class="logo" href="{u('')}"><img class="logo-mark" src="{u('logo.svg')}" alt="" width="40" height="40"><span class="logo-text">{esc(B['name'])}<span>{esc(B['tagline'])}</span></span></a>
     <nav class="nav" aria-label="주 메뉴">
       <a href="{u('')}#symptoms">증상별 상담</a>
+      <a href="{u('selfcheck/')}">1분 자가진단</a>
       <a href="{u('')}#equipment">탐지 장비</a>
       <a href="{u('case/')}">시공 사례</a>
       {guide_nav}
@@ -284,6 +285,7 @@ def page(title, desc, path, body, og_image=None, body_cls=''):
       <summary aria-label="메뉴 열기"><span class="mnav-bars" aria-hidden="true"><i></i><i></i><i></i></span></summary>
       <nav class="mnav-panel" aria-label="모바일 메뉴">
         <a href="{u('')}#symptoms">증상별 상담</a>
+        <a href="{u('selfcheck/')}">우리 집 누수 1분 자가진단</a>
         <a href="{u('')}#principles">현장 원칙</a>
         <a href="{u('')}#equipment">탐지 장비</a>
         <a href="{u('case/')}">시공 사례<span class="mnav-n">{len(CASES)}</span></a>
@@ -508,6 +510,7 @@ def home():
     <a class="st-call cta-hero-call" href="tel:{TEL}">{icon('phone', 22)}{esc(B['phone'])}</a>
     <div class="st-alt">{kakao_btn}<a class="st-sms cta-hero-sms" href="sms:{SMS}">{icon('camera', 18)}사진 문자</a></div>
     <p class="st-cta-note">사진 한 장 보내 주시면 먼저 봐 드립니다.</p>
+    <a class="st-quiz cta-hero-selfcheck" href="{u('selfcheck/')}">어디서 새는지 모르겠다면? <b>우리 집 누수, 1분 자가진단 해 보기 →</b></a>
   </div>
 </section>
 
@@ -598,7 +601,8 @@ def selfcheck_html(x):
     boxes = ''.join(f'<label class="sc-item"><input type="checkbox"><span>{esc(t)}</span></label>' for t in items)
     return (f'<div class="selfcheck" data-n="{int(x.get("selfcheck_n", 2))}"><p class="sc-t">{esc(x.get("selfcheck_title", "우리 집도 해당될까? 30초 자가진단"))}</p>{boxes}'
             f'<p class="sc-r" aria-live="polite">해당하는 항목을 눌러 보세요.</p>'
-            f'<a class="btn btn-call sc-cta" href="tel:{TEL}" hidden>{icon("phone", 18)}<span>{esc(B["phone"])} 상담하기</span></a></div>')
+            f'<a class="btn btn-call sc-cta" href="tel:{TEL}" hidden>{icon("phone", 18)}<span>{esc(B["phone"])} 상담하기</span></a>'
+            f'<p class="sc-more"><a href="{u("selfcheck/")}">원인을 더 좁혀 보고 싶다면? 우리 집 누수 1분 자가진단 →</a></p></div>')
 
 
 def toc_html(md):
@@ -1162,7 +1166,7 @@ def main():
                            f'<section class="sec page-head"><div class="wrap narrow"><h1 class="h1">페이지를 찾을 수 없습니다</h1>'
                            f'<p class="lead"><a href="{u("")}">홈으로 가기</a></p>{call_block("급하신가요?", "바로 전화 주세요.")}</div></section>'))
     if INDEX and SITE_URL:
-        urls = [u(''), u('en/')] + ([u('area/')] if LOCALS else []) + [u(f"area/{l['slug']}/") for l in LOCALS] + [u('case/')] + [u(f"case/{c['slug']}/") for c in CASES] + \
+        urls = [u(''), u('selfcheck/'), u('en/')] + ([u('area/')] if LOCALS else []) + [u(f"area/{l['slug']}/") for l in LOCALS] + [u('case/')] + [u(f"case/{c['slug']}/") for c in CASES] + \
             ([u('guide/')] + [u(f"guide/{g['slug']}/") for g in GUIDES] if GUIDES else [])
         def _iso(d):
             parts = [p for p in str(d or '').split('-') if p]
@@ -1172,7 +1176,7 @@ def main():
         lm = {u(f"case/{c['slug']}/"): LMD.get(f"case/{c['slug']}") or _iso(c.get('updated') or c.get('date')) for c in CASES}
         lm.update({u(f"guide/{g['slug']}/"): LMD.get(f"guide/{g['slug']}") or _iso(g.get('updated') or g.get('date')) for g in GUIDES})
         newest = max([v for v in lm.values() if v] or [''])
-        for x in [u(''), u('en/'), u('case/'), u('guide/'), u('area/')]:
+        for x in [u(''), u('selfcheck/'), u('en/'), u('case/'), u('guide/'), u('area/')]:
             lm.setdefault(x, newest)
         sm = ''.join(f'<url><loc>{esc(SITE_URL + x)}</loc>' + (f'<lastmod>{lm[x]}</lastmod>' if lm.get(x) else '') + '</url>' for x in urls)
         write('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
