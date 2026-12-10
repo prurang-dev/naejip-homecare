@@ -295,7 +295,7 @@ const say=(t,l)=>t||l?`<div class="partner">${face}<p><b>파트너 기사님</b>
 const LV={diy:['스스로 해결해 볼 수 있어요','사건 해결',40,'자력 해결사'],pro:['전문가 확인이 필요해요','범인 특정',20,'끝까지 간 탐정'],office:['수도사업소·관리사무소에 먼저 알리세요','이관 완료',20,'끝까지 간 탐정'],safe:['안전이 먼저예요','안전 확보',0,'안전 탐정'],watch:['지금은 지켜봐도 괜찮아요','관찰 종료',30,'침착한 탐정']};
 const S0={at:'brief',score:0,clues:[],badges:[],idk:0,bld:'',chap:'',done:false,q:{},hist:[]};
 let S=JSON.parse(JSON.stringify(S0));
-try{const v=JSON.parse(localStorage.getItem('nq3')||'null');if(v&&v.at)S=Object.assign(S,v)}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('nq3')||'null');if(v&&v.at&&!v.done)S=Object.assign(S,v)}catch(e){}
 const save=()=>{try{localStorage.setItem('nq3',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const rank=s=>s>=150?'명탐정':s>=100?'수석 탐정':s>=50?'동네 탐정':'견습 탐정';
