@@ -510,7 +510,7 @@ def home():
     <a class="st-call cta-hero-call" href="tel:{TEL}">{icon('phone', 22)}{esc(B['phone'])}</a>
     <div class="st-alt">{kakao_btn}<a class="st-sms cta-hero-sms" href="sms:{SMS}">{icon('camera', 18)}사진 문자</a></div>
     <p class="st-cta-note">사진 한 장 보내 주시면 먼저 봐 드립니다.</p>
-    <a class="st-quiz cta-hero-selfcheck" href="{u('selfcheck/')}">어디서 새는지 모르겠다면? <b>우리 집 누수, 1분 자가진단 해 보기 →</b></a>
+    <a class="st-quiz cta-hero-selfcheck" href="{u('selfcheck/')}"><span class="q-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#1F3D36" stroke-width="2.6"/><path d="M15 15l6 6" stroke="#1F3D36" stroke-width="2.8" stroke-linecap="round"/></svg></span><span class="q-t"><small>어디서 새는지 모르겠다면?</small><b>누수 자가진단 1분 해 보기</b></span><span class="q-go" aria-hidden="true">›</span></a>
   </div>
 </section>
 
