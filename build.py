@@ -886,7 +886,10 @@ def local_cases(l, near=False):
         hit = [c for c in CASES if c.get('area') in areas and (not svcs or c.get('service') in svcs)]
     if not near:
         return hit
-    return [c for c in CASES if c not in hit and (not svcs or c.get('service') in svcs)][:int(l.get('near_max', 6))]
+    pool = [c for c in CASES if c not in hit and (not svcs or c.get('service') in svcs)]
+    if l.get('near_areas'):  # 가까운 지역을 지정했으면 그 지역 현장만 (예: 아산 → 천안)
+        pool = [c for c in pool if c.get('area') in lst(l['near_areas'])]
+    return pool[:int(l.get('near_max', 6))]
 
 
 def locals_for_case(c):
@@ -951,13 +954,12 @@ def local_page(l):
 </section>
 <section class="sec">
   <div class="wrap">
-    <h2 class="h2">{esc(l.get('cases_title', '실제 현장'))} {len(hit)}건</h2>
-    <div class="case-grid">{''.join(case_card(c) for c in hit)}</div>
+    {(f'<h2 class="h2">{esc(l.get("cases_title", "실제 현장"))} {len(hit)}건</h2><div class="case-grid">' + ''.join(case_card(c) for c in hit) + '</div>') if hit else ''}
     {near_html}
     {other_html}
   </div>
 </section>
-<section class="sec"><div class="wrap">{call_block(l.get('cta_title', '지금 바로 상담하세요'), '24시간 상담 · 평택을 중심으로 서울·경기 전 지역 출동')}</div></section>
+<section class="sec"><div class="wrap">{call_block(l.get('cta_title', '지금 바로 상담하세요'), '24시간 상담 · 평택을 중심으로 서울·경기 전 지역과 천안·아산 출동')}</div></section>
 {ld_service(l)}{ld_faq(l['body'])}{bc}'''
     return page(f"{l.get('seo_title', l['title'])} | {B['name']}", l.get('description', ''), f"area/{l['slug']}/", body)
 
