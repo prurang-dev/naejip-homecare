@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 집 물길 지도 3D로 보기 | 내집홈케어</title>
+<meta name="description" content="아파트 한 세대의 물길을 3D로 보여 줍니다. 계량기와 메인 밸브를 지난 수돗물이 분배기에서 각 수전으로 나뉘고, 보일러에서 데운 물이 어디로 가며, 쓴 물이 어디로 빠지는지 층을 바꿔 가며 보세요.">
+<link rel="canonical" href="https://naezipcare.kr/guides/main-water-valve-shutoff/3d/">
+<meta property="og:title" content="우리 집 물길 지도 3D로 보기">
+<meta property="og:description" content="계량기→메인 밸브→분배기→각 수전, 보일러 온수와 배수까지 한눈에 보는 3D 모형">
+<meta property="og:image" content="https://naezipcare.kr/guides/main-water-valve-shutoff/pipemap-3d.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8SPFGWM801"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-8SPFGWM801");</script>
+<style>
+:root{--green:#1F3D36;--terra:#A8472A;--mist:#2F6F78;--bg:#F3F1EB;--ink:#1E2723;--sub:#5F6660;--card:#fff;--line:#E2DED3}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16201D;--ink:#EEF1EC;--sub:#A9B2AC;--card:#1F2B27;--line:#2E3B36}}
+:root[data-theme="dark"]{--bg:#16201D;--ink:#EEF1EC;--sub:#A9B2AC;--card:#1F2B27;--line:#2E3B36}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;word-break:keep-all}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 32px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.top a{color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.top .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:16px}
+.top .brand img{width:30px;height:30px;border-radius:50%}
+h1{font-size:clamp(22px,4vw,30px);margin:0 0 4px;font-weight:900;letter-spacing:-.02em}
+.lead{color:var(--sub);margin:0 0 14px;font-size:15px;line-height:1.6}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#EAE6DC;border:1px solid var(--line);height:min(76vh,740px);min-height:500px;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+.pin{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#1F3D36;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;z-index:2;transition:opacity .3s,transform .15s}
+.pin.t{background:#A8472A}.pin.m{background:#2F6F78}.pin.w{background:#fff;color:#1F3D36;border-color:#1F3D36}
+.pin.pulse::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:3px solid #E0A46A;animation:pp 1.6s infinite}
+@keyframes pp{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.pin.hide{opacity:0;pointer-events:none}.pin.sel{transform:scale(1.25);box-shadow:0 0 0 4px #E0A46A}
+@media (hover:hover){.pin:hover{transform:scale(1.15)}}
+.call{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:auto;cursor:pointer;z-index:2;display:none}
+.call.show{display:block}
+.call span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.96);color:#1F3D36;font-weight:800;font-size:13px;padding:4px 9px 4px 5px;border-radius:9px;box-shadow:0 2px 8px rgba(0,0,0,.16);border:1.5px solid #1F3D36}
+.call span i{font-style:normal;width:19px;height:19px;border-radius:50%;background:#1F3D36;color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.call.t span{border-color:#A8472A}.call.t span i{background:#A8472A}.call.m span{border-color:#2F6F78}.call.m span i{background:#2F6F78}
+svg.leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.legend button{flex:0 0 auto;font-size:13px;padding:6px 10px 6px 6px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.legend button i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#1F3D36;color:#fff;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center}
+.legend button.t i{background:#A8472A}.legend button.m i{background:#2F6F78}.legend button.w i{background:#fff;color:#1F3D36;border:1.5px solid #1F3D36}
+.legend button.sel{border-color:#E0A46A;background:#FFF6EC}
+.info{position:absolute;right:12px;top:12px;max-width:340px;background:#fff;color:#1E2723;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:14px 16px;display:none;z-index:5;line-height:1.65;font-size:14.5px}
+.info.show{display:block;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.info h3{margin:0 34px 6px 0;font-size:17px;color:#1F3D36}
+.info ul{margin:4px 0 0;padding-left:18px}.info li{margin:2px 0}
+.info .tip{margin-top:8px;background:#F4DED3;color:#6B2A17;border-radius:8px;padding:7px 10px;font-weight:700;font-size:13.5px}
+.info .src{margin-top:8px;font-size:11.5px;color:#5F6660;line-height:1.5}
+.info a{color:#A8472A;font-weight:700}
+.info .x{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;border:0;background:#EEF0EC;font-size:18px;line-height:1;padding:0;color:#1E2723;cursor:pointer}
+.key{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.94);border-radius:12px;padding:8px 11px;z-index:3;font-size:12.5px;font-weight:800;color:#1E2723;line-height:1.75;box-shadow:0 3px 10px rgba(0,0,0,.14)}
+.key i{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.ctrl{display:grid;grid-template-columns:1.5fr 1fr 1.2fr;gap:10px;margin:14px 0 10px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.grp .gt{font-weight:800;font-size:14px;margin-bottom:8px}
+.grp .gs{color:var(--sub);font-size:12.5px;margin-top:6px;line-height:1.5}
+.row{display:flex;gap:8px}
+button{font:inherit;font-weight:700;font-size:15px;border-radius:11px;padding:10px 12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:1}
+button.on{background:var(--green);border-color:var(--green);color:#fff}
+button.c.on{background:#2F64B4;border-color:#2F64B4}button.h.on{background:#C8452D;border-color:#C8452D}button.d.on{background:#6B5A4A;border-color:#6B5A4A}
+.views{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.views button{flex:0 0 auto;font-size:13.5px;padding:8px 12px}
+.state{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;line-height:1.7;font-size:15px}
+.state b{color:var(--terra)}
+.note{color:var(--sub);font-size:12.5px;margin-top:10px;line-height:1.6}
+.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:#5F6660;background:rgba(255,255,255,.8);padding:3px 8px;border-radius:6px}
+.badge{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:#5F6660;background:rgba(255,255,255,.8);padding:3px 8px;border-radius:6px}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#EAE6DC;z-index:4;transition:opacity .35s}
+.loading b{background:#1F3D36;color:#fff;font-size:15px;padding:9px 16px;border-radius:999px}
+.loading.done{opacity:0;pointer-events:none}
+.big{position:absolute;left:18px;top:16px;font-weight:900;font-size:34px;color:#fff;padding:8px 16px;border-radius:12px;display:none;background:#1F3D36}
+body.still .wrap{padding:0;max-width:none}
+body.still .top,body.still h1,body.still .lead,body.still .ctrl,body.still .views,body.still .state,body.still .note,body.still .hint,body.still .loading,body.still .info{display:none!important}
+body.still .stage{border-radius:0;border:0;height:100vh;min-height:0}
+body.still .call span{font-size:20px;padding:6px 13px 6px 8px;border-width:2.5px}body.still .call span i{width:28px;height:28px;font-size:15px}body.still .pin{width:34px;height:34px;margin:-17px 0 0 -17px;font-size:16px}body.still .legend{display:none}
+body.still .big{display:block}
+body.still .key{top:auto;bottom:16px;left:18px;font-size:17px}body.still .key i{width:30px;height:8px}
+body.embed .wrap{padding:0;max-width:none}
+body.embed .top,body.embed h1,body.embed .lead,body.embed .note,body.embed .hint,body.embed .badge,body.embed .grp .gs{display:none!important}
+body.embed .stage{height:calc(100vh - 210px)!important;min-height:0!important;border-radius:0;border:0}
+body.embed .ctrl{grid-template-columns:1fr!important;margin:6px 8px;gap:6px}
+body.embed .grp{padding:5px 8px;display:flex;align-items:center;gap:8px}
+body.embed .grp .gt{font-size:12.5px;margin:0;white-space:nowrap}
+body.embed .grp .row{flex:1}body.embed .ctrl button{font-size:13px;padding:7px 6px;white-space:nowrap}
+body.embed .views{margin:0 8px;gap:6px;flex-wrap:nowrap;overflow-x:auto}body.embed .views button{font-size:12.5px;padding:6px 10px}
+body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5}
+@media (max-width:700px){.pin{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:12px}.call span{font-size:12px}.stage{height:64vh;min-height:440px}.ctrl{grid-template-columns:1fr}.hint,.badge{display:none}.key{font-size:11.5px;padding:6px 9px} .info.below{position:static;max-width:none;margin-top:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);border:1px solid var(--line);background:var(--card);color:var(--ink)}.info.below h3{color:var(--ink)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/guide/main-water-valve-shutoff/">‹ 수도 메인 밸브 잠그는 법 글로 돌아가기</a><a class="brand" href="/"><img src="/logo.svg" alt="">내집홈케어</a></div>
+  <h1>우리 집 물길, 3D로 따라가 보기</h1>
+  <p class="lead">아파트 한 세대를 위에서 잘라 본 <b>물길 지도</b>예요. 현관 옆 <b>계량기·메인 밸브</b>를 지난 수돗물이 <b>분배기</b>에서 각 수전으로 나뉘고, <b>보일러</b>에서 데운 물이 어디로 가며, 쓴 물이 어디로 <b>빠지는지</b> 물길을 하나씩 켜고 꺼 보세요.</p>
+  <div class="stage" id="stage">
+    <div class="big" id="big"></div>
+    <div class="key" id="key"><div><i style="background:#2F64B4"></i>찬물(급수)</div><div><i style="background:#C8452D"></i>더운물(급탕)</div><div><i style="background:#7A6A58"></i>쓴 물(배수)</div></div>
+    <div class="loading" id="loading"><b>3D 모형 불러오는 중…</b></div>
+    <div class="hint">👆 번호를 누르면 이름과 설명 · 드래그로 돌리기 · 두 손가락으로 확대</div>
+    <div class="info" id="info"><button class="x" id="infoX" aria-label="닫기">×</button><div id="infoBody"></div></div>
+    <div class="badge">내집홈케어 · 3D 모형 · 평면 배치는 예시</div>
+    <svg class="leaders" id="leaders"></svg>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="ctrl">
+    <div class="grp"><div class="gt">① 물길</div><div class="row"><button id="lC" class="c">찬물</button><button id="lH" class="h">더운물</button><button id="lD" class="d">쓴 물</button></div><div class="gs">하나만 켜 보면 길이 더 잘 보여요.</div></div>
+    <div class="grp"><div class="gt">② 바닥</div><div class="row"><button id="fX">속 보기</button><button id="fC">덮기</button></div><div class="gs">세대 안 급수·급탕관은 보통 바닥 속에 묻혀 있어요.</div></div>
+    <div class="grp"><div class="gt">③ 욕실 배수</div><div class="row"><button id="dOld">기존 방식</button><button id="dNew">같은 층 벽면</button></div><div class="gs">기존 아파트는 욕실 배수관이 아랫집 천장 속을 지나는 경우가 많았어요.</div></div>
+  </div>
+  <div class="views"><button id="entBtn">🔍 현관 계량기·분배기</button><button id="bathBtn">🔍 욕실 가까이</button><button id="namesBtn">🏷 이름 모두 보기</button><button id="homeBtn">처음 각도로</button></div>
+  <div class="state" id="state"></div>
+  <p class="note">이해를 돕기 위한 모형이에요. 계량기 → 역류방지밸브 → 집 안 배관 순서, 아파트 계량기함이 현관문 옆 벽에 있다는 점, 분배기(헤더)식 배관, 바닥 속에 묻는 급수관, 싱크대 아래 난방 분배기, 세탁기 수전 높이, 기존 욕실 배수관이 아랫집 쪽으로 지나는 방식은 공공 자료·논문·업계지로 확인했어요. <b>방 배치·분배기 자리·배관 길과 굵기, 보일러에서 수전까지 더운물 길은 예시</b>예요(집마다 달라요). 난방 배관은 따로라 이 지도에는 넣지 않았어요.<br>출처: 상수도설계기준 KDS 57 70 00 급수시설(2022) · 서울시 내 손안에 서울(2021-11-22, 2023-02-09) · 월간 설비건설 2006-05 「이중관 배관공법」, 2006-08·11 하자사례 · 차민철 외, 급수·급탕 헤더시스템 설계 방안(한국주거학회논문집 2008) · 김동민, 위생설비에서의 잘못된 고정관념(설비저널 2014) · Gormley·Swaffield, 건물의 배수 및 통기시스템(설비저널 2010) · 나비엔 보일러 설치설명서(NCB311·NCB354) · LH 발표(파이낸셜뉴스·한국경제 2025-02-06)</p>
+</div>
+<link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
+<script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const qs=new URLSearchParams(location.search);
+const STILL=qs.has('still'), EMBED=qs.has('embed'), LITE=qs.has('lite');
+if(STILL)document.body.classList.add('still');
+if(EMBED)document.body.classList.add('embed');
+function ev(n,p){try{if(window.gtag)gtag('event',n,Object.assign({page_path:location.pathname,embed:EMBED?1:0},p||{}));}catch(e){}}
+const only=qs.get('only');
+let SHOW={c:1,h:1,d:1};if(only){SHOW={c:only.includes('c')?1:0,h:only.includes('h')?1:0,d:only.includes('d')?1:0};}
+let XRAY=qs.has('cover')?0:1, NEWD=qs.has('new')?1:0;
+
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:STILL});
+renderer.setPixelRatio(Math.min(devicePixelRatio,STILL?2:1.75));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#E9E5DA');scene.fog=new THREE.Fog(scene.background,40,90);
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+const camera=new THREE.PerspectiveCamera(30,1,0.1,300);
+const HOME={pos:new THREE.Vector3(3.6,14,12),tgt:new THREE.Vector3(1.0,-0.6,-1.3)};
+if(STILL)HOME.pos.sub(HOME.tgt).multiplyScalar(1.02).add(HOME.tgt);
+camera.position.copy(HOME.pos);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.copy(HOME.tgt);controls.enableDamping=true;controls.minDistance=3;controls.maxDistance=60;controls.maxPolarAngle=Math.PI*0.62;
+scene.add(new THREE.HemisphereLight('#ffffff','#8a7a66',0.7));
+const sun=new THREE.DirectionalLight('#fff6e8',1.3);sun.position.set(8,22,12);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:60});sun.shadow.bias=-0.0006;scene.add(sun);
+
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const OX=-6.5,OZ=-4.6; // 평면 좌표(m, 예시) → 화면 중앙
+const P=(x,y,z)=>V(x+OX,y,z+OZ);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+function rnd(s){let x=Math.sin(s)*10000;return x-Math.floor(x);}
+function box(w,h,d,mat,x,y,z,par=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.copy(P(x,y,z));m.castShadow=true;m.receiveShadow=true;par.add(m);return m;}
+
+// ----- 층: 아랫집 천장 공간 · 슬래브 · 바닥(채움·마감) -----
+const W=13,D=9;
+const FT=0.34, SL=0.4; // 바닥 마감·채움층 두께, 슬래브 두께(보기 쉽게 키움)
+const slabMat=M('#B9B5AC',{roughness:.95,transparent:true,opacity:.5,depthWrite:false});
+box(W+0.3,SL,D+0.3,slabMat,W/2,-FT-SL/2,D/2).castShadow=false;
+const ceilMat=new THREE.MeshStandardMaterial({color:'#F4F2EC',roughness:1,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false});
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(W+0.3,D+0.3),ceilMat);ceil.rotation.x=-Math.PI/2;ceil.position.copy(P(W/2,-1.55,D/2));scene.add(ceil);
+const ceilLbl=canvasTex(512,96,(g,w,h)=>{g.fillStyle='rgba(95,102,96,.9)';g.font='bold 46px "Noto Sans CJK KR","Noto Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('아랫집 천장',w/2,h/2);});
+const ceilTxt=new THREE.Mesh(new THREE.PlaneGeometry(2.6,0.5),new THREE.MeshBasicMaterial({map:ceilLbl,transparent:true,depthWrite:false}));ceilTxt.position.copy(P(W+0.2,-1.3,D-0.2));ceilTxt.rotation.y=Math.PI/2*0;scene.add(ceilTxt);
+// 바닥 마감(방마다): 나무/타일
+const woodTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#C9A57A';g.fillRect(0,0,w,h);for(let i=0;i<8;i++){g.fillStyle=`rgba(${120+rnd(i)*40|0},${80+rnd(i+1)*30|0},40,.18)`;g.fillRect(0,i*64,w,62);g.fillStyle='rgba(90,60,30,.25)';g.fillRect(0,i*64+62,w,2);}
+ for(let i=0;i<300;i++){g.strokeStyle=`rgba(110,75,40,${rnd(i)*.15})`;g.beginPath();const y=rnd(i+3)*h;g.moveTo(0,y);g.bezierCurveTo(w*.3,y+6,w*.6,y-6,w,y);g.stroke();}});
+woodTex.wrapS=woodTex.wrapT=THREE.RepeatWrapping;woodTex.repeat.set(3,3);
+const tileTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#E4E2DC';g.fillRect(0,0,w,h);g.strokeStyle='#B8B4AA';g.lineWidth=4;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,h);g.stroke();g.beginPath();g.moveTo(0,i*64);g.lineTo(w,i*64);g.stroke();}});
+tileTex.wrapS=tileTex.wrapT=THREE.RepeatWrapping;
+const floorMats=[];
+// 방: [이름, x0, z0, x1, z1, 바닥]
+const ROOMS=[['작은방',0,0,3.5,3.5,'w'],['욕실1',3.5,0,5.5,3.5,'t'],['현관',5.5,0,7.5,2.6,'t'],['주방',7.5,0,11,3.5,'w'],['다용도실',11,0,13,3.5,'t'],
+ ['방',0,3.5,3.5,9,'w'],['거실',3.5,2.6,9,9,'w'],['욕실2',9,3.5,11,5.5,'t'],['안방',9,5.5,13,9,'w'],['드레스룸',11,3.5,13,5.5,'w']];
+// 거실이 현관 아래 2.6~3.5 부분까지(현관 앞 복도)
+ROOMS.forEach(r=>{const [n,x0,z0,x1,z1,f]=r;const w=x1-x0,d=z1-z0;
+ const t=(f==='w'?woodTex:tileTex).clone();t.needsUpdate=true;t.repeat.set(w/(f==='w'?3:1.2),d/(f==='w'?3:1.2));
+ const top=M('#fff',{map:t,roughness:.7,transparent:true});
+ const side=M('#CFC6B6',{roughness:1,transparent:true});
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w-0.02,FT,d-0.02),[side,side,top,side,side,side]);m.position.copy(P(x0+w/2,-FT/2,z0+d/2));m.receiveShadow=true;scene.add(m);floorMats.push(top,side);
+ const lt=canvasTex(512,128,(g,W2,H2)=>{g.fillStyle='rgba(30,39,35,.55)';g.font='900 64px "Noto Sans CJK KR","Noto Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,W2/2,H2/2);});
+ const lab=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(2.2,w*0.8),Math.min(2.2,w*0.8)/4),new THREE.MeshBasicMaterial({map:lt,transparent:true,depthWrite:false}));lab.rotation.x=-Math.PI/2;
+ const lp={'욕실1':[4.5,1.6],'현관':[6.5,0.7],'욕실2':[10,4.5],'다용도실':[11.9,3.0],'주방':[8.4,2.6],'드레스룸':[12,4.9]}[n]||[x0+w/2,z0+d/2];
+ lab.position.copy(P(lp[0],0.012,lp[1]));scene.add(lab);r.lab=lab;});
+
+// ----- 벽(낮게 잘라 보여 줌) -----
+const WH=1.0,WT=0.14;
+const wallMat=M('#F3F0E8',{roughness:.95});const wallTop=M('#3A3F3B',{roughness:.9});
+function wall(x0,z0,x1,z1,h=WH){const w=Math.abs(x1-x0)||WT,d=Math.abs(z1-z0)||WT;const m=new THREE.Mesh(new THREE.BoxGeometry(w+(x1!==x0?WT:0),h,d+(z1!==z0?WT:0)),[wallMat,wallMat,wallTop,wallMat,wallMat,wallMat]);m.position.copy(P((x0+x1)/2,h/2,(z0+z1)/2));m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
+// 바깥벽(현관 문 자리 6.0~7.0 비움, 앞 발코니 창 쪽은 낮게)
+wall(0,0,6.0,0);wall(7.0,0,13,0);wall(0,0,0,9);wall(13,0,13,9);wall(0,9,13,9,0.45);
+// 안벽(문 자리 비움)
+wall(3.5,0,3.5,2.6);wall(3.5,3.3,3.5,9);           // 작은방|욕실1, 방|거실
+wall(0,3.5,2.6,3.5);                              // 작은방|방
+wall(5.5,0,5.5,2.0);wall(3.5,3.5,4.6,3.5);wall(5.3,3.5,5.5,3.5);wall(5.5,2.0,5.5,3.5); // 욕실1
+wall(7.5,0,7.5,1.6);                              // 현관|주방(일부)
+wall(11,0,11,1.0);wall(11,1.9,11,3.5);            // 주방|다용도실
+wall(9,3.5,9,5.5);wall(9,5.5,9.5,5.5);wall(10.3,5.5,11,5.5);wall(11,3.5,11,5.5);wall(9,3.5,10.0,3.5);wall(10.7,3.5,13,3.5); // 욕실2·드레스룸
+wall(9,5.5,9,9);wall(11,5.5,12.2,5.5);           // 안방
+// 발코니 쪽 낮은 창틀 위 유리 느낌
+{const g=new THREE.Mesh(new THREE.BoxGeometry(W,0.55,0.04),new THREE.MeshPhysicalMaterial({color:'#dfeff3',transparent:true,opacity:.25,roughness:.05,depthWrite:false}));g.position.copy(P(W/2,0.72,9));scene.add(g);}
+
+// ----- 기구(모양은 예시) -----
+const white=M('#FBFBF8',{roughness:.35}),chrome=M('#C9CDCC',{metalness:.85,roughness:.25}),cab=M('#E9E3D6',{roughness:.7}),dark=M('#3A3F3B',{roughness:.6});
+// 주방 싱크대(하부장) — 북쪽 벽
+box(3.0,0.85,0.6,cab,9.1,0.425,0.35);box(3.0,0.04,0.62,M('#6F6A62',{roughness:.5}),9.1,0.87,0.35);
+box(0.8,0.06,0.45,chrome,9.0,0.9,0.35);
+{const f=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.35,12),chrome);f.position.copy(P(9.0,1.05,0.12));scene.add(f);}
+// 난방 분배기(싱크대 하부장 안, 상자로만)
+const hman=box(0.7,0.4,0.25,M('#B5452F',{roughness:.5,transparent:true,opacity:.9}),9.9,0.3,0.4);
+// 욕실1: 세면대·변기·샤워·바닥 배수구
+function basin(x,z){box(0.55,0.12,0.4,white,x,0.8,z);box(0.08,0.7,0.08,white,x,0.38,z-0.05);const f=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.2,10),chrome);f.position.copy(P(x,0.95,z-0.12));scene.add(f);}
+function toilet(x,z){const b=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.16,0.4,24),white);b.scale.set(1,1,1.3);b.position.copy(P(x,0.2,z+0.32));b.castShadow=true;scene.add(b);box(0.46,0.38,0.18,white,x,0.6,z+0.05);}
+function shower(x,z){box(0.9,0.03,0.9,M('#D9D6CE',{roughness:.6}),x,0.015,z);const p=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,1.4,10),chrome);p.position.copy(P(x-0.4,0.7,z));scene.add(p);const h=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.06,0.04,20),chrome);h.position.copy(P(x-0.32,1.38,z));scene.add(h);}
+function fdrain(x,z){const d=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,0.02,20),chrome);d.position.copy(P(x,0.01,z));scene.add(d);}
+basin(3.95,0.3);toilet(4.95,0.1);shower(4.05,2.95);fdrain(4.6,1.9);
+basin(9.45,3.8);toilet(10.55,3.65);shower(9.55,5.0);fdrain(10.3,4.85);
+// 다용도실: 보일러(벽걸이) + 세탁기 + 바닥 배수구
+const bwall=box(0.14,2.0,2.2,wallMat,12.93,1.0,1.35);
+const boiler=box(0.38,0.7,0.5,white,12.66,1.55,0.9);box(0.02,0.12,0.3,dark,12.46,1.7,0.9);
+box(0.62,0.85,0.62,white,12.45,0.425,2.55);{const d=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.02,32),M('#9fb6c4',{roughness:.2,metalness:.3}));d.rotation.z=Math.PI/2;d.position.copy(P(12.13,0.45,2.55));scene.add(d);}
+box(0.06,0.12,0.12,chrome,12.86,1.3,2.35);box(0.06,0.12,0.12,chrome,12.86,1.3,2.75); // 세탁기 수전(바닥+1.3m, 예시)
+fdrain(11.6,3.15);
+
+// ----- 계량기함(현관 옆 벽, 복도 쪽) -----
+const mbox=new THREE.Group();scene.add(mbox);
+box(1.3,0.8,0.3,M('#D8D4CA',{roughness:.6}),6.6,0.95,-0.31,mbox);
+{const door=new THREE.Mesh(new THREE.BoxGeometry(1.26,0.76,0.03),M('#BDB7AA',{roughness:.5}));door.position.copy(P(6.0,0.95,-0.78));door.rotation.y=-1.2;door.castShadow=true;mbox.add(door);}
+const brass=M('#B48A45',{metalness:.75,roughness:.38}),galv=M('#A9ADA9',{metalness:.6,roughness:.45});
+{const m=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.13,24),brass);m.position.copy(P(6.35,0.95,-0.5));mbox.add(m);
+ const r=new THREE.Mesh(new THREE.CylinderGeometry(0.115,0.115,0.02,24),M('#2F64B4',{roughness:.45}));r.position.copy(P(6.35,1.02,-0.5));mbox.add(r);
+ const cv=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.16,16),brass);cv.rotation.z=Math.PI/2;cv.position.copy(P(6.65,0.95,-0.5));mbox.add(cv);
+ const vb=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.12,16),brass);vb.rotation.z=Math.PI/2;vb.position.copy(P(6.92,0.95,-0.5));mbox.add(vb);
+ const lv=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.02,0.22),M('#C83A2E',{roughness:.5}));lv.position.copy(P(6.92,1.03,-0.58));mbox.add(lv);}
+// 복도 바닥 조금
+box(4,0.05,1.2,M('#CFCBC2',{roughness:1}),6.5,-0.025,-0.75).receiveShadow=true;
+
+// ----- 배관 -----
+const COL={c:'#2F64B4',h:'#C8452D',d:'#7A6A58'};
+const pipeMat={c:M(COL.c,{roughness:.4}),h:M(COL.h,{roughness:.4}),d:M('#9A8C7C',{roughness:.6})};
+const layers={c:new THREE.Group(),h:new THREE.Group(),d:new THREE.Group(),dOld:new THREE.Group(),dNew:new THREE.Group()};
+Object.values(layers).forEach(g=>scene.add(g));
+const paths=[];
+function pipe(pts,r,lay,grp){const g=grp||layers[lay];const vs=pts.map(p=>P(p[0],p[1],p[2]));let L=0;const seg=[];
+ for(let i=0;i<vs.length-1;i++){const a=vs[i],b=vs[i+1];const len=a.distanceTo(b);if(len<1e-4)continue;
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,14),pipeMat[lay]);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize());m.castShadow=true;g.add(m);
+  const j=new THREE.Mesh(new THREE.SphereGeometry(r*1.15,12,8),pipeMat[lay]);j.position.copy(b);g.add(j);seg.push({a,b,L0:L,len});L+=len;}
+ const p={seg,L,lay,grp:g};paths.push(p);return p;}
+function at(p,s){s=s%p.L;for(const q of p.seg){if(s<=q.L0+q.len)return q.a.clone().lerp(q.b,(s-q.L0)/q.len);}return p.seg[p.seg.length-1].b.clone();}
+const FY=-0.2; // 바닥 속 배관 높이
+// 분배기(헤더) — 현관 신발장 아래쪽(예시)
+const HX=5.75,HZ=2.25;
+const hdrC=box(0.14,0.5,0.62,M('#2F64B4',{roughness:.35,metalness:.3}),HX,0.3,HZ);
+const hdrH=box(0.14,0.5,0.62,M('#C8452D',{roughness:.35,metalness:.3}),HX+0.28,0.3,HZ);
+box(0.6,0.62,0.85,M('#EDE7DA',{roughness:.8,transparent:true,opacity:.35,depthWrite:false}),HX+0.14,0.31,HZ).castShadow=false; // 신발장 하부(투명)
+// 계량기 → 메인 밸브 → 벽 속으로 내려가 → 분배기
+pipe([[5.4,0.95,-0.5],[6.25,0.95,-0.5]],0.05,'c');
+pipe([[7.0,0.95,-0.5],[7.25,0.95,-0.5],[7.25,FY,-0.5],[7.25,FY,1.6],[HX,FY,1.6],[HX,FY,HZ-0.2],[HX,0.1,HZ-0.2]],0.06,'c');
+// 분배기에서 각 수전까지 한 줄씩(중간 갈림 없음)
+const C_OUT=[ // [목적지 x,z, 올라가는 높이, 레인 z]
+ [3.85,0.2,0.75,'b1'],[4.95,0.1,0.35,'t1'],[3.75,2.95,1.1,'s1'],[8.8,0.2,0.75,'k'],[12.55,0.75,1.15,'boil'],[12.78,2.35,1.25,'wm'],[9.35,3.7,0.75,'b2'],[10.55,3.6,0.35,'t2'],[9.25,5.0,1.1,'s2']];
+C_OUT.forEach((o,i)=>{const lz=HZ-0.25+i*0.06;const sx=HX-0.02;const [x,z,y]=o;
+ let pts;
+ if(x<HX){pts=[[sx,0.08,lz],[sx,FY,lz],[x,FY,lz],[x,FY,z],[x,y,z]];}
+ else{const lane=2.9+i*0.09;pts=[[sx,0.08,lz],[sx,FY,lz],[sx,FY,lane],[x-0.3,FY,lane],[x-0.3,FY,z],[x,FY,z],[x,y,z]];
+  if(o[3]==='k')pts=[[sx,0.08,lz],[sx,FY,lz],[sx,FY,lane],[x,FY,lane],[x,FY,z],[x,y,z]];
+  if(o[3]==='boil')pts=[[sx,0.08,lz],[sx,FY,lz],[sx,FY,lane],[12.55,FY,lane],[12.55,FY,0.75],[12.55,1.15,0.75]];
+  if(o[3]==='wm')pts=[[sx,0.08,lz],[sx,FY,lz],[sx,FY,lane],[12.78,FY,lane],[12.78,FY,2.35],[12.78,1.25,2.35]];}
+ const p=pipe(pts,0.035,'c');p.dest=o[3];});
+// 보일러 온수 출구 → 급탕 분배기(예시)
+const hx=HX+0.28;
+pipe([[12.6,1.15,1.05],[12.6,FY-0.05,1.05],[12.6,FY-0.05,3.85],[hx+0.02,FY-0.05,3.85],[hx+0.02,FY-0.05,HZ+0.2],[hx+0.02,0.1,HZ+0.2]],0.05,'h');
+const H_OUT=[[4.05,0.2,0.75],[3.95,2.95,1.1],[9.2,0.2,0.75],[12.78,2.75,1.25],[9.55,3.7,0.75],[9.45,5.0,1.1]];
+H_OUT.forEach((o,i)=>{const lz=HZ-0.2+i*0.07;const sx=hx+0.02;const [x,z,y]=o;let pts;
+ if(x<HX){const lane=0.55+i*0.12;pts=[[sx,0.08,lz],[sx,FY-0.05,lz],[sx,FY-0.05,lane+0.8],[x+0.0,FY-0.05,lane+0.8],[x,FY-0.05,z],[x,y,z]];}
+ else{const lane=3.35+i*0.09;pts=[[sx,0.08,lz],[sx,FY-0.05,lz],[sx,FY-0.05,lane],[x,FY-0.05,lane],[x,FY-0.05,z],[x,y,z]];}
+ pipe(pts,0.035,'h');});
+// 배수: 입상관 3곳(세로 관) + 기구별 가지
+const STK=[[3.68,0.18],[10.85,0.18],[10.85,3.68]];
+STK.forEach(s=>pipe([[s[0],1.0,s[1]],[s[0],-2.2,s[1]]],0.08,'d'));
+const DR=[ // [출발 x,z, 바닥 위 높이, 입상관 번호, 욕실 여부]
+ [3.95,0.35,0.55,0,1],[4.95,0.55,0.05,0,1],[4.6,1.9,0.0,0,1],[3.75,2.75,0.0,0,1],
+ [9.0,0.35,0.6,1,0],[11.6,3.15,0.0,1,0],[12.45,2.2,0.3,1,0],
+ [9.45,3.85,0.55,2,1],[10.55,4.05,0.05,2,1],[10.3,4.85,0.0,2,1],[9.55,4.8,0.0,2,1]];
+DR.forEach(o=>{const [x,z,y,k,bath]=o;const s=STK[k];
+ if(!bath){const yy=0.12;pipe([[x,y,z],[x,yy,z],[x,yy,s[1]+ (Math.abs(z-s[1])<0.05?0:0)],[s[0],yy,s[1]]].filter((v,i,a)=>i===0||v.join()!==a[i-1].join()),0.05,'d');return;}
+ // 기존: 슬래브 아래(아랫집 천장 속)로 내려가 입상관으로
+ const yb=-FT-SL-0.25;pipe([[x,y,z],[x,yb,z],[x,yb,s[1]],[s[0],yb,s[1]]],0.05,'d',layers.dOld);
+ // 같은 층 벽면: 바닥 위 벽 쪽으로 모아 입상관으로(예시)
+ const wz=k===0?0.12:3.62;const yw=0.18;pipe([[x,y,z],[x,yw,z],[x,yw,wz],[s[0],yw,wz]],0.05,'d',layers.dNew);});
+
+// 물 흐름 알갱이
+const flows=[];
+function makeFlow(lay,col){const n=paths.filter(p=>p.lay===lay).reduce((a,p)=>a+Math.ceil(p.L/0.55),0);
+ const im=new THREE.InstancedMesh(new THREE.SphereGeometry(lay==='d'?0.055:0.045,10,8),new THREE.MeshBasicMaterial({color:col,toneMapped:false}),n);scene.add(im);flows.push({lay,im});}
+makeFlow('c','#7FB2FF');makeFlow('h','#FFB08A');makeFlow('d','#D8C6A8');
+const dummy=new THREE.Object3D();
+
+// ----- 이름표 -----
+let MOB=false;
+const SRC_K='KDS 57 70 00 급수시설(2022)';
+const SRC_S='서울시 내 손안에 서울(2021-11-22)';
+const SRC_E='월간 설비건설 2006-05 「이중관 배관공법」';
+const SRC_HD='차민철 외, 급수·급탕 헤더시스템 설계 방안(한국주거학회논문집 2008)';
+const SRC_D='월간 설비건설 2006-08·11 하자사례';
+const SRC_N='나비엔 NCB311·NCB354 설치설명서';
+const SRC_LH='LH 발표(파이낸셜뉴스·한국경제 2025-02-06)';
+const L=[
+ {id:'meter',k:'계량기함',cls:'w',p:()=>P(6.35,1.15,-0.5),d:{t:'계량기함 <small style="font-weight:700;color:#5F6660">(현관문 옆 벽)</small>',b:['아파트·빌라는 보통 현관문 옆 벽 계량기함 안에 수도 계량기가 있어요. 단독주택은 마당·대문 입구 바닥 보호통이에요.','집으로 들어오는 물은 모두 계량기를 지나요. 집 안 수전을 다 잠갔는데 별침이 돌면 어딘가 새고 있는 거예요.'],tip:'바닥 속 관은 안 보이니, 샌다 싶으면 계량기 별침부터 보세요.',src:SRC_S+' · '+SRC_K}},
+ {id:'valve',k:'역류방지밸브·메인 밸브',cls:'t',p:()=>P(6.85,1.08,-0.5),d:{t:'역류방지밸브 · 세대 메인 밸브',b:['계량기 바로 뒤(하류)에 역류방지밸브가 있어 집 안 물이 수도관으로 거꾸로 돌아가지 않게 해요.','물이 새면 가장 먼저 세대 메인 밸브를 잠가요. 계량기함 안 말고 다용도실·싱크대 아래에 따로 있는 집도 있어요(집마다 달라요).'],tip:'세대 밖 공용 배관의 큰 밸브는 돌리지 말고 관리사무소에 먼저 연락하세요.',src:SRC_K+' · 내집홈케어 글 「수도 메인 밸브 잠그는 법」'}},
+ {id:'header',k:'분배기(헤더)',cls:'m',p:()=>P(HX+0.14,0.62,HZ),d:{t:'급수·급탕 분배기(헤더)',b:['분배기(헤더)식은 여기서 각 수전까지 한 줄씩 따로 가요. 중간에 갈라지는 이음이 없어 새는 곳이 적고, 여러 곳을 같이 틀어도 물줄기가 덜 약해져요.','파란 쪽은 찬물, 빨간 쪽은 더운물 분배기예요.','자리는 집마다 달라요. 한 배관 공법 기사는 30평대 이상에서 현관 쪽에 두는 예를 들었어요(예시). 오래된 집은 한 줄 관에서 T자로 갈라 가는 가지치기식도 많아요.'],src:SRC_E+' · '+SRC_HD}},
+ {id:'floor',k:'바닥 속 배관',cls:'m',p:()=>P(7.9,FY,3.4),d:{t:'바닥 속 급수·급탕관',b:['세대 안 급수·급탕관은 보통 바닥 콘크리트 속에 묻혀 지나가요.','이중관 공법은 보호관(CD관) 안에 PB관을 넣어 묻어요. 굵기는 들어오는 관 20mm, 각 수전으로 가는 관 15mm 정도가 예시예요.','길과 간격은 이 모형처럼 꼭 같지 않아요(예시).'],tip:'바닥 속 관이 새면 겉으로는 잘 안 보여요. 계량기 별침으로 먼저 확인해요.',src:SRC_E+' · '+SRC_D+' · 김동민(설비저널 2014)'}},
+ {id:'boiler',k:'보일러',cls:'w',p:()=>P(12.5,1.95,0.9),d:{t:'보일러 <small style="font-weight:700;color:#5F6660">(직수 입구 · 온수 출구)</small>',b:['찬물(직수)이 보일러로 들어가 데워진 뒤 온수 출구로 나가요. 직수 쪽엔 중간 밸브, 온수 쪽엔 온수 밸브가 있어요.','보일러는 환기되고 배수구가 있는 보일러실·다용도실 쪽에 달아요. 욕실 같은 밀폐된 곳은 안 돼요.','보일러실 벽·바닥 속 배관이 겨울에 얼어 하자가 난 사례도 있어요.'],src:SRC_N+' · '+SRC_D}},
+ {id:'hot',k:'더운물 길(급탕)',cls:'t',p:()=>P(10.0,FY-0.05,3.85),on:()=>SHOW.h,d:{t:'더운물 길(급탕관)',b:['보일러에서 데운 물이 급탕관을 타고 싱크대·세면대·샤워·세탁기 온수로 가요. 변기에는 찬물만 가요.','이 모형은 더운물이 급탕 분배기를 거쳐 나뉘는 모습으로 그렸어요. 실제 길은 집마다 달라요(예시).'],src:SRC_HD+' · 길은 예시'}},
+ {id:'hman',k:'난방 분배기',cls:'t',lite:1,p:()=>P(9.9,0.55,0.4),d:{t:'난방 분배기 <small style="font-weight:700;color:#5F6660">(싱크대 하부장 안)</small>',b:['아파트 난방 분배기는 보통 주방 싱크대 아래에 있어요.','난방 물은 보일러와 방 바닥 사이를 도는 따로 닫힌 길이라, 이 지도에는 상자로만 표시했어요.'],tip:'<a href="/guides/one-room-heating-cold/3d/">난방 분배기 3D 모형 보기 ›</a>',src:'서울시 내 손안에 서울(2023-02-09) · 세계일보(2025-12-01)'}},
+ {id:'bath',k:'욕실 수전',cls:'w',p:()=>P(4.5,1.25,2.95),d:{t:'욕실 — 세면대 · 샤워 · 변기',b:['세면대와 샤워에는 찬물·더운물 두 줄, 변기에는 찬물 한 줄이 들어가요.','물을 가장 많이 쓰는 곳이라 관 굵기를 정할 때 욕실 1곳을 다른 기구보다 크게(5 기구 단위) 잡는 계산 예가 있어요.'],src:'김동민, 위생설비에서의 잘못된 고정관념(설비저널 2014)'}},
+ {id:'wm',k:'세탁기 수전',cls:'m',lite:1,p:()=>P(12.82,1.45,2.55),d:{t:'세탁기 수전',b:['세탁기 수전은 세탁기 높이를 생각해 바닥에서 1.3m 이상 높이에 두라고 권한 하자사례 자료가 있어요(예시).','찬물·더운물 두 개가 나란히 있는 경우가 많아요.'],src:SRC_D}},
+ {id:'drain',k:'쓴 물 길(배수관)',cls:'t',p:()=>P(4.6,NEWD?0.18:-FT-SL-0.25,1.0),on:()=>SHOW.d,d:{t:'쓴 물 길(배수관)',b:['싱크대·세면대·샤워·변기·세탁기에서 쓴 물은 배수관을 타고 세로로 내려가는 배수 입상관으로 모여요.','기존 아파트는 욕실 배수관이 슬래브 아래, <b>아랫집 천장 속</b>으로 지나는 방식이 일반적이었어요. 그래서 물 내리는 소리가 배관을 타고 아랫집에 전해졌어요.'],src:SRC_LH}},
+ {id:'stack',k:'배수 입상관',cls:'t',p:()=>P(10.85,0.9,0.18),on:()=>SHOW.d,d:{t:'배수 입상관(세로 관)',b:['여러 층의 쓴 물이 모여 아래로 내려가는 세로 관이에요.','배수관 안 압력이 바뀔 때 통기관이 공기를 넣고 빼 줘서, 배수구 트랩에 고인 물(봉수)이 빨려 나가거나 밀려 나오지 않게 해요.','입상관 자리·개수는 예시예요.'],src:'Gormley·Swaffield, 건물의 배수 및 통기시스템(설비저널 2010) · 자리는 예시'}},
+ {id:'below',k:'아랫집 천장',cls:'m',lite:1,p:()=>P(12.0,-1.55,7.6),on:()=>SHOW.d,d:{t:'아랫집 천장 속',b:['기존 방식은 우리 집 욕실 배수관이 아랫집 천장 속을 지나요.','LH는 2025년부터 공공임대에 욕실 오·배수관을 같은 층 욕실 벽면에 두는 "당해층 배관"을 적용한다고 발표했어요. 배수 소음이 46dB에서 38dB로 줄었다는 게 LH 발표 수치예요.'],src:SRC_LH}},
+];
+let NAMES=STILL, pulsing=!STILL, selKey=null;
+const leaders=document.getElementById('leaders'),legend=document.getElementById('legend');
+L.forEach((o,idx)=>{o.n=idx+1;const p=document.createElement('div');p.className='pin '+(o.cls||'')+(pulsing&&o.id==='header'?' pulse':'');p.textContent=o.n;
+ const c=document.createElement('div');c.className='call '+(o.cls||'');
+ const go=e=>{e.stopPropagation();select(o);};if(!STILL){p.onclick=go;c.onclick=go;}
+ stage.appendChild(p);stage.appendChild(c);o.pin=p;o.call=c;});
+function relabel(){L.forEach(o=>{o.call.innerHTML='<span><i>'+o.n+'</i>'+o.k+'</span>';o.pin.title=o.k;});buildLegend();}
+function select(o){selKey=o.id;if(pulsing){pulsing=false;L.forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o);buildLegend();}
+function buildLegend(){if(STILL)return;legend.innerHTML='';L.forEach(o=>{const b=document.createElement('button');b.className=(o.cls||'')+(o.id===selKey?' sel':'');b.innerHTML='<i>'+o.n+'</i>'+o.k;b.onclick=()=>select(o);legend.appendChild(b);});}
+const infoEl=document.getElementById('info'),infoBody=document.getElementById('infoBody');
+function showInfo(o){const d=o.d;ev('pipemap3d_info',{label:o.id});
+ infoBody.innerHTML=`<h3>${d.t}</h3><ul>${d.b.map(x=>'<li>'+x+'</li>').join('')}</ul>${d.tip?'<div class="tip">'+d.tip+'</div>':''}${d.src?'<div class="src">'+d.src+'</div>':''}`;
+ infoEl.classList.add('show');
+ if(matchMedia('(max-width:700px)').matches&&!EMBED){if(!infoEl.classList.contains('below')){infoEl.classList.add('below');stage.after(infoEl);}infoEl.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');selKey=null;buildLegend();};
+
+// ----- UI -----
+const stateEl=document.getElementById('state'),big=document.getElementById('big');
+function refresh(){
+ const set=(id,on)=>document.getElementById(id).classList.toggle('on',!!on);
+ set('lC',SHOW.c);set('lH',SHOW.h);set('lD',SHOW.d);set('fX',XRAY);set('fC',!XRAY);set('dOld',!NEWD);set('dNew',NEWD);
+ const parts=[];
+ if(SHOW.c)parts.push('<b>찬물</b>은 현관 옆 계량기 → 역류방지밸브 → 메인 밸브를 지나 바닥 속으로 들어가, <b>분배기</b>에서 각 수전과 보일러로 한 줄씩 나뉘어요.');
+ if(SHOW.h)parts.push('<b>더운물</b>은 보일러에서 데워져 싱크대·세면대·샤워·세탁기로 가요(변기 제외).');
+ if(SHOW.d)parts.push(NEWD?'<b>쓴 물</b> — 욕실 배수관을 같은 층 벽면으로 모아 입상관에 잇는 방식이에요. 아랫집 천장 속으로 지나지 않아요.':'<b>쓴 물</b> — 기존 방식은 욕실 배수관이 슬래브 아래 <b>아랫집 천장 속</b>을 지나 입상관으로 가요.');
+ if(!parts.length)parts.push('물길을 하나 이상 켜 보세요.');
+ if(!XRAY)parts.push('지금은 바닥을 덮어 둔 상태예요 — 실제 집처럼 바닥 속 관이 안 보여요. 그래서 새는 곳을 찾을 때 계량기 별침부터 확인해요.');
+ stateEl.innerHTML=parts.join(' ');
+ big.textContent=only==='d'?(NEWD?'욕실 배수: 같은 층 벽면':'욕실 배수: 아랫집 천장 속'):'우리 집 물길 지도(예시)';
+ big.style.background=only==='d'&&!NEWD?'#A8472A':'#1F3D36';
+ relabel();if(selKey){const o=L.find(x=>x.id===selKey);if(o&&infoEl.classList.contains('show'))showInfo(o);}
+}
+const tg=(k)=>()=>{SHOW[k]=SHOW[k]?0:1;refresh();ev('pipemap3d_layer',{layer:k,on:SHOW[k]});};
+document.getElementById('lC').onclick=tg('c');document.getElementById('lH').onclick=tg('h');document.getElementById('lD').onclick=tg('d');
+document.getElementById('fX').onclick=()=>{XRAY=1;refresh();ev('pipemap3d_floor',{xray:1});};
+document.getElementById('fC').onclick=()=>{XRAY=0;refresh();ev('pipemap3d_floor',{xray:0});};
+document.getElementById('dOld').onclick=()=>{NEWD=0;refresh();ev('pipemap3d_drain',{new:0});};
+document.getElementById('dNew').onclick=()=>{NEWD=1;refresh();ev('pipemap3d_drain',{new:1});};
+let fly=null;
+function flyTo(p,t,name){fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:p.clone(),t1:t.clone(),k:0};controls.enabled=false;ev('pipemap3d_view',{view:name});}
+const ENT={pos:P(9.6,3.4,-3.6),tgt:P(6.2,0.2,1.2)};
+const BATH={pos:P(5.4,5.2,5.2),tgt:P(4.4,-0.2,1.4)};
+document.getElementById('entBtn').onclick=()=>flyTo(ENT.pos,ENT.tgt,'entrance');
+document.getElementById('bathBtn').onclick=()=>flyTo(BATH.pos,BATH.tgt,'bath');
+document.getElementById('homeBtn').onclick=()=>flyTo(HOME.pos,HOME.tgt,'home');
+document.getElementById('namesBtn').onclick=()=>{NAMES=!NAMES;document.getElementById('namesBtn').textContent=NAMES?'🏷 이름 숨기기':'🏷 이름 모두 보기';ev('pipemap3d_names',{on:NAMES?1:0});};
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=w<560;if(MOB&&!was&&!fly){HOME.pos.set(1.3,21,9.5);HOME.tgt.set(1.0,-0.6,-1.0);camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<0.9?46:30;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage);resize();
+refresh();
+
+// ----- 그리기 -----
+const clock=new THREE.Clock();let tt=0,firstDone=false;const K={c:SHOW.c,h:SHOW.h,d:SHOW.d,x:XRAY,n:NEWD};
+function place(){const w=stage.clientWidth,h=stage.clientHeight;L.forEach(o=>{const v=o.p().project(camera);o.sx=(v.x+1)/2*w;o.sy=(1-v.y)/2*h;o.vis=v.z<1&&Math.abs(v.x)<1.02&&Math.abs(v.y)<1.02&&!(LITE&&o.lite)&&(!o.on||o.on());o.pin.style.left=o.sx+'px';o.pin.style.top=o.sy+'px';o.pin.classList.toggle('hide',!o.vis);o.pin.classList.toggle('sel',o.id===selKey);});}
+function layout(){let svg='';const w=stage.clientWidth,h=stage.clientHeight,pad=STILL?22:10,gap=STILL?50:34,top=STILL?96:(MOB?12:96),bot=h-(STILL?130:40);
+ const act=L.filter(o=>o.vis&&(NAMES||o.id===selKey));L.forEach(o=>o.call.classList.toggle('show',act.includes(o)));
+ const sides={l:[],r:[]};act.forEach(o=>sides[o.sx<w*0.5?'l':'r'].push(o));
+ for(const sd of ['l','r']){const gg=sides[sd].sort((a,b)=>a.sy-b.sy);let y=top;gg.forEach(o=>{o.cy=Math.max(y,o.sy);y=o.cy+gap;});
+  if(gg.length&&gg[gg.length-1].cy>bot){let yy=bot;for(let i=gg.length-1;i>=0;i--){gg[i].cy=Math.min(gg[i].cy,yy);yy=gg[i].cy-gap;}}
+  gg.forEach(o=>{const cw=o.call.offsetWidth,ch=o.call.offsetHeight;const x=sd==='l'?pad:w-pad-cw;o.call.style.left=x+'px';o.call.style.top=(o.cy-ch/2)+'px';
+   const ex=sd==='l'?x+cw:x;const col=o.cls==='t'?'#A8472A':o.cls==='m'?'#2F6F78':'#1F3D36';const mx=sd==='l'?Math.min(o.sx-18,ex+30):Math.max(o.sx+18,ex-30);
+   svg+=`<polyline points="${ex},${o.cy} ${mx},${o.cy} ${o.sx},${o.sy}" fill="none" stroke="#fff" stroke-width="${STILL?6:4.5}" stroke-linejoin="round"/><polyline points="${ex},${o.cy} ${mx},${o.cy} ${o.sx},${o.sy}" fill="none" stroke="${col}" stroke-width="${STILL?2.5:1.8}" stroke-linejoin="round"/>`;});}
+ return svg;}
+function tick(){
+ const dt=Math.min(clock.getDelta(),0.05);tt+=dt;const sp=STILL?99:4;const e=Math.min(1,dt*sp);
+ if(fly){fly.k=Math.min(1,fly.k+dt/0.7);const q=fly.k<.5?2*fly.k*fly.k:1-Math.pow(-2*fly.k+2,2)/2;camera.position.lerpVectors(fly.p0,fly.p1,q);controls.target.lerpVectors(fly.t0,fly.t1,q);if(fly.k>=1){fly=null;controls.enabled=true;}}
+ K.c+=(SHOW.c-K.c)*e;K.h+=(SHOW.h-K.h)*e;K.d+=(SHOW.d-K.d)*e;K.x+=(XRAY-K.x)*e;K.n+=(NEWD-K.n)*e;
+ layers.c.visible=K.c>0.05;layers.h.visible=K.h>0.05;layers.d.visible=K.d>0.05;
+ layers.dOld.visible=K.d>0.05&&K.n<0.5;layers.dNew.visible=K.d>0.05&&K.n>=0.5;
+ hdrC.visible=K.c>0.05;hdrH.visible=K.h>0.05;
+ floorMats.forEach((m,i)=>{m.opacity=1-K.x*(i%2?0.78:0.8);m.depthWrite=K.x<0.5;});
+ slabMat.opacity=0.25+0.5*(1-K.x);
+ ceil.visible=ceilTxt.visible=K.d>0.05&&K.n<0.5;
+ // 흐름
+ flows.forEach(f=>{const on=f.lay==='d'?K.d:K[f.lay];f.im.visible=on>0.05;if(!f.im.visible)return;let i=0;
+  paths.forEach(p=>{if(p.lay!==f.lay)return;if(p.grp===layers.dOld&&K.n>=0.5)return;if(p.grp===layers.dNew&&K.n<0.5)return;const n=Math.ceil(p.L/0.55);
+   for(let k=0;k<n;k++){const s=(k*0.55+tt*(f.lay==='d'?0.45:0.7))%p.L;dummy.position.copy(at(p,s));dummy.updateMatrix();f.im.setMatrixAt(i++,dummy.matrix);}});
+  f.im.count=i;f.im.instanceMatrix.needsUpdate=true;});
+ controls.update();renderer.render(scene,camera);
+ place();leaders.innerHTML=layout();
+ if(!firstDone){firstDone=true;document.getElementById('loading').classList.add('done');ev('pipemap3d_ready');}
+ requestAnimationFrame(tick);
+}
+if(qs.has('ent')){camera.position.copy(ENT.pos);controls.target.copy(ENT.tgt);}
+if(qs.has('bath')){camera.position.copy(BATH.pos);controls.target.copy(BATH.tgt);}
+tick();window.__ready=true;
+</script>
+</body>
+</html>

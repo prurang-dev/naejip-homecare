@@ -10,6 +10,11 @@ thumb_sub: "계량기 하나로 하는 누수 자가 확인"
 cover: /guides/water-meter-leak-check/meter-check-steps.jpg
 selfcheck: "물을 안 쓰는데 계량기 별침이 돈다|수도요금이 평소보다 많이 나왔다|어디선가 물 흐르는 소리가 난다|바닥이나 벽, 외벽이 늘 젖어 있다|변기 물탱크에서 물 채우는 소리가 자주 난다"
 selfcheck_n: 2
+model_page: /guides/water-meter-leak-check/3d/
+model_poster: /guides/water-meter-leak-check/meter-3d.jpg
+model_title: 마당 수도 계량기 3D 모형
+model_hint: 물을 쓰고·잠그고·새게 해 보면서 별침이 언제 도는지 보세요
+model_event: meter3d_open
 ---
 
 ## 결론부터: 계량기로 누수를 어떻게 확인하나요?
@@ -33,6 +38,9 @@ selfcheck_n: 2
 
 ![실제 현장 사진: 물을 쓰지 않는데도 계량기가 계속 돌던 오산 식당 상가의 계량기](/guides/water-meter-leak-check/meter-real-osan.jpg)
 실제 현장 사진 · 오산 1층 식당 상가 ([현장 글 보기](/case/2026-02-osan-restaurant-burst-pipe/)). 별침이 멈추지 않아 누수를 확인했고, 원인은 화장실 벽 속 동파 배관이었습니다.
+
+![마당 수도 계량기 3D 모형: 계량기 보호통 안의 차단 밸브, 수도 계량기와 빨간 별침, 역류방지밸브](/guides/water-meter-leak-check/meter-3d.jpg)
+집 안 물을 다 잠갔는데도 별침이 돈다면 누수를 의심합니다. 모양은 현장 사진을 참고한 예시입니다.
 
 ## 별침이 돈다면, 어디가 새는 걸까요?
 
