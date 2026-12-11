@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>욕실 바닥 배수구 트랩 3D로 보기 | 내집홈케어</title>
+<meta name="description" content="욕실 바닥 배수구(유가)를 반으로 잘라 3D로 보여 줍니다. 덮개·거름망·트랩·고인 물(봉수)·배수관이 어떻게 냄새를 막는지, 물이 마르거나 트랩이 빠지면 왜 하수 냄새가 올라오는지 직접 바꿔 보세요.">
+<link rel="canonical" href="https://naezipcare.kr/guides/bathroom-drain-smell/3d/">
+<meta property="og:title" content="욕실 바닥 배수구 트랩 3D로 보기">
+<meta property="og:description" content="고인 물 한 컵이 하수 냄새를 막는 원리를 바꿔 보는 3D 단면 모형">
+<meta property="og:image" content="https://naezipcare.kr/guides/bathroom-drain-smell/drain-3d.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8SPFGWM801"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-8SPFGWM801");</script>
+<style>
+:root{--green:#1F3D36;--terra:#A8472A;--mist:#2F6F78;--bg:#F3F1EB;--ink:#1E2723;--sub:#5F6660;--card:#fff;--line:#E2DED3}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16201D;--ink:#EEF1EC;--sub:#A9B2AC;--card:#1F2B27;--line:#2E3B36}}
+:root[data-theme="dark"]{--bg:#16201D;--ink:#EEF1EC;--sub:#A9B2AC;--card:#1F2B27;--line:#2E3B36}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;word-break:keep-all}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 32px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.top a{color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.top .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:16px}
+.top .brand img{width:30px;height:30px;border-radius:50%}
+h1{font-size:clamp(22px,4vw,30px);margin:0 0 4px;font-weight:900;letter-spacing:-.02em}
+.lead{color:var(--sub);margin:0 0 14px;font-size:15px;line-height:1.6}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#EAE6DC;border:1px solid var(--line);height:min(76vh,740px);min-height:500px;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+.pin{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#1F3D36;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;z-index:2;transition:opacity .3s,transform .15s}
+.pin.t{background:#A8472A}.pin.m{background:#2F6F78}.pin.w{background:#fff;color:#1F3D36;border-color:#1F3D36}
+.pin.pulse::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:3px solid #E0A46A;animation:pp 1.6s infinite}
+@keyframes pp{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.pin.hide{opacity:0;pointer-events:none}.pin.sel{transform:scale(1.25);box-shadow:0 0 0 4px #E0A46A}
+@media (hover:hover){.pin:hover{transform:scale(1.15)}}
+.call{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:auto;cursor:pointer;z-index:2;display:none}
+.call.show{display:block}
+.call span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.96);color:#1F3D36;font-weight:800;font-size:13px;padding:4px 9px 4px 5px;border-radius:9px;box-shadow:0 2px 8px rgba(0,0,0,.16);border:1.5px solid #1F3D36}
+.call span i{font-style:normal;width:19px;height:19px;border-radius:50%;background:#1F3D36;color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.call.t span{border-color:#A8472A}.call.t span i{background:#A8472A}.call.m span{border-color:#2F6F78}.call.m span i{background:#2F6F78}
+svg.leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.legend button{flex:0 0 auto;font-size:13px;padding:6px 10px 6px 6px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.legend button i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#1F3D36;color:#fff;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center}
+.legend button.t i{background:#A8472A}.legend button.m i{background:#2F6F78}.legend button.w i{background:#fff;color:#1F3D36;border:1.5px solid #1F3D36}
+.legend button.sel{border-color:#E0A46A;background:#FFF6EC}
+.info{position:absolute;right:12px;top:12px;max-width:330px;background:#fff;color:#1E2723;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:14px 16px;display:none;z-index:5;line-height:1.65;font-size:14.5px}
+.info.show{display:block;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.info h3{margin:0 34px 6px 0;font-size:17px;color:#1F3D36}
+.info ul{margin:4px 0 0;padding-left:18px}.info li{margin:2px 0}
+.info .tip{margin-top:8px;background:#F4DED3;color:#6B2A17;border-radius:8px;padding:7px 10px;font-weight:700;font-size:13.5px}
+.info .src{margin-top:8px;font-size:11.5px;color:#5F6660;line-height:1.5}
+.info .x{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;border:0;background:#EEF0EC;font-size:18px;line-height:1;padding:0;color:#1E2723;cursor:pointer}
+.gauge{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.95);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:3;min-width:170px}
+.gauge .bar{width:120px;height:12px;border-radius:6px;background:#E2DED3;overflow:hidden}
+.gauge .bar i{display:block;height:100%;width:100%;background:#7FB3C8;transition:width .2s}
+.gauge b{display:block;font-size:13px;color:#1F3D36;margin-bottom:4px}
+.ctrl{display:grid;grid-template-columns:1fr 1.8fr;gap:10px;margin:14px 0 10px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.grp .gt{font-weight:800;font-size:14px;margin-bottom:8px}
+.grp .gs{color:var(--sub);font-size:12.5px;margin-top:6px;line-height:1.5}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;font-size:15px;border-radius:11px;padding:10px 12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:1}
+.row button{flex:1 1 40%}
+button.on{background:var(--green);border-color:var(--green);color:#fff}
+button.lk.on{background:var(--terra);border-color:var(--terra)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.views{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.views button{flex:0 0 auto;font-size:13.5px;padding:8px 12px}
+.state{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;line-height:1.7;font-size:15px}
+.state b{color:var(--terra)}
+.note{color:var(--sub);font-size:12.5px;margin-top:10px;line-height:1.6}
+.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:#5F6660;background:rgba(255,255,255,.8);padding:3px 8px;border-radius:6px}
+.badge{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:#5F6660;background:rgba(255,255,255,.8);padding:3px 8px;border-radius:6px}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#EAE6DC;z-index:4;transition:opacity .35s}
+.loading b{background:#1F3D36;color:#fff;font-size:15px;padding:9px 16px;border-radius:999px}
+.loading.done{opacity:0;pointer-events:none}
+.big{position:absolute;left:18px;top:16px;font-weight:900;font-size:34px;color:#fff;padding:8px 16px;border-radius:12px;display:none;background:#1F3D36}
+body.still .wrap{padding:0;max-width:none}
+body.still .top,body.still h1,body.still .lead,body.still .ctrl,body.still .views,body.still .state,body.still .note,body.still .hint,body.still .loading,body.still .info,body.still .gauge{display:none!important}
+body.still .stage{border-radius:0;border:0;height:100vh;min-height:0}
+body.still .call span{font-size:22px;padding:6px 14px 6px 8px;border-width:2.5px}body.still .call span i{width:30px;height:30px;font-size:16px}body.still .pin{width:36px;height:36px;margin:-18px 0 0 -18px;font-size:17px}body.still .legend{display:none}
+body.still .big{display:block}
+body.embed .wrap{padding:0;max-width:none}
+body.embed .top,body.embed h1,body.embed .lead,body.embed .note,body.embed .hint,body.embed .badge,body.embed .grp .gs{display:none!important}
+body.embed .stage{height:calc(100vh - 230px)!important;min-height:0!important;border-radius:0;border:0}
+body.embed .ctrl{grid-template-columns:1fr!important;margin:6px 8px;gap:6px}
+body.embed .grp{padding:5px 8px;display:flex;align-items:center;gap:8px}
+body.embed .grp .gt{font-size:12.5px;margin:0;white-space:nowrap}
+body.embed .grp .row{flex:1;flex-wrap:nowrap}body.embed .ctrl button{font-size:12.5px;padding:7px 5px;white-space:nowrap}
+body.embed .views{margin:0 8px;gap:6px;flex-wrap:nowrap;overflow-x:auto}body.embed .views button{font-size:12.5px;padding:6px 10px}
+body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5}
+@media (max-width:700px){.pin{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:12px}.call span{font-size:12px}.stage{height:64vh;min-height:440px}.ctrl{grid-template-columns:1fr}.hint,.badge{display:none}.gauge{padding:7px 9px;min-width:0}.gauge .bar{width:84px} .info.below{position:static;max-width:none;margin-top:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);border:1px solid var(--line);background:var(--card);color:var(--ink)}.info.below h3{color:var(--ink)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/guide/bathroom-drain-smell/">‹ 욕실 하수구 냄새 글로 돌아가기</a><a class="brand" href="/"><img src="/logo.svg" alt="">내집홈케어</a></div>
+  <h1>욕실 배수구, 물 한 컵이 냄새를 막아요</h1>
+  <p class="lead">욕실 바닥 배수구(유가)를 반으로 잘라 3D로 옮겼어요. 위에서부터 <b>덮개 → 거름망 → 트랩 → 고인 물(봉수) → 배수관</b> 순서예요. 물이 <b>말라 버릴 때</b>, 청소하고 <b>트랩을 안 끼웠을 때</b> 냄새가 어디로 올라오는지 바꿔 보세요.</p>
+  <div class="stage" id="stage">
+    <div class="big" id="big"></div>
+    <div class="gauge" id="gauge"><div><b id="gT">봉수</b><div class="bar"><i id="gBar"></i></div></div></div>
+    <div class="loading" id="loading"><b>3D 모형 불러오는 중…</b></div>
+    <div class="hint">👆 번호를 누르면 이름과 설명 · 드래그로 돌리기 · 두 손가락으로 확대</div>
+    <div class="info" id="info"><button class="x" id="infoX" aria-label="닫기">×</button><div id="infoBody"></div></div>
+    <div class="badge">내집홈케어 · 3D 단면 모형</div>
+    <svg class="leaders" id="leaders"></svg>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="ctrl">
+    <div class="grp"><div class="gt">① 트랩 상태</div><div class="row"><button id="sOk">물 차 있음</button><button id="sDry" class="lk">말라 버림</button><button id="sOut" class="lk">트랩 빠짐</button></div><div class="gs">며칠 집을 비우거나, 청소하고 트랩을 안 끼우면 어떻게 되는지 보세요.</div></div>
+    <div class="grp"><div class="gt">② 해 보기</div><div class="row"><button id="aPour">💧 물 한 바가지 붓기</button><button id="aHair" class="lk">머리카락 쌓임</button></div><div class="gs">냄새가 나면 먼저 물을 부어 보세요. 냄새가 줄면 트랩 물 문제예요. 머리카락 버튼을 다시 누르면 거름망을 비워요.</div></div>
+  </div>
+  <div class="views"><button id="cutBtn">🔍 트랩 가까이</button><button id="expBtn">🔧 부품 떼어 보기</button><button id="namesBtn">🏷 이름 모두 보기</button><button id="homeBtn">처음 각도로</button></div>
+  <div class="state" id="state"></div>
+  <p class="note">이해를 돕기 위한 단면 모형이에요. 트랩 속 고인 물(봉수)이 냄새를 막는다는 원리, 기준상 봉수 깊이 50~100mm, 바닥 배수트랩에 떼어 낼 수 있는 거름망을 단다는 것, 바닥 배수구 트랩 최소 구경 DN 50은 국가건설기준(KDS 31 30 25)으로 확인했어요. <b>배수구 모양·크기, 층 두께, 트랩 모양(컵 모양 트랩), 욕실 안 위치, 배수관이 아랫집 천장 쪽으로 내려가는 길은 예시</b>예요. 트랩 모양은 제품마다 다르고(벨 트랩·개폐식 등), 벨 트랩은 기준에서 쓰지 않게 정한 형식이에요.<br>출처: 국가건설기준 KDS 31 30 25 배수통기설비(2026 개정) · 특허 KR200385876Y1 욕실바닥용 봉수트랩 · 도쿄도 하수도국 「하수도와 생활 가이드」 한국어판 · 오재훈·안방률(한국건설기술연구원), 한국산학기술학회논문지 20(10), 2019 · 파이낸셜뉴스·한국경제 2025-02-06(LH 욕실 당해층 배관)</p>
+</div>
+<link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
+<script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const qs=new URLSearchParams(location.search);
+const STILL=qs.has('still'), EMBED=qs.has('embed'), LITE=qs.has('lite');
+if(STILL)document.body.classList.add('still');
+if(EMBED)document.body.classList.add('embed');
+function ev(n,p){try{if(window.gtag)gtag('event',n,Object.assign({page_path:location.pathname,embed:EMBED?1:0},p||{}));}catch(e){}}
+// MODE: 0 물 차 있음, 1 말라 버림, 2 트랩 빠짐
+let MODE=qs.has('out')?2:qs.has('dry')?1:0;
+let HAIR=qs.has('hair')?1:0, EXP=qs.has('exp')?1:0;
+let pourT=qs.has('pour')?(STILL?1:3.2):0, refilled=false;
+
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:STILL});
+renderer.setPixelRatio(Math.min(devicePixelRatio,STILL?2:1.75));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.localClippingEnabled=true;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#E6E9E6');
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+const camera=new THREE.PerspectiveCamera(30,1,0.1,600);
+const HOME={pos:new THREE.Vector3(21,13,54),tgt:new THREE.Vector3(0,-8.5,-3)};
+if(STILL)HOME.pos.sub(HOME.tgt).multiplyScalar(0.98).add(HOME.tgt);
+camera.position.copy(HOME.pos);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.copy(HOME.tgt);controls.enableDamping=true;controls.minDistance=8;controls.maxDistance=200;
+controls.minAzimuthAngle=-Math.PI*0.45;controls.maxAzimuthAngle=Math.PI*0.45;
+scene.add(new THREE.HemisphereLight('#ffffff','#8a7a66',0.7));
+const sun=new THREE.DirectionalLight('#fff6e8',1.3);sun.position.set(20,60,50);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-60,near:1,far:200});sun.shadow.bias=-0.0006;scene.add(sun);
+
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+// 단면: z<=0 쪽(뒤쪽 반)만 그린다
+const CLIP=[new THREE.Plane(new THREE.Vector3(0,0,-1),0)];
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));
+const MC=(c,o={})=>M(c,Object.assign({clippingPlanes:CLIP,side:THREE.DoubleSide},o));
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+function rnd(s){let x=Math.sin(s)*10000;return x-Math.floor(x);}
+function add(m,par=scene){m.castShadow=true;m.receiveShadow=true;par.add(m);return m;}
+// 잘린 면(z=0)에 두께를 보여 주는 판
+function cap(x1,x2,y1,y2,mat,par=scene){const m=new THREE.Mesh(new THREE.PlaneGeometry(x2-x1,y2-y1),mat);m.position.set((x1+x2)/2,(y1+y2)/2,0.002);par.add(m);return m;}
+// 원통 껍데기(안·밖) + 잘린 면 두께
+function shell(rIn,rOut,y0,y1,mat,capMat,par=scene){const h=y1-y0,g=new THREE.Group();
+ [rIn,rOut].forEach(r=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,64,1,true),mat);m.position.y=(y0+y1)/2;add(m,g);});
+ const top=new THREE.Mesh(new THREE.RingGeometry(rIn,rOut,64),mat);top.rotation.x=-Math.PI/2;top.position.y=y1;g.add(top);
+ if(capMat){cap(-rOut,-rIn,y0,y1,capMat,g);cap(rIn,rOut,y0,y1,capMat,g);}
+ par.add(g);return g;}
+
+// ----- 단위: 1 = 10mm (모든 치수 예시) -----
+const W=20,D=16;       // 보이는 바닥 폭(좌우 ±W), 안쪽 깊이 D
+const Y_TILE=-1,Y_MOR=-8.6,Y_WP=-9,Y_SLAB=-31;
+const R_BODY=5.3,R_PIPE=3.0;
+// 바닥 층(앞쪽 반을 잘라 낸 모양, 가운데에 배수구 자리)
+function layer(y0,y1,notch,mat,square){const s=new THREE.Shape();s.moveTo(-W,0);
+ if(square){s.lineTo(-notch,0);s.lineTo(-notch,notch);s.lineTo(notch,notch);s.lineTo(notch,0);}
+ else{s.lineTo(-notch,0);s.absarc(0,0,notch,Math.PI,0,true);}
+ s.lineTo(W,0);s.lineTo(W,D);s.lineTo(-W,D);s.lineTo(-W,0);
+ const g=new THREE.ExtrudeGeometry(s,{depth:y1-y0,bevelEnabled:false,curveSegments:48});g.rotateX(-Math.PI/2);
+ const m=new THREE.Mesh(g,mat);m.position.y=y0;return add(m);}
+const tileTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#E9E6DF';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`rgba(120,110,95,${rnd(i)*.06})`;g.fillRect(rnd(i*2)*w,rnd(i*3)*h,4,4);}g.strokeStyle='#B9B2A4';g.lineWidth=8;g.strokeRect(0,0,w,h);});
+tileTex.wrapS=tileTex.wrapT=THREE.RepeatWrapping;tileTex.repeat.set(1/20,1/20);tileTex.offset.set(0.25,0.25);
+const conTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#A9A69E';g.fillRect(0,0,w,h);for(let i=0;i<2500;i++){g.fillStyle=`rgba(${70+rnd(i)*80|0},${70+rnd(i)*70|0},${65+rnd(i)*60|0},.5)`;g.beginPath();g.arc(rnd(i*2)*w,rnd(i*3)*h,rnd(i+1)*3+1,0,7);g.fill();}});
+conTex.wrapS=conTex.wrapT=THREE.RepeatWrapping;conTex.repeat.set(1/12,1/12);
+const morTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#C9C1AE';g.fillRect(0,0,w,h);for(let i=0;i<1200;i++){g.fillStyle=`rgba(110,100,80,${rnd(i)*.25})`;g.fillRect(rnd(i*2)*w,rnd(i*3)*h,2,2);}});
+morTex.wrapS=morTex.wrapT=THREE.RepeatWrapping;morTex.repeat.set(1/8,1/8);
+layer(Y_TILE,0,5.8,[M('#fff',{map:tileTex,roughness:.35}),M('#D8D3C8',{roughness:.5})],true);
+layer(Y_MOR,Y_TILE,R_BODY,M('#fff',{map:morTex,roughness:1}));
+const WPC='#3E6E8E';
+layer(Y_WP,Y_MOR,R_BODY,M(WPC,{roughness:.6}));
+layer(Y_SLAB,Y_WP,R_PIPE+0.3,M('#fff',{map:conTex,roughness:1}));
+// 벽(뒤)
+{const wt=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#EEF0EE';g.fillRect(0,0,w,h);g.strokeStyle='#C9CCC8';g.lineWidth=6;g.strokeRect(0,0,w,h);});wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(2*W/25,30/25);
+ const m=new THREE.Mesh(new THREE.BoxGeometry(2*W,30,1),[M('#ddd'),M('#ddd'),M('#ddd'),M('#ddd'),M('#fff',{map:wt,roughness:.3}),M('#ddd')]);m.position.set(0,15,-D-0.5);add(m);}
+// 아랫집 천장(얇은 판)
+const ceilTex=canvasTex(1024,256,(g,w,h)=>{g.fillStyle='#F4F2EC';g.fillRect(0,0,w,h);g.fillStyle='#8A8F8A';g.font='bold 64px "Noto Sans CJK KR","Noto Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('아랫집 천장',w/2,h/2);});
+{const m=new THREE.Mesh(new THREE.BoxGeometry(2*W,0.6,D),M('#E9E6DE'));m.position.set(0,-45,-D/2);add(m);
+ const t=new THREE.Mesh(new THREE.PlaneGeometry(14,3.5),new THREE.MeshBasicMaterial({map:ceilTex,transparent:true,toneMapped:false}));t.rotation.x=-Math.PI/2;t.position.set(-10,-44.65,-6);scene.add(t);}
+// 바닥 물매(경사) 표시 화살표
+const slopeMat=new THREE.MeshBasicMaterial({color:'#2F6F78',transparent:true,opacity:.55,toneMapped:false});
+[[-22,-9],[22,-9],[-14,-17],[14,-17]].forEach(([x,z])=>{const dir=V(-x,0,-z).normalize();const a=new THREE.Mesh(new THREE.ConeGeometry(0.9,2.6,16),slopeMat);a.position.set(x*0.55,0.15,z*0.55);a.quaternion.setFromUnitVectors(V(0,1,0),dir);scene.add(a);
+ const s=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.25,6,8),slopeMat);s.position.set(x*0.55-dir.x*4,0.15,z*0.55-dir.z*4);s.quaternion.setFromUnitVectors(V(0,1,0),dir);scene.add(s);});
+
+// ----- 배수구 몸체(PVC, 회색) -----
+const pvc=MC('#8E9590',{roughness:.55}),pvcCap=new THREE.MeshStandardMaterial({color:'#6E746F',roughness:.7});
+const body=new THREE.Group();scene.add(body);
+shell(5.0,R_BODY,Y_WP,Y_TILE+0.2,pvc,pvcCap,body);
+{const s=new THREE.Shape();s.moveTo(-5.8,-5.8);s.lineTo(5.8,-5.8);s.lineTo(5.8,5.8);s.lineTo(-5.8,5.8);s.lineTo(-5.8,-5.8);const h=new THREE.Path();h.absarc(0,0,5.0,0,Math.PI*2,true);s.holes.push(h);
+ const g=new THREE.ExtrudeGeometry(s,{depth:0.8,bevelEnabled:false,curveSegments:48});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,pvc);m.position.y=Y_TILE;add(m,body);
+ cap(-5.8,-5.0,Y_TILE,Y_TILE+0.8,pvcCap,body);cap(5.0,5.8,Y_TILE,Y_TILE+0.8,pvcCap,body);}
+{const m=new THREE.Mesh(new THREE.RingGeometry(R_PIPE,R_BODY,64),pvc);m.rotation.x=-Math.PI/2;m.position.y=Y_WP+0.3;add(m,body);cap(-R_BODY,-R_PIPE,Y_WP,Y_WP+0.3,pvcCap,body);cap(R_PIPE,R_BODY,Y_WP,Y_WP+0.3,pvcCap,body);}
+// 배수관: 슬래브를 지나 아랫집 천장 속으로(예시)
+const Y_EL=-36;
+shell(2.7,R_PIPE,Y_EL+4,Y_WP+0.3,pvc,pvcCap,body);
+{const curve=new THREE.CatmullRomCurve3([V(0,Y_EL+4.2,0),V(0,Y_EL+1.2,0),V(1.2,Y_EL-1.2,0),V(4,Y_EL-2.2,0),V(8,Y_EL-2.4,0),V(W,Y_EL-2.4,0)]);
+ add(new THREE.Mesh(new THREE.TubeGeometry(curve,80,R_PIPE,32,false),pvc),body);
+ const ic=new THREE.Mesh(new THREE.TubeGeometry(curve,80,2.7,32,false),MC('#5E645F',{roughness:.8}));body.add(ic);}
+// 방수층 보강(배수구 둘레 도막)
+const wpMat=M('#2E5C7D',{roughness:.5,emissive:'#E0A46A',emissiveIntensity:0});
+{const m=new THREE.Mesh(new THREE.CylinderGeometry(R_BODY+0.12,R_BODY+0.12,4,64,1,true,Math.PI/2,Math.PI),Object.assign(wpMat.clone(),{side:THREE.DoubleSide}));m.material=wpMat;m.material.side=THREE.DoubleSide;m.position.y=Y_WP+2;add(m);
+ const r=new THREE.Mesh(new THREE.RingGeometry(R_BODY,10,64,1,0,Math.PI),wpMat);r.rotation.x=-Math.PI/2;r.position.y=Y_MOR+0.04;scene.add(r);
+ cap(-10,-R_BODY,Y_WP,Y_MOR+0.06,new THREE.MeshStandardMaterial({color:'#2E5C7D',roughness:.6}));cap(R_BODY,10,Y_WP,Y_MOR+0.06,new THREE.MeshStandardMaterial({color:'#2E5C7D',roughness:.6}));
+ cap(-R_BODY-0.25,-R_BODY,Y_WP,Y_WP+4,new THREE.MeshStandardMaterial({color:'#2E5C7D'}));cap(R_BODY,R_BODY+0.25,Y_WP,Y_WP+4,new THREE.MeshStandardMaterial({color:'#2E5C7D'}));}
+
+// ----- 트랩 통(컵) — 몸체 안, 다리로 떠 있음 -----
+const Y_CB=-8.4,Y_RIM=-2.6;
+const cupMat=MC('#C9CDC9',{roughness:.45}),cupCap=new THREE.MeshStandardMaterial({color:'#9EA39E',roughness:.6});
+const cup=new THREE.Group();scene.add(cup);
+shell(4.0,4.2,Y_CB,Y_RIM,cupMat,cupCap,cup);
+{const b=new THREE.Mesh(new THREE.CircleGeometry(4.2,64),cupMat);b.rotation.x=-Math.PI/2;b.position.y=Y_CB;add(b,cup);cap(-4.2,4.2,Y_CB-0.25,Y_CB,cupCap,cup);
+ [0.6,1.6,2.6].forEach(a=>{const l=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.6,0.5),cupMat);l.position.set(Math.cos(a+Math.PI/2)*3.4,Y_CB-0.3,-Math.abs(Math.sin(a+Math.PI/2))*3.4);add(l,cup);});}
+// 고인 물(봉수)
+const Y_FULL=-2.65,Y_DRY=-8.05,Y_TB=-7.6;
+const waterMat=new THREE.MeshPhysicalMaterial({color:'#6FA9C4',transparent:true,opacity:.55,roughness:.08,clearcoat:1,clippingPlanes:CLIP,side:THREE.DoubleSide,depthWrite:false});
+const water=new THREE.Mesh(new THREE.CylinderGeometry(3.98,3.98,1,64),waterMat);scene.add(water);
+const waterCap=new THREE.Mesh(new THREE.PlaneGeometry(7.96,1),new THREE.MeshBasicMaterial({color:'#7DB5CF',transparent:true,opacity:.6,depthWrite:false,toneMapped:false}));scene.add(waterCap);
+let WL=MODE===1?Y_DRY:Y_FULL;
+function setWater(){const h=Math.max(0.05,WL-Y_CB);water.scale.y=h;water.position.y=Y_CB+h/2;waterCap.scale.y=h;waterCap.position.set(0,Y_CB+h/2,0.004);}
+setWater();
+// 봉수 깊이 표시(관 끝 ~ 통 테두리)
+const depthMat=new THREE.MeshBasicMaterial({color:'#A8472A',toneMapped:false,transparent:true,opacity:0});
+const depthBar=new THREE.Group();scene.add(depthBar);
+{const v=new THREE.Mesh(new THREE.BoxGeometry(0.14,Y_RIM-Y_TB,0.05),depthMat);v.position.set(3.3,(Y_RIM+Y_TB)/2,0.05);depthBar.add(v);
+ [Y_RIM,Y_TB].forEach(y=>{const h=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.14,0.05),depthMat);h.position.set(3.3,y,0.05);depthBar.add(h);});}
+
+// ----- 꺼내는 부품: 거름망 + 트랩 관 -----
+const insert=new THREE.Group();scene.add(insert);
+const stMat=MC('#D7DBDD',{metalness:.7,roughness:.3}),stCap=new THREE.MeshStandardMaterial({color:'#A7ABAD',metalness:.5,roughness:.4});
+shell(2.05,2.45,Y_TB,-2.2,MC('#5E7F86',{roughness:.45}),new THREE.MeshStandardMaterial({color:'#3F5A60',roughness:.5}),insert);
+{const r=new THREE.Mesh(new THREE.RingGeometry(2.05,2.45,64),MC('#5E7F86'));r.rotation.x=-Math.PI/2;r.position.y=Y_TB;insert.add(r);}
+const holeTex=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#000';for(let x=10;x<w;x+=22)for(let y=14;y<h-8;y+=22){g.beginPath();g.arc(x+(y%44?11:0),y,6,0,7);g.fill();}});
+const holeTex2=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#000';for(let x=12;x<w;x+=24)for(let y=12;y<h;y+=24){if(Math.hypot(x-128,y-128)<112){g.beginPath();g.arc(x,y,6,0,7);g.fill();}}});
+const strainerMat=MC('#D7DBDD',{metalness:.7,roughness:.3,alphaMap:holeTex,alphaTest:.5});
+const strainerBot=MC('#D7DBDD',{metalness:.7,roughness:.3,alphaMap:holeTex2,alphaTest:.5});
+{const w=new THREE.Mesh(new THREE.CylinderGeometry(3.0,2.5,1.6,64,1,true),strainerMat);w.position.y=-1.4;add(w,insert);
+ const b=new THREE.Mesh(new THREE.CircleGeometry(2.5,64),strainerBot);b.rotation.x=-Math.PI/2;b.position.y=-2.2;add(b,insert);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(3.05,0.18,10,64),stMat);rim.rotation.x=Math.PI/2;rim.position.y=-0.6;add(rim,insert);
+ // 거름망 테가 통 테두리에 걸치는 날개(예시)
+ const fl=new THREE.Mesh(new THREE.RingGeometry(3.0,4.6,64),MC('#E2E4E1',{roughness:.4}));fl.rotation.x=-Math.PI/2;fl.position.y=-0.65;add(fl,insert);
+ [0.5,1.57,2.64].forEach(a=>{const r=new THREE.Mesh(new THREE.BoxGeometry(0.4,1.8,0.4),MC('#E2E4E1'));r.position.set(Math.cos(a)*4.3,-1.5,-Math.sin(a)*4.3);add(r,insert);});}
+
+// ----- 덮개(그릴, 스테인리스) -----
+const grate=new THREE.Group();scene.add(grate);
+const grTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#000';for(let r=60;r<240;r+=34){for(let k=0;k<Math.round(r/9);k++){const a=k/Math.round(r/9)*Math.PI*2;g.save();g.translate(256+Math.cos(a)*r,256+Math.sin(a)*r);g.rotate(a);g.fillRect(-4,-11,8,22);g.restore();}}g.beginPath();g.arc(256,256,30,0,7);g.fill();});
+const grMat=MC('#DADFE2',{metalness:.85,roughness:.22,alphaMap:grTex,alphaTest:.5});
+{const m=new THREE.Mesh(new THREE.BoxGeometry(11.4,0.3,11.4),[MC('#C3C8CB',{metalness:.8,roughness:.3}),MC('#C3C8CB',{metalness:.8,roughness:.3}),grMat,grMat,MC('#C3C8CB'),MC('#C3C8CB')]);m.position.y=0.15;add(m,grate);
+ cap(-5.7,5.7,0,0.3,new THREE.MeshStandardMaterial({color:'#9DA2A5',metalness:.6,roughness:.35}),grate);}
+
+// ----- 머리카락 -----
+const hair=new THREE.Group();scene.add(hair);
+{const hm=MC('#1C1A18',{roughness:.6});for(let i=0;i<34;i++){const a0=rnd(i*3)*Math.PI*2,r0=rnd(i*5)*2.4;const pts=[];let x=Math.cos(a0)*r0,z=-Math.abs(Math.sin(a0)*r0)-0.2,y=-2.0+rnd(i)*1.2;
+ for(let k=0;k<6;k++){pts.push(V(x,y,z));const a=rnd(i*7+k)*Math.PI*2;x=Math.max(-2.7,Math.min(2.7,x+Math.cos(a)*1.3));z=Math.min(-0.1,Math.max(-2.7,z+Math.sin(a)*1.3));y=Math.min(-0.7,Math.max(-2.1,y+(rnd(i+k)-.5)*0.6));}
+ add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),30,0.05,5),hm),hair);}}
+// 배수구 둘레 고인 물(머리카락 때문에 느리게 빠짐)
+const pool=new THREE.Mesh(new THREE.CircleGeometry(1,64,0,Math.PI),new THREE.MeshPhysicalMaterial({color:'#8FC0D4',transparent:true,opacity:0,roughness:.05,clearcoat:1,depthWrite:false}));
+pool.rotation.x=-Math.PI/2;pool.position.y=0.36;scene.add(pool);
+
+// ----- 바가지(예시)와 물 -----
+const bowl=new THREE.Group();scene.add(bowl);
+{const c=new THREE.Mesh(new THREE.SphereGeometry(3.2,32,16,0,Math.PI*2,Math.PI/2,Math.PI/2),M('#2F6F78',{roughness:.5,side:THREE.DoubleSide}));c.castShadow=true;bowl.add(c);
+ const h=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,5,12),M('#2F6F78'));h.rotation.z=Math.PI/2;h.position.set(5,0.2,0);bowl.add(h);}
+bowl.position.set(6.5,17,-3);bowl.rotation.z=1.1;
+// 경로를 따라 움직이는 점
+function path(pts){const seg=[];let L=0;for(let i=1;i<pts.length;i++){const l=pts[i].distanceTo(pts[i-1]);seg.push(l);L+=l;}
+ return p=>{let d=p*L;for(let i=0;i<seg.length;i++){if(d<=seg[i])return pts[i].clone().lerp(pts[i+1],d/seg[i]);d-=seg[i];}return pts[pts.length-1].clone();};}
+const ZZ=-1.3;
+const P_WATER=path([V(3.5,14,ZZ),V(0.4,1.2,ZZ),V(0,-1.2,ZZ),V(0,-7.2,ZZ),V(2.2,-7.9,ZZ),V(3.3,-7.2,ZZ),V(3.3,-3.0,ZZ),V(4.1,-2.2,ZZ),V(4.6,-3.0,ZZ),V(4.6,-8.7,ZZ),V(1.3,-9.0,ZZ),V(1.3,-30,ZZ),V(1.3,-36,ZZ),V(5,-42,ZZ),V(20,-42.3,ZZ)]);
+const P_HAIR=path([V(3.5,14,ZZ),V(0.4,1.2,ZZ),V(0,-0.9,ZZ)]);
+const P_GAS_DRY=path([V(-14,-42.3,ZZ),V(-3,-42,ZZ),V(-1.3,-34,ZZ),V(-1.3,-9.0,ZZ),V(-4.6,-8.7,ZZ),V(-4.6,-3.0,ZZ),V(-4.1,-2.2,ZZ),V(-3.3,-3.0,ZZ),V(-3.3,-7.2,ZZ),V(-1.6,-8.0,ZZ),V(-0.4,-7.0,ZZ),V(-0.4,-1.2,ZZ),V(-0.6,1.5,ZZ),V(-2.0,9,ZZ-1),V(-4,16,ZZ-2)]);
+const P_GAS_OUT=path([V(-14,-42.3,ZZ),V(-3,-42,ZZ),V(-1.3,-34,ZZ),V(-1.3,-9.0,ZZ),V(-4.6,-8.7,ZZ),V(-4.6,-3.0,ZZ),V(-3.0,-1.4,ZZ),V(-1.5,1.5,ZZ),V(-3.0,9,ZZ-1),V(-5,16,ZZ-2)]);
+const P_GAS_SEAL=path([V(-14,-42.3,ZZ),V(-3,-42,ZZ),V(-1.3,-34,ZZ),V(-1.3,-9.0,ZZ),V(-4.6,-8.7,ZZ),V(-4.6,-3.0,ZZ),V(-4.1,-2.2,ZZ),V(-3.3,-2.4,ZZ)]);
+const drops=[];{const g=new THREE.SphereGeometry(0.28,8,6);const dm=new THREE.MeshStandardMaterial({color:'#4F9BC0',roughness:.1,transparent:true,opacity:.95});
+ for(let i=0;i<120;i++){const m=new THREE.Mesh(g,dm);m.userData={p:rnd(i*11),o:V((rnd(i*13)-.5)*0.5,(rnd(i*17)-.5)*0.3,(rnd(i*19)-.5)*0.4)};scene.add(m);drops.push(m);}}
+const gas=[];{const g=new THREE.SphereGeometry(0.45,10,8);const gm=new THREE.MeshBasicMaterial({color:'#7C8A4E',transparent:true,opacity:.0,depthWrite:false,toneMapped:false});
+ for(let i=0;i<70;i++){const m=new THREE.Mesh(g,gm);m.userData={p:rnd(i*23),o:V((rnd(i*29)-.5)*0.6,(rnd(i*31)-.5)*0.4,(rnd(i*37)-.5)*0.5)};scene.add(m);gas.push(m);}gas.mat=gm;}
+const stopMk=new THREE.Mesh(new THREE.TorusGeometry(0.9,0.14,8,32),new THREE.MeshBasicMaterial({color:'#1F3D36',transparent:true,opacity:0,toneMapped:false}));stopMk.position.set(-3.7,-2.3,0.1);scene.add(stopMk);
+
+// ----- 이름표 -----
+let MOB=false;
+const SRC_K='국가건설기준 KDS 31 30 25 배수통기설비(2026 개정)';
+const SRC_P='특허 KR200385876Y1 욕실바닥용 봉수트랩';
+const SRC_T='도쿄도 하수도국 하수도와 생활 가이드(한국어판)';
+const SRC_W='오재훈·안방률(한국건설기술연구원), 한국산학기술학회논문지 20(10), 2019';
+const SRC_X='모양·크기는 예시';
+const L=[
+ {id:'grate',k:'덮개(그릴)',cls:'w',p:()=>V(-4.2,0.35+grate.position.y,-3.2),d:{t:'덮개(그릴)',b:['바닥 타일 높이에 맞춰 얹힌 금속 덮개예요. 구멍으로 물이 들어가요.','덮개를 들어 올리면 그 아래 거름망과 트랩이 나와요.'],src:SRC_P+' · '+SRC_X}},
+ {id:'strainer',k:'거름망',cls:'w',p:()=>V(-2.7,-1.0+insert.position.y,-0.6),on:()=>insertK>0.3,d:{t:'거름망(스트레이너)',b:['머리카락·때가 배수관으로 내려가지 않게 걸러요.','기준(KDS)은 바닥 배수트랩에 떼어 낼 수 있는 거름망을 달고, 구멍 넓이 합이 배수관 단면보다 작지 않게 정해요.'],tip:'걸린 머리카락은 자주 걷어 내세요. 쌓이면 물이 늦게 빠져요.',src:SRC_K+' 4.4.1 · '+SRC_T}},
+ {id:'tube',k:'트랩 관',cls:'',p:()=>V(-2.25,-4.4+insert.position.y,0),on:()=>insertK>0.3,d:{t:'트랩 관(물에 잠기는 관)',b:['물은 거름망 → 이 관을 따라 내려가 관 끝 아래로 빠진 뒤, 통 안을 거슬러 올라 테두리를 넘어 배수관으로 가요.','관 끝이 고인 물에 잠겨 있어야 하수관 공기가 욕실 쪽으로 못 와요.','청소할 때 거름망과 함께 빠지는 부품이에요(제품마다 모양이 달라요).'],tip:'청소 뒤에는 꼭 제자리에 끼우세요. 빠지면 물을 부어도 냄새가 그대로 올라와요.',src:SRC_P+' · '+SRC_X}},
+ {id:'seal',k:'봉수(고인 물)',cls:'t',p:()=>V(3.15,Math.max(WL,-7.9)-0.9,0),d:{t:'봉수 — 냄새를 막는 고인 물',b:['물을 쓰고 나면 통 안에 물이 고여 마개 노릇을 해요. 이 물을 봉수라고 해요.','기준(KDS)은 봉수 깊이를 50mm 이상 100mm 이하로 정해요. 모형의 깊이(빨간 표시)는 약 50mm 예시예요.','증발로 마를 우려가 있는 곳은 물을 보충하는 장치를 두게 해요.'],tip:'오래 안 쓴 배수구는 일주일에 한 번 물을 부어 주세요.',src:SRC_K+' 4.4.1(3)'}},
+ {id:'cup',k:'트랩 통',cls:'',p:()=>V(4.1,-7.9,0),d:{t:'트랩 통(물이 고이는 컵)',b:['트랩 관을 둘러싼 컵 모양 통이에요. 테두리 높이까지 물이 차 있어요.','이 모형은 컵 모양 트랩이에요. 실제로는 벨(종) 모양 덮개를 엎어 두는 벨 트랩, 물이 흐를 때만 열리는 개폐식 등 제품마다 달라요.','벨 트랩은 기준(KDS)에서 쓰지 않게 정한 형식이지만 기존 집에서 볼 수 있어요(현장 확인 필요).'],src:SRC_K+' 4.4.1(2) · '+SRC_P+' · '+SRC_T}},
+ {id:'body',k:'배수구 몸체(유가)',cls:'w',p:()=>V(-5.15,-7.6,0),d:{t:'바닥 배수구 몸체(현장 말: 유가)',b:['바닥 속에 묻힌 통이에요. 트랩 부품이 이 안에 들어가고 아래로 배수관이 이어져요.','욕실 바닥은 이 배수구 쪽으로 물이 모이게 살짝 기울여요(파란 화살표, 위치는 예시).'],src:SRC_X+' · 국방부 표준상세도 M-03-001(PVC 배수구)'}},
+ {id:'wp',k:'방수층 보강',cls:'m',p:()=>V(-8.2,Y_MOR+0.1,0),d:{t:'방수층과 배수구 둘레 보강',b:['욕실 바닥은 타일 아래에 방수층이 있어요(파란 층).','배수구 둘레·모서리는 물이 새기 쉬워 도막방수로 한 번 더 보강해요.','배수구 둘레 타일이 들뜨거나 갈라지면 이 부분으로 물이 스며 아랫집 천장 누수로 번질 수 있어요.'],src:SRC_W+' · 층 두께는 예시'}},
+ {id:'pipe',k:'배수관(DN 50)',cls:'m',p:()=>V(3.0,-20,0),d:{t:'배수관',b:['기준(KDS)은 바닥 배수구 트랩의 최소 구경을 DN 50으로 정해요.','기존 아파트는 욕실 바닥 배수관이 슬래브를 뚫고 아랫집 천장 속으로 지나가는 경우가 많았어요. LH는 2025년부터 해당 층 벽면에 배관하는 방식을 공공임대에 적용한다고 발표했어요.','배관 길·꺾이는 모양은 예시예요.'],src:SRC_K+' 표 4.1-2 · 파이낸셜뉴스·한국경제 2025-02-06'}},
+ {id:'gas',k:'하수 냄새',cls:'t',p:()=>V(-2.2,7,-2),on:()=>gasOpenK>0.3,d:{t:'하수 냄새가 올라오는 길',b:['봉수가 말라 관 끝이 드러나거나 트랩 관이 빠지면, 하수관 공기가 막힘 없이 욕실로 올라와요.','물을 한 바가지 부어 냄새가 줄면 트랩 물 문제예요. 그대로라면 세면대 배관 틈·변기 밑 이음을 봐야 해요.'],tip:'벌레가 올라오는 길도 같아요.',src:SRC_K+' · '+SRC_P}},
+ {id:'hair',k:'머리카락',cls:'t',p:()=>V(1.8,-0.9+insert.position.y,-1.6),on:()=>hairK>0.4&&insertK>0.3,d:{t:'머리카락이 쌓이면',b:['머리카락은 거름망과 트랩 안쪽에 쌓여 물이 천천히 빠지고 막힘의 원인이 돼요.','덮개를 열고 거름망을 꺼내 비우면 돼요.'],src:SRC_T+' · '+SRC_P}},
+ {id:'layers',k:'바닥 층',cls:'m',lite:1,p:()=>V(-13,-4.5,0),d:{t:'욕실 바닥 층(단면)',b:['위부터 타일 → 모르타르 → 방수층 → 콘크리트 슬래브 순서예요.','층 두께는 집마다 달라요(모형은 예시).'],src:SRC_W+' · 두께는 예시'}},
+];
+let NAMES=STILL, pulsing=!STILL, selKey=null;
+const leaders=document.getElementById('leaders'),legend=document.getElementById('legend');
+L.forEach((o,idx)=>{o.n=idx+1;const p=document.createElement('div');p.className='pin '+(o.cls||'')+(pulsing&&o.id==='seal'?' pulse':'');p.textContent=o.n;
+ const c=document.createElement('div');c.className='call '+(o.cls||'');
+ const go=e=>{e.stopPropagation();select(o);};if(!STILL){p.onclick=go;c.onclick=go;}
+ stage.appendChild(p);stage.appendChild(c);o.pin=p;o.call=c;});
+function relabel(){L.forEach(o=>{o.call.innerHTML='<span><i>'+o.n+'</i>'+o.k+'</span>';o.pin.title=o.k;});buildLegend();}
+function select(o){selKey=o.id;if(pulsing){pulsing=false;L.forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o);buildLegend();}
+function buildLegend(){if(STILL)return;legend.innerHTML='';L.forEach(o=>{const b=document.createElement('button');b.className=(o.cls||'')+(o.id===selKey?' sel':'');b.innerHTML='<i>'+o.n+'</i>'+o.k;b.onclick=()=>select(o);legend.appendChild(b);});}
+const infoEl=document.getElementById('info'),infoBody=document.getElementById('infoBody');
+function showInfo(o){const d=o.d;ev('drain3d_info',{label:o.id});
+ infoBody.innerHTML=`<h3>${d.t}</h3><ul>${d.b.map(x=>'<li>'+x+'</li>').join('')}</ul>${d.tip?'<div class="tip">'+d.tip+'</div>':''}${d.src?'<div class="src">'+d.src+'</div>':''}`;
+ infoEl.classList.add('show');
+ if(matchMedia('(max-width:700px)').matches&&!EMBED){if(!infoEl.classList.contains('below')){infoEl.classList.add('below');stage.after(infoEl);}infoEl.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');selKey=null;buildLegend();};
+
+// ----- UI -----
+const stateEl=document.getElementById('state'),big=document.getElementById('big'),gBar=document.getElementById('gBar'),gT=document.getElementById('gT');
+let lastTxt='';
+const sealed=()=>MODE!==2&&WL>Y_TB+0.25;
+function stateText(){
+ if(MODE===2) return ['<b>트랩이 빠져 있어요</b> — 청소하다 트랩 부품을 빼 두고 안 끼우면, 통에 물이 있어도 막아 줄 관이 없어 <b>하수 냄새가 그대로</b> 올라와요.'+(pourT>0?' 물을 부어도 그냥 흘러 내려갈 뿐이에요.':'')+' 부품을 제자리에 끼우세요(① 물 차 있음). 원래 트랩이 없는 배수구라면 부품을 바꿔야 할 수 있어요.','트랩 빠짐: 냄새 그대로','#A8472A'];
+ if(HAIR&&pourT>0) return ['<b>머리카락</b>이 거름망에 걸려 물이 천천히 빠지고 배수구 둘레에 고여요. 덮개를 열고 거름망을 비우세요(② 머리카락 버튼을 다시 누르면 청소).','머리카락: 물이 늦게 빠짐','#A8472A'];
+ if(!sealed()) return ['<b>고인 물이 말랐어요</b> — 며칠 집을 비우거나 거의 안 쓰는 배수구는 물이 말라 <b>트랩 관 끝이 드러나요</b>. 그 틈으로 하수 냄새가 욕실로 올라와요. ② <b>물 한 바가지</b>를 부어 보세요.','봉수 마름: 냄새 올라옴','#A8472A'];
+ if(pourT>0) return ['물을 붓는 중이에요. 물은 트랩 관 → 관 끝 아래 → 통 테두리를 넘어 배수관으로 가고, 통에는 다시 물이 차요.','물 붓는 중','#1F3D36'];
+ if(refilled) return ['<b>물이 다시 찼어요</b> — 관 끝이 물에 잠겨 냄새가 막혀요. 물을 붓고 냄새가 줄었다면 트랩 물 문제였던 거예요. 그대로라면 세면대 배관 틈·변기 밑 이음을 봐야 해요.','다시 참: 냄새 막음','#1F3D36'];
+ if(HAIR) return ['<b>머리카락이 쌓였어요</b> — 지금은 냄새를 막고 있지만 물이 잘 안 빠지고 막힘의 원인이 돼요. ② 물을 부어 보거나, 버튼을 다시 눌러 거름망을 비워요.','머리카락 쌓임','#A8472A'];
+ return ['<b>물이 차 있어요(정상)</b> — 트랩 관 끝이 고인 물(봉수)에 잠겨 있어 하수관 냄새가 욕실로 못 올라와요. 기준(KDS)은 이 깊이를 50~100mm로 정해요. ① 상태를 바꿔 보세요.','봉수 정상: 냄새 막음','#1F3D36'];
+}
+function refresh(){const set=(id,on)=>document.getElementById(id).classList.toggle('on',!!on);
+ set('sOk',MODE===0);set('sDry',MODE===1);set('sOut',MODE===2);set('aHair',HAIR);set('aPour',pourT>0);
+ document.getElementById('aHair').textContent=HAIR?'머리카락 걷어 내기':'머리카락 쌓임';
+ document.getElementById('expBtn').textContent=EXP?'🔧 부품 제자리에':'🔧 부품 떼어 보기';
+ relabel();if(selKey){const o=L.find(x=>x.id===selKey);if(o&&infoEl.classList.contains('show'))showInfo(o);}}
+document.getElementById('sOk').onclick=()=>{MODE=0;refilled=false;refresh();ev('drain3d_state',{s:0});};
+document.getElementById('sDry').onclick=()=>{MODE=1;refilled=false;refresh();ev('drain3d_state',{s:1});};
+document.getElementById('sOut').onclick=()=>{MODE=2;refilled=false;refresh();ev('drain3d_state',{s:2});};
+document.getElementById('aPour').onclick=()=>{pourT=3.6;refresh();ev('drain3d_pour',{s:MODE,hair:HAIR});};
+document.getElementById('aHair').onclick=()=>{HAIR=HAIR?0:1;refresh();ev('drain3d_hair',{on:HAIR});};
+let fly=null;
+function flyTo(p,t,name){fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:p.clone(),t1:t.clone(),k:0};controls.enabled=false;ev('drain3d_view',{view:name});}
+const CUT={pos:V(9,3,30),tgt:V(0,-4.2,-1.5)};
+document.getElementById('cutBtn').onclick=()=>flyTo(CUT.pos,CUT.tgt,'trap');
+document.getElementById('homeBtn').onclick=()=>flyTo(HOME.pos,HOME.tgt,'home');
+document.getElementById('expBtn').onclick=()=>{EXP=EXP?0:1;refresh();ev('drain3d_explode',{on:EXP});if(EXP)flyTo(V(14,10,46),V(0,0,-2),'explode');};
+document.getElementById('namesBtn').onclick=()=>{NAMES=!NAMES;document.getElementById('namesBtn').textContent=NAMES?'🏷 이름 숨기기':'🏷 이름 모두 보기';ev('drain3d_names',{on:NAMES?1:0});};
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=w<560;if(MOB&&!was&&!fly){HOME.pos.set(5,4,46);HOME.tgt.set(0,-9,-3);camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<0.9?44:30;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage);resize();
+refresh();
+
+// ----- 그리기 -----
+const clock=new THREE.Clock();let tt=0,firstDone=false,insertK=MODE===2?0:1,expK=EXP,hairK=HAIR,gasOpenK=sealed()?0:1,pourK=pourT>0?1:0,poolK=0;
+function place(){const w=stage.clientWidth,h=stage.clientHeight;L.forEach(o=>{const v=o.p().project(camera);o.sx=(v.x+1)/2*w;o.sy=(1-v.y)/2*h;o.vis=v.z<1&&Math.abs(v.x)<1.02&&Math.abs(v.y)<1.02&&!(LITE&&o.lite)&&(!o.on||o.on());o.pin.style.left=o.sx+'px';o.pin.style.top=o.sy+'px';o.pin.classList.toggle('hide',!o.vis);o.pin.classList.toggle('sel',o.id===selKey);});}
+function layout(){let svg='';const w=stage.clientWidth,h=stage.clientHeight,pad=STILL?22:10,gap=STILL?52:34,top=STILL?112:(MOB?70:80),bot=h-(STILL?60:40);
+ const act=L.filter(o=>o.vis&&(NAMES||o.id===selKey));L.forEach(o=>o.call.classList.toggle('show',act.includes(o)));
+ const sides={l:[],r:[]};act.forEach(o=>sides[o.sx<w*0.5?'l':'r'].push(o));
+ for(const sd of ['l','r']){const gg=sides[sd].sort((a,b)=>a.sy-b.sy);let y=(sd==='r'&&qs.has('lowr'))?h*0.5:top;gg.forEach(o=>{o.cy=Math.max(y,o.sy);y=o.cy+gap;});
+  if(gg.length&&gg[gg.length-1].cy>bot){let yy=bot;for(let i=gg.length-1;i>=0;i--){gg[i].cy=Math.min(gg[i].cy,yy);yy=gg[i].cy-gap;}}
+  gg.forEach(o=>{const cw=o.call.offsetWidth,ch=o.call.offsetHeight;const x=sd==='l'?pad:w-pad-cw;o.call.style.left=x+'px';o.call.style.top=(o.cy-ch/2)+'px';
+   const ex=sd==='l'?x+cw:x;const col=o.cls==='t'?'#A8472A':o.cls==='m'?'#2F6F78':'#1F3D36';const mx=sd==='l'?Math.min(o.sx-18,ex+30):Math.max(o.sx+18,ex-30);
+   svg+=`<polyline points="${ex},${o.cy} ${mx},${o.cy} ${o.sx},${o.sy}" fill="none" stroke="#fff" stroke-width="${STILL?6:4.5}" stroke-linejoin="round"/><polyline points="${ex},${o.cy} ${mx},${o.cy} ${o.sx},${o.sy}" fill="none" stroke="${col}" stroke-width="${STILL?2.5:1.8}" stroke-linejoin="round"/>`;});}
+ return svg;}
+function tick(){
+ const dt=Math.min(clock.getDelta(),0.05);tt+=dt;const sp=STILL?99:4;const kk=x=>Math.min(1,dt*x);
+ if(fly){fly.k=Math.min(1,fly.k+dt/0.7);const e=fly.k<.5?2*fly.k*fly.k:1-Math.pow(-2*fly.k+2,2)/2;camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.t0,fly.t1,e);if(fly.k>=1){fly=null;controls.enabled=true;}}
+ // 물 붓기
+ const wasPour=pourT>0;if(!STILL&&pourT>0)pourT=Math.max(0,pourT-dt);
+ pourK+=((pourT>0?1:0)-pourK)*kk(STILL?99:5);
+ // 봉수 높이
+ let tgt=MODE===1?Y_DRY:Y_FULL;
+ if(MODE===1&&pourT>0)tgt=Y_FULL;
+ if(MODE!==2&&HAIR&&pourT>0&&MODE===1)tgt=WL+0.4;// 머리카락: 아주 조금씩
+ const rate=(tgt>WL)?(HAIR?0.6:3.2):2.4;WL+=Math.sign(tgt-WL)*Math.min(Math.abs(tgt-WL),dt*rate*(STILL?99:1));
+ if(STILL&&MODE===1&&!qs.has('pour'))WL=Y_DRY;
+ if(wasPour&&pourT===0&&MODE===1&&WL>Y_FULL-0.3){MODE=0;refilled=true;refresh();}
+ setWater();
+ insertK+=((MODE===2?0:1)-insertK)*kk(sp);expK+=(EXP-expK)*kk(sp);hairK+=(HAIR-hairK)*kk(sp);
+ gasOpenK+=((sealed()?0:1)-gasOpenK)*kk(STILL?99:2.5);
+ poolK+=(((HAIR&&pourT>0)?1:0)-poolK)*kk(HAIR&&pourT>0?0.8:0.5);
+ // 부품 위치
+ grate.position.y=expK*16+(1-insertK)*0;
+ insert.position.y=expK*8+(1-insertK)*24;insert.visible=insertK>0.02;
+ insert.traverse(m=>{if(m.material&&m.material.transparent!==undefined){}});
+ hair.visible=hairK>0.05;hair.position.y=insert.position.y;hair.scale.setScalar(Math.max(0.01,hairK));
+ // 봉수 깊이 표시(정상일 때)
+ depthMat.opacity=(sealed()&&expK<0.1?0.9:0)*(selKey==='seal'||NAMES||STILL?1:0.55);
+ // 물 붓기: 바가지 + 물방울
+ bowl.visible=pourK>0.02;bowl.position.y=17+(1-pourK)*10;
+ const P=(HAIR)?P_HAIR:P_WATER;const spd=HAIR?0.5:0.42;
+ drops.forEach((d,i)=>{d.userData.p=(d.userData.p+dt*spd*(STILL?0:1))%1;let p=d.userData.p;if(MODE===2&&!HAIR){}d.visible=pourK>0.05&&expK<0.1;if(d.visible){d.position.copy(P(p)).add(d.userData.o);}});
+ pool.material.opacity=poolK*0.7;pool.scale.set(5+poolK*6,5+poolK*6,1);
+ // 하수 냄새(가스)
+ const GP=MODE===2?P_GAS_OUT:(gasOpenK>0.5?P_GAS_DRY:P_GAS_SEAL);
+ gas.mat.opacity=expK>0.1?0:(0.32+0.25*gasOpenK);
+ gas.forEach((g,i)=>{g.userData.p=(g.userData.p+dt*0.11*(STILL?0:1))%1;const p=g.userData.p;g.position.copy(GP(p)).add(g.userData.o);const tail=GP===P_GAS_SEAL?0:Math.max(0,(p-0.85)/0.15);g.scale.setScalar(0.8+tail*1.2);g.visible=true;});
+ stopMk.visible=false;
+ // 방수 보강 강조
+ wpMat.emissiveIntensity=selKey==='wp'?0.35+0.25*Math.sin(tt*4):0;
+ // 글·게이지
+ const s=stateText();if(s[0]!==lastTxt){lastTxt=s[0];stateEl.innerHTML=s[0];big.textContent=s[1];big.style.background=s[2];}
+ const pc=MODE===2?0:Math.round(Math.max(0,Math.min(1,(WL-Y_TB)/(Y_FULL-Y_TB)))*100);
+ gBar.style.width=pc+'%';gBar.style.background=sealed()?'#5C9CB8':'#C8603A';
+ gT.textContent=MODE===2?'트랩 관 없음 — 냄새 그대로':(sealed()?'봉수 '+pc+'% · 냄새 막음':'봉수 마름 · 관 끝 드러남');
+ controls.update();renderer.render(scene,camera);
+ place();leaders.innerHTML=layout();
+ if(!firstDone){firstDone=true;document.getElementById('loading').classList.add('done');ev('drain3d_ready');}
+ requestAnimationFrame(tick);
+}
+if(qs.has('cut')){camera.position.copy(CUT.pos);controls.target.copy(CUT.tgt);}
+tick();window.__ready=true;
+</script>
+</body>
+</html>
