@@ -270,7 +270,7 @@ def page(title, desc, path, body, og_image=None, body_cls=''):
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="top">
   <div class="wrap top-in">
-    <a class="logo" href="{u('')}"><img class="logo-mark" src="{u('logo.svg')}" alt="" width="40" height="40"><span class="logo-text">{esc(B['name'])}<span>{esc(B['tagline'])}</span></span></a>
+    <a class="logo" href="{u('')}"><img class="logo-mark" src="{u('logo-120.webp')}" alt="" width="40" height="40"><span class="logo-text">{esc(B['name'])}<span>{esc(B['tagline'])}</span></span></a>
     <nav class="nav" aria-label="주 메뉴">
       <a href="{u('')}#symptoms">증상별 상담</a>
       <a href="{u('selfcheck/')}">1분 자가진단</a>
@@ -279,7 +279,7 @@ def page(title, desc, path, body, og_image=None, body_cls=''):
       {guide_nav}
       {area_nav}
     </nav>
-    <a class="lang-sw" href="{u('en/')}" hreflang="en" lang="en" aria-label="English">EN</a>
+    <a class="lang-sw" href="{u('en/')}" hreflang="en" lang="en" aria-label="EN, English version">EN</a>
     <a class="top-call" href="tel:{TEL}" aria-label="전화 상담 {esc(B['phone'])}">{icon('phone', 18)}<span>{esc(B['phone'])}</span></a>
     <details class="mnav">
       <summary aria-label="메뉴 열기"><span class="mnav-bars" aria-hidden="true"><i></i><i></i><i></i></span></summary>
@@ -317,7 +317,7 @@ r.textContent=m===0?'해당하는 항목을 눌러 보세요.':(m>=n?m+'개 해�
 </main>
 <footer class="foot">
   <div class="wrap">
-    <p class="foot-name"><img src="{u('logo.svg')}" alt="" width="28" height="28">{esc(B['name'])}</p>
+    <p class="foot-name"><img src="{u('logo-120.webp')}" alt="" width="28" height="28">{esc(B['name'])}</p>
     <p>{' · '.join(x for x in [('대표 ' + esc(B['owner'])) if not B['owner'].startswith('[') else '', '사업자등록번호 ' + esc(B['biz_no'])] if x)}</p>
     <p>{(esc(B['address']) + ' · ') if not B['address'].startswith('[') else ''}전화 <a href="tel:{TEL}">{esc(B['phone'])}</a></p>
     <p>출동 지역: {esc(B['region'])} ({esc(' · '.join(B['areas']))} 외 {esc(' · '.join(B['areas_more']))})</p>
@@ -388,7 +388,7 @@ def stamp(c, sub=''):
 def case_card(c, small=False, first=False):
     cover = c.get('cover') or (c['images'][0]['src'] if c['images'] else '')
     return f'''<a class="case-card" href="{u('case/' + c['slug'] + '/')}">
-  <span class="case-img">{pic(cover, '', '(min-width: 1000px) 360px, (min-width: 640px) 50vw, 100vw', lazy=not first, priority=first)}{stamp(c)}</span>
+  <span class="case-img">{pic(cover, '', '(min-width: 1000px) 360px, (min-width: 640px) 50vw, 150px', lazy=not first, priority=first)}{stamp(c)}</span>
   <span class="case-meta"><span class="tag">{esc(SERVICE.get(c.get('service'), ''))}</span><span>{esc(c.get('building', ''))}</span></span>
   <span class="case-title">{esc(c['title'])}</span>
 </a>'''
@@ -475,7 +475,7 @@ def home():
     if g3:
         lp = g3['model_loop']
         card3d = (f'<li><a class="st-card st-prod st-3d" href="{u("guide/" + g3["slug"] + "/")}#model-3d"><span class="st-p-img">'
-                  f'<video class="st-3dv" poster="{u(lp.rsplit(".", 1)[0].lstrip("/") + ".jpg")}" muted loop playsinline autoplay preload="metadata" aria-label="부동전 3D 모형이 잠기며 몸통 물이 빠지는 모습">'
+                  f'<video class="st-3dv" poster="{u(lp.rsplit(".", 1)[0].lstrip("/") + ".jpg")}" muted loop playsinline preload="none" aria-label="부동전 3D 모형이 잠기며 몸통 물이 빠지는 모습">'
                   f'<source src="{u(lp.rsplit(".", 1)[0].lstrip("/") + ".webm")}" type="video/webm"><source src="{u(lp.lstrip("/"))}" type="video/mp4"></video>'
                   f'<span class="v3d-badge">3D</span></span><span class="st-p-tag">직접 만져 보는 3D</span>'
                   f'<span class="st-p-t">부동전 속을 3D로 열어 보세요</span><span class="st-p-d">핸들을 잠그면 땅속에서 물이 빠지는 원리</span><span class="st-go" aria-hidden="true">›</span></a></li>')
@@ -495,7 +495,7 @@ def home():
         area_sec = (f'<section class="st-sec" id="area"><div class="st-head st-px"><h2 class="st-h2"><span class="k">지역 안내.</span> <span class="s">평택을 중심으로 {esc(B["region"])}.</span></h2>'
                     f'<a class="st-all" href="{u("area/")}">전체 지역 ›</a></div><ul class="st-row">{area_cards}</ul></section>')
     kakao_pill = (f'<a class="st-pill" href="{esc(KAKAO)}" target="_blank" rel="noopener">카카오톡 상담 ↗</a>') if KAKAO else ''
-    js = ("<script>(function(){var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(calm)document.querySelectorAll('.st-3dv').forEach(function(v){v.removeAttribute('autoplay');v.pause()});"
+    js = ("<script>(function(){var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(!calm&&'IntersectionObserver' in window)document.querySelectorAll('.st-3dv').forEach(function(v){new IntersectionObserver(function(e){if(e[0].isIntersecting){v.play().catch(function(){})}else{v.pause()}},{threshold:.25}).observe(v)});"
           "document.querySelectorAll('.st-paddle').forEach(function(b){b.addEventListener('click',function(){var r=b.closest('section').querySelector('.st-row');"
           "if(r)r.scrollBy({left:+b.dataset.dir*r.clientWidth*0.8,behavior:calm?'auto':'smooth'})})});"
           "document.querySelectorAll('.st-row').forEach(function(r){var s=r.closest('section'),ps=s&&s.querySelectorAll('.st-paddle');if(!ps||!ps.length)return;"
@@ -745,11 +745,11 @@ def ld_case(c):
 
 
 # ---------------- guides (설비 상식) ----------------
-def guide_card(g):
+def guide_card(g, first=False):
     thumb = f"guides/{g['slug']}/thumb.jpg"
-    img = (f'<span class="guide-img">{pic(thumb, '', '(min-width: 1000px) 360px, (min-width: 640px) 50vw, 100vw')}{"<span class=v3d-badge>3D</span>" if g.get("model_page") else ""}</span>'
+    img = (f'<span class="guide-img">{pic(thumb, '', '(min-width: 720px) 300px, 112px', lazy=not first, priority=first)}{"<span class=v3d-badge>3D</span>" if g.get("model_page") else ""}</span>'
            if os.path.exists(os.path.join(ROOT, 'static', thumb)) else '')
-    return f'''<a class="guide-card{' has-img' if img else ''}" href="{u('guide/' + g['slug'] + '/')}">{img}
+    return f'''<a class="guide-card{' has-img' if img else ''}" data-cat="{esc(g.get('category', ''))}" href="{u('guide/' + g['slug'] + '/')}">{img}
   <span class="tags">{guide_tags(g)}</span>
   <span class="guide-title">{esc(g['title'])}</span>
   <span class="guide-desc">{esc(g.get('description', ''))}</span>
@@ -771,6 +771,12 @@ def guides_home():
 
 
 def guide_list():
+    cats = [(k, v, sum(1 for g in GUIDES if g.get('category') == k)) for k, v in GUIDE_CAT.items()]
+    chips = ('<div class="g-chips" role="group" aria-label="주제별로 보기"><button type="button" data-c="" aria-pressed="true">전체 ' + str(len(GUIDES)) + '</button>'
+             + ''.join(f'<button type="button" data-c="{esc(k)}" aria-pressed="false">{esc(v)} {n}</button>' for k, v, n in cats if n) + '</div>')
+    chip_js = ("<script>document.querySelectorAll('.g-chips button').forEach(function(b){b.addEventListener('click',function(){"
+               "document.querySelectorAll('.g-chips button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});"
+               "document.querySelectorAll('#glist .guide-card').forEach(function(c){c.hidden=!!b.dataset.c&&c.dataset.cat!==b.dataset.c})})})</script>")
     issue_html = (f'<div class="issue-box"><h2 class="h3">{ISSUE_LABEL}</h2><p class="issue-sub">요즘 뉴스 속 이야기를 우리 집 배관으로 풀어 봅니다.</p>'
                   f'<div class="guide-grid">{"".join(guide_card(g) for g in ISSUES[:4])}</div></div>'
                   f'<h2 class="h3">전체 설비 상식</h2>') if ISSUES else ''
@@ -781,7 +787,9 @@ def guide_list():
     <h1 class="h1">누수 · 하수구 · 배관, 알아 두면 좋은 것</h1>
     <p class="lead">현장에서 자주 받는 질문을 정리했습니다.</p>
     {issue_html}
-    <div class="guide-grid">{''.join(guide_card(g) for g in GUIDES)}</div>
+    {chips}
+    <div class="guide-grid" id="glist">{''.join(guide_card(g) for g in GUIDES)}</div>
+    {chip_js}
   </div>
 </section>
 <section class="sec"><div class="wrap">{call_block('직접 해결이 어렵다면', '사진을 문자로 보내 주시면 먼저 봐 드립니다.')}</div></section>'''
@@ -1075,7 +1083,7 @@ def en_home():
 <body class="en">
 <header class="top">
   <div class="wrap top-in">
-    <a class="logo" href="{u('en/')}"><img class="logo-mark" src="{u('logo.svg')}" alt="" width="40" height="40"><span class="logo-text">{name_en}<span>Leak detection · Drains · Pipes</span></span></a>
+    <a class="logo" href="{u('en/')}"><img class="logo-mark" src="{u('logo-120.webp')}" alt="" width="40" height="40"><span class="logo-text">{name_en}<span>Leak detection · Drains · Pipes</span></span></a>
     <a class="lang-sw" href="{u('')}" hreflang="ko" lang="ko">한국어</a>
     <a class="top-call" href="tel:{TEL}" aria-label="Call {esc(B['phone'])}">{icon('phone', 18)}<span>{esc(B['phone'])}</span></a>
   </div>
@@ -1132,7 +1140,7 @@ def en_home():
 </main>
 <footer class="foot">
   <div class="wrap">
-    <p class="foot-name"><img src="{u('logo.svg')}" alt="" width="28" height="28">{name_en} ({esc(B['name'])})</p>
+    <p class="foot-name"><img src="{u('logo-120.webp')}" alt="" width="28" height="28">{name_en} ({esc(B['name'])})</p>
     <p>Business registration no. {esc(B['biz_no'])} · Phone <a href="tel:{TEL}">{esc(B['phone'])}</a></p>
     <p><a href="{u('')}" hreflang="ko" lang="ko">한국어 사이트</a></p>
   </div>

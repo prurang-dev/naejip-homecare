@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC = os.path.join(ROOT, 'static')
 VDIR = os.path.join(STATIC, 'v')
 MAN = os.path.join(VDIR, 'manifest.json')
-WIDTHS = (640, 1200)
+WIDTHS = (320, 640, 1200)
 DIRS = ('cases', 'guides')
 
 
@@ -33,7 +33,7 @@ def main():
                 mt = hashlib.md5(open(src, 'rb').read()).hexdigest()[:12]
                 base = os.path.join(VDIR, os.path.splitext(rel)[0])
                 ent = man.get(rel)
-                if ent and ent.get('mt') == mt and all(os.path.exists(f'{base}-{w}.webp') for w in ent['v']):
+                if ent and ent.get('mt') == mt and set(ent['v']) == {min(w, ent['w']) for w in WIDTHS} and all(os.path.exists(f'{base}-{w}.webp') for w in ent['v']):
                     continue
                 im = ImageOps.exif_transpose(Image.open(src))
                 W, H = im.size
