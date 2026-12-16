@@ -717,3 +717,9 @@ picture{display:contents}
 .st-quiz .q-t{flex:1;line-height:1.35}.st-quiz small{display:block;font-size:13px;color:#CFE0D6;font-weight:500}
 .st-quiz b{display:block;font-size:17px;font-weight:800;color:#fff}
 .st-quiz .q-go{flex:none;font-size:24px;color:#E0A46A}
+
+/* 비용 안내 한 줄(전화 버튼 바로 위)·정보글의 지역 안내 링크, 2026-12-16 */
+.st-cta-cost{margin:0 0 10px;font-size:15px;line-height:1.45;font-weight:700;color:var(--navy);text-align:center;word-break:keep-all}
+.cta-cost{margin:0 0 10px;font-size:14px;line-height:1.45;font-weight:600;color:inherit;text-align:center;word-break:keep-all}
+.area-link{margin:18px 0 0}
+.area-link a{color:var(--brand);font-weight:700}

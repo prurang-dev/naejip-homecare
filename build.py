@@ -350,12 +350,14 @@ def call_block(title, sub):
     <p class="cta-sub">{sub}</p>
   </div>
   <div class="cta-actions">
+    <p class="cta-cost">{COST_NOTE}</p>
     <a class="btn btn-call btn-lg" href="tel:{TEL}">{icon('phone', 22)}<span class="b-col"><small>24시간 전화 상담</small><span>{esc(B['phone'])}</span></span></a>
     {alt_contacts(True)}
   </div>
 </div>'''
 
 
+COST_NOTE = '비용은 현장을 확인하고 작업 전에 먼저 설명드립니다.'   # 금액·출장비는 쓰지 않는다(2026-12-03 길남)
 STAMP_DAYS = 92   # 사진 위 날짜는 최근 3개월 안의 현장만(2026-11-25 길남)
 
 
@@ -438,7 +440,7 @@ def home():
                       f'<span class="st-cd" style="color:var(--muted)">누수 · 하수구 · 난방 배관, 작업 전후 사진과 원인을 그대로 적었습니다.</span>'
                       f'<span class="st-go" aria-hidden="true">›</span></a></li>')
     equip = [('가압 테스트', '배관에 압력을 걸어 어느 배관이 새는지 숫자로 확인합니다.', '2026-11-03-cheonan-buldang-villa-hotwater-leak'),
-             ('수소가스 누수탐지', '바닥 속 새는 지점을 가스 농도로 좁혀, 바닥을 손바닥만큼만 엽니다.', '2026-11-songtan-villa-floor-heating-leak'),
+             ('수소가스 누수탐지', '바닥 속 새는 지점을 가스 농도로 좁혀, 필요한 자리만 엽니다.', '2026-11-songtan-villa-floor-heating-leak'),
              ('열화상 카메라', '바닥을 뜯지 않고 난방 배관의 흐름과 이상 여부를 봅니다.', '2026-10-godeok-villa-heating-thermal-check'),
              ('관로탐지기', '도면 없는 건물에서도 하수구 배관이 지나가는 길을 찾습니다.', '2026-11-yeoksam-stairs-drain-locating'),
              ('담수·색소 테스트', '방수 문제인지 하수관 문제인지, 색으로 원인을 가립니다.', '2026-11-yeoksam-villa-bathroom-dye-test')]
@@ -450,10 +452,11 @@ def home():
     valve = G.get('main-water-valve-shutoff')
     steps = [('전화·문자 상담', '증상을 말씀해 주세요. 사진을 보내 주시면 더 정확합니다.'),
              ('방문해서 원인 확인', '장비로 새는 곳, 막힌 곳을 먼저 찾습니다.'),
-             ('설명드리고 작업', '확인한 원인과 작업 범위를 말씀드린 뒤 시작합니다.'),
+             ('설명드리고 작업', '확인한 원인과 작업 범위, 비용을 말씀드린 뒤 시작합니다.'),
              ('사진·영상으로 결과 공유', '작업 전후를 사진과 영상으로 보여 드립니다.')]
     steps_html = ''.join(f'<li><i>{n}</i><span><b>{esc(t)}</b><span>{esc(d)}</span></span></li>' for n, (t, d) in enumerate(steps, 1))
     faqs = [
+        ('비용은 얼마나 드나요?', '탐지만 하는지, 공사와 복구까지 하는지에 따라 달라집니다. 현장을 확인한 뒤 작업 전에 먼저 설명드립니다.'),
         ('어디서 새는지 모르는데 불러도 되나요?', '네. 원인을 찾는 것부터가 저희 일입니다. 가압 테스트, 가스 탐지, 열화상, 색소 테스트 등 상황에 맞는 장비로 새는 배관과 위치를 먼저 확인합니다.'),
         ('바닥을 다 뜯어야 하나요?', '대부분 아닙니다. 새는 지점을 장비로 좁힌 뒤 그 자리만 부분적으로 열어 작업하고, 연 자리는 다시 메워 복구합니다.'),
         ('아랫집에 피해가 생겼어요.', '가입하신 보험에 일상생활배상책임 특약이 있는지 확인해 보세요. 보험 처리에는 누수 원인 확인 자료가 필요한 경우가 많아, 탐지 과정을 사진과 영상으로 남겨 드립니다.'),
@@ -507,6 +510,7 @@ def home():
     <ul class="st-chips"><li>{esc(B['hours'])}</li><li>{esc(' · '.join(B['areas']))}</li><li>{esc(exp)} 대표 직접 방문</li></ul>
   </div>
   <div class="st-cta hx-cta">
+    <p class="st-cta-cost">{COST_NOTE}</p>
     <a class="st-call cta-hero-call" href="tel:{TEL}">{icon('phone', 22)}{esc(B['phone'])}</a>
     <div class="st-alt">{kakao_btn}<a class="st-sms cta-hero-sms" href="sms:{SMS}">{icon('camera', 18)}사진 문자</a></div>
     <p class="st-cta-note">사진 한 장 보내 주시면 먼저 봐 드립니다.</p>
@@ -564,8 +568,8 @@ def home():
 </section>
 {js}
 '''
-    title = f"{B['name']} | {' · '.join(B['areas'])} 누수탐지 · 하수구 · 배관"
-    desc = f"{B['region']} {' · '.join(B['areas'])} 누수탐지, 하수구 막힘, 배관 공사. 가압·가스·열화상 장비로 원인을 찾고 필요한 곳만 고칩니다. {B['phone']}"
+    title = f"{B['name']} | {B['areas'][0]} 누수 · 하수구 · 배관 공사"
+    desc = f"{B['areas'][0]} 누수탐지, 하수구 막힘, 배관 공사. {' · '.join(B['areas'][1:])}과 {B['region']} 출동. 가압·가스·열화상 장비로 원인을 찾고 필요한 곳만 고칩니다. {B['phone']}"
     return page(title, desc, '', body, og_image='og/default.jpg', body_cls='home')
 
 
@@ -845,6 +849,10 @@ def guide_page(g):
                   if cover and cover not in g['body'] else '')
     cases_html = (f'<h2 class="h3">관련 시공 사례</h2><div class="case-grid three">{"".join(case_card(c) for c in rel_cases[:3])}</div>'
                   if rel_cases else '')
+    # 정보글 → 평택 지역 안내(목표 검색어 페이지)로 가는 길
+    main_area = next((l for l in LOCALS if l['slug'] == ('pyeongtaek-drain-clog' if g.get('service') == 'drain' else 'pyeongtaek-leak-detection')), None)
+    area_html = (f'<p class="area-link"><a href="{u("area/" + main_area["slug"] + "/")}">{esc(main_area["title"])} 안내와 실제 현장 보기 ›</a></p>'
+                 if main_area else '')
     other_html = (f'<h2 class="h3">다른 설비 상식</h2><div class="guide-grid">{"".join(guide_card(x) for x in other)}</div>'
                   if other else '')
     body = f'''
@@ -863,8 +871,9 @@ def guide_page(g):
     <div class="prose">{viewer3d(md_to_html(g['body']), g)}</div>
     <div id="selfcheck">{selfcheck_html(g)}</div>
     {author_box(call=False)}
-    {call_block('혼자 해결이 어렵다면 전화 주세요', f"{esc(B['hours'])} · {esc(B['region'])} 출동")}
     {cases_html}
+    {area_html}
+    {call_block('혼자 해결이 어렵다면 전화 주세요', f"{esc(B['hours'])} · {esc(B['region'])} 출동")}
     {other_html}
   </div>
 </article>
