@@ -387,7 +387,7 @@ def stamp(c, sub=''):
 
 def case_card(c, small=False, first=False):
     cover = c.get('cover') or (c['images'][0]['src'] if c['images'] else '')
-    return f'''<a class="case-card" href="{u('case/' + c['slug'] + '/')}">
+    return f'''<a class="case-card" data-s="{esc(c.get('service', ''))}" data-a="{esc(AREA.get(c.get('area'), ''))}" href="{u('case/' + c['slug'] + '/')}">
   <span class="case-img">{pic(cover, '', '(min-width: 1000px) 360px, (min-width: 640px) 50vw, 150px', lazy=not first, priority=first)}{stamp(c)}</span>
   <span class="case-meta"><span class="tag">{esc(SERVICE.get(c.get('service'), ''))}</span><span>{esc(c.get('building', ''))}</span></span>
   <span class="case-title">{esc(c['title'])}</span>
@@ -482,7 +482,7 @@ def home():
     if winter:
         winter_sec = (f'<section class="st-sec" id="winter"><div class="st-head st-px"><h2 class="st-h2"><span class="k">겨울 대비.</span> <span class="s">얼기 전에 읽어 두세요.</span></h2></div>'
                       f'<ul class="st-row"><li><a class="st-card st-big st-pad st-mist" href="{u("guide/pipe-freeze-prevention/")}"><span class="st-lab">겨울철 설비 상식</span>'
-                      f'<span class="st-ct">동파는<br>어디부터 얼까?</span><span class="st-cd">채우고, 감싸고, 흘리기.<br>추위 오기 전에 할 일 세 가지.</span><span class="st-foot">읽어 보기 &rarr;</span></a></li>'
+                      f'<span class="st-ct">동파는<br>어디부터 얼까?</span><span class="st-cd">채우고, 감싸고, 흘리기.<br>추위 오기 전에 할 일 세 가지.</span><span class="st-fill">{pic("/cases/2026-01-pyeongtaek-paengseong-shop-toilet-frozen-pipe/burst-ppc-pipe.jpg", "한파에 얼어 터진 냉수 배관", "400px")}</span><span class="st-foot">읽어 보기 &rarr;</span></a></li>'
                       + card3d + ''.join(gcard(g) for g in winter if g is not g3) + f'</ul>{paddles}</section>')
     valve_card = ''
     if valve:
@@ -529,7 +529,7 @@ def home():
 <section class="st-sec" id="equipment">
   <div class="st-head st-px"><h2 class="st-h2"><span class="k">장비로 찾습니다.</span> <span class="s">짐작으로 뜯지 않습니다.</span></h2></div>
   <ul class="st-row">
-    <li><div class="st-card st-big st-pad st-sage"><span class="st-lab">내집홈케어 원칙</span><span class="st-ct">다 뜯지 않습니다.</span><span class="st-cd">상황에 맞는 장비로 새는 곳을 먼저 확인하고, 필요한 곳만 고칩니다. 사진은 모두 그 장비를 실제로 쓴 현장입니다.</span></div></li>
+    <li><div class="st-card st-big st-pad st-sage"><span class="st-lab">내집홈케어 원칙</span><span class="st-ct">다 뜯지 않습니다.</span><span class="st-cd">상황에 맞는 장비로 새는 곳을 먼저 확인하고, 필요한 곳만 고칩니다. 사진은 모두 그 장비를 실제로 쓴 현장입니다.</span><span class="st-fill">{pic('/cases/2026-11-songtan-floor-leak/gas-detector-2.jpg', '평택 송탄 빌라 바닥에서 가스 탐지기로 새는 곳을 찾는 모습', '400px')}</span></div></li>
     {eq_html}
   </ul>{paddles}
 </section>
@@ -542,11 +542,11 @@ def home():
 <section class="st-sec" id="principles">
   <div class="st-head st-px"><h2 class="st-h2"><span class="k">대표가 직접 갑니다.</span> <span class="s">{esc(exp)}.</span></h2></div>
   <ul class="st-row">
-    <li><div class="st-card st-big st-pad st-dark"><span class="st-lab" style="color:#F3F1EB">{esc((owner + ' 대표') if owner else '대표')}</span><span class="st-ct">20년 넘게 배관만 해 온<br>대표가 직접 갑니다.</span><span class="st-cd">현장 경험으로 원인을 짚고, 설명드린 대로 작업합니다.</span>
-      <a class="st-call cta-owner-call" href="tel:{TEL}" style="margin-top:auto;font-size:16px;min-height:48px">{icon('phone', 18)}{esc(B['phone'])} 전화하기</a></div></li>
-    <li class="st-stack"><div class="st-card st-small st-pad st-clay"><span class="st-lab">약속 1</span><span class="st-ct" style="font-size:22px">필요한 곳만<br>고칩니다.</span></div>
-      <div class="st-card st-small st-pad st-oak"><span class="st-lab">약속 2</span><span class="st-ct" style="font-size:22px">한 일은 사진·영상으로<br>그대로 보여 드립니다.</span></div></li>
-    <li><div class="st-card st-big st-pad"><span class="st-lab" style="color:var(--sub)">상담부터 마무리까지</span><span class="st-ct" style="color:var(--navy)">이렇게 진행합니다.</span><ol class="st-steps">{steps_html}</ol></div></li>
+    <li><div class="st-card st-big st-pad st-dark"><span class="st-lab" style="color:#F3F1EB">{esc((owner + ' 대표') if owner else '대표')}</span><span class="st-ct">20년 넘게 배관만 해 온<br>대표가 직접 갑니다.</span><span class="st-cd">현장 경험으로 원인을 짚고, 설명드린 대로 작업합니다.</span><span class="st-fill">{pic('/cases/2026-11-pyeongtaek-poseung-sump-jetting/jetting-truck-equipment.jpg', '차량에 실린 고압세척 장비', '400px')}</span>
+      <a class="st-call cta-owner-call" href="tel:{TEL}" style="margin-top:auto;font-size:var(--t16);min-height:48px">{icon('phone', 18)}{esc(B['phone'])} 전화하기</a></div></li>
+    <li class="st-stack"><div class="st-card st-small st-pad st-clay"><span class="st-lab">약속 1</span><span class="st-ct" style="font-size:var(--t20)">필요한 곳만<br>고칩니다.</span></div>
+      <div class="st-card st-small st-pad st-oak"><span class="st-lab">약속 2</span><span class="st-ct" style="font-size:var(--t20)">한 일은 사진·영상으로<br>그대로 보여 드립니다.</span></div></li>
+    <li><div class="st-card st-big st-pad st-grow"><span class="st-lab" style="color:var(--sub)">상담부터 마무리까지</span><span class="st-ct" style="color:var(--navy)">이렇게 진행합니다.</span><ol class="st-steps">{steps_html}</ol></div></li>
   </ul>
 </section>
 {area_sec}
@@ -575,13 +575,27 @@ def home():
 
 # ---------------- case list / detail ----------------
 def case_list():
+    def chips(key, label, pairs):
+        return (f'<div class="g-chips" role="group" aria-label="{label}" data-k="{key}"><button type="button" data-v="" aria-pressed="true">{label} 전체</button>'
+                + ''.join(f'<button type="button" data-v="{esc(v)}" aria-pressed="false">{esc(t)} {n}</button>' for v, t, n in pairs) + '</div>')
+    svc = [(k, v, sum(1 for c in CASES if c.get('service') == k)) for k, v in SERVICE.items()]
+    names = [AREA.get(c.get('area'), '') for c in CASES]
+    areas = sorted(((a, a, names.count(a)) for a in set(names) if a), key=lambda x: (-x[2], x[0]))
+    pick = (chips('s', '종류', [x for x in svc if x[2]]) + chips('a', '지역', areas) + '<p class="pick-n" id="pickn" aria-live="polite" hidden></p>')
+    pick_js = ("<script>(function(){var f={s:'',a:''},n=document.getElementById('pickn');document.querySelectorAll('.g-chips').forEach(function(g){"
+               "g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;f[g.dataset.k]=b.dataset.v;"
+               "g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});var k=0;"
+               "document.querySelectorAll('.case-card').forEach(function(c){var ok=(!f.s||c.dataset.s===f.s)&&(!f.a||c.dataset.a===f.a);c.hidden=!ok;if(ok)k++});"
+               "n.hidden=!f.s&&!f.a;n.textContent=k?k+'건을 찾았습니다.':'아직 이 조건의 사례가 없습니다. 다른 지역이나 종류를 골라 보세요.'})})})()</script>")
     body = f'''
 <section class="sec page-head">
   <div class="wrap">
     <p class="eyebrow">시공 사례</p>
     <h1 class="h1">실제 현장 {len(CASES)}건</h1>
     <p class="lead">모든 사진은 저희가 직접 작업한 현장입니다.</p>
+    {pick}
     <div class="case-grid">{''.join(case_card(c, first=(i == 0)) for i, c in enumerate(CASES))}</div>
+    {pick_js}
   </div>
 </section>
 <section class="sec"><div class="wrap">{call_block('비슷한 증상이 있나요?', '사진을 문자로 보내 주시면 더 빠르게 상담해 드립니다.')}</div></section>'''
