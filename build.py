@@ -477,8 +477,9 @@ def home():
     if g3:
         lp = g3['model_loop']
         card3d = (f'<li><a class="st-card st-prod st-3d" href="{u("guide/" + g3["slug"] + "/")}#model-3d"><span class="st-p-img">'
-                  f'<video class="st-3dv" poster="{u(lp.rsplit(".", 1)[0].lstrip("/") + ".jpg")}" muted loop playsinline preload="none" aria-label="부동전 3D 모형이 잠기며 몸통 물이 빠지는 모습">'
-                  f'<source src="{u(lp.rsplit(".", 1)[0].lstrip("/") + ".webm")}" type="video/webm"><source src="{u(lp.lstrip("/"))}" type="video/mp4"></video>'
+                  f'<img class="st-3di" src="{u(lp.rsplit("/", 1)[0].lstrip("/") + "/hydrant-3d-card.jpg")}" alt="부동전 속을 3D로 열어 보세요: 땅속 부동전 단면 모형" width="1080" height="1080" loading="lazy" decoding="async">'
+                  f'<video class="st-3dv" muted loop playsinline preload="none" aria-hidden="true">'
+                  f'<source src="{u(lp.lstrip("/"))}" type="video/mp4"><source src="{u(lp.rsplit(".", 1)[0].lstrip("/") + ".webm")}" type="video/webm"></video>'
                   f'<span class="v3d-badge">3D</span></span><span class="st-p-tag">직접 만져 보는 3D</span>'
                   f'<span class="st-p-t">부동전 속을 3D로 열어 보세요</span><span class="st-p-d">핸들을 잠그면 땅속에서 물이 빠지는 원리</span><span class="st-go" aria-hidden="true">›</span></a></li>')
     if winter:
@@ -497,7 +498,7 @@ def home():
         area_sec = (f'<section class="st-sec" id="area"><div class="st-head st-px"><h2 class="st-h2"><span class="k">지역 안내.</span> <span class="s">평택을 중심으로 {esc(B["region"])}.</span></h2>'
                     f'<a class="st-all" href="{u("area/")}">전체 지역 ›</a></div><ul class="st-row">{area_cards}</ul></section>')
     kakao_pill = (f'<a class="st-pill" href="{esc(KAKAO)}" target="_blank" rel="noopener">카카오톡 상담 ↗</a>') if KAKAO else ''
-    js = ("<script>(function(){var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(!calm&&'IntersectionObserver' in window)document.querySelectorAll('.st-3dv').forEach(function(v){new IntersectionObserver(function(e){if(e[0].isIntersecting){v.play().catch(function(){})}else{v.pause()}},{threshold:.25}).observe(v)});"
+    js = ("<script>(function(){var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(!calm&&'IntersectionObserver' in window)document.querySelectorAll('.st-3dv').forEach(function(v){v.addEventListener('playing',function(){v.classList.add('on')});new IntersectionObserver(function(e){if(e[0].isIntersecting){v.play().catch(function(){})}else{v.pause()}},{threshold:.25}).observe(v)});"
           "document.querySelectorAll('.st-paddle').forEach(function(b){b.addEventListener('click',function(){var r=b.closest('section').querySelector('.st-row');"
           "if(r)r.scrollBy({left:+b.dataset.dir*r.clientWidth*0.8,behavior:calm?'auto':'smooth'})})});"
           "document.querySelectorAll('.st-row').forEach(function(r){var s=r.closest('section'),ps=s&&s.querySelectorAll('.st-paddle');if(!ps||!ps.length)return;"

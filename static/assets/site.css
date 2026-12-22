@@ -709,7 +709,7 @@ picture{display:contents}
 .v3d-bar a{font-weight:700}
 .v3d-bar button{font:inherit;font-size:var(--t15);border:1px solid var(--line);background:#fff;border-radius:var(--r12);padding:6px 12px;cursor:pointer}
 .st-3d .st-p-img{position:relative}
-.st-3d .st-p-img{background:#E9E5DA}.st-3d video{display:block;width:100%;height:100%;object-fit:contain}
+.st-3d .st-p-img{background:#E9E5DA}.st-3d video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;background:#E9E5DA;opacity:0;transition:opacity .4s}.st-3d video.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.v3d-btn .ic{animation:none}}
 
 .sc-more{margin-top:10px;font-size:var(--t15)}.sc-more a{color:#A8472A;font-weight:700}
