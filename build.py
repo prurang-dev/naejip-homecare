@@ -235,6 +235,7 @@ def page(title, desc, path, body, og_image=None, body_cls=''):
           '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
           f'<meta property="og:url" content="{esc(canonical)}">')
     canon = f'<link rel="canonical" href="{esc(canonical)}">' if canonical else ''
+    rss_link = (f'<link rel="alternate" type="application/rss+xml" title="{esc(B["name"])} RSS" href="{esc(SITE_URL + u("rss.xml"))}">') if SITE_URL else ''
     guide_nav = f'<a href="{u("guide/")}">설비 상식</a>' if GUIDES else ''
     area_nav = f'<a href="{u("area/")}">지역 안내</a>' if LOCALS else ''
     return f'''<!doctype html>
@@ -246,6 +247,7 @@ def page(title, desc, path, body, og_image=None, body_cls=''):
 <meta name="description" content="{esc(desc)}">
 <meta name="robots" content="{robots}">
 {canon}
+{rss_link}
 {(f'<link rel="alternate" hreflang="ko" href="{esc(SITE_URL + u(""))}"><link rel="alternate" hreflang="en" href="{esc(SITE_URL + u("en/"))}"><link rel="alternate" hreflang="x-default" href="{esc(SITE_URL + u(""))}">') if SITE_URL and path == '' else ''}
 <meta property="og:type" content="website">
 <meta property="og:title" content="{esc(title)}">
@@ -1039,6 +1041,7 @@ def en_hero_pic():
 
 def en_home():
     canonical = SITE_URL + u('en/') if SITE_URL else ''
+    rss_link = f'<link rel="alternate" type="application/rss+xml" title="{esc(B.get("name_en") or B["name"])} RSS" href="{esc(SITE_URL + u("rss.xml"))}">' if SITE_URL else ''
     kakao_btn = (f'<a class="btn btn-kakao btn-en-main" href="{esc(KAKAO)}" target="_blank" rel="noopener">{icon("talk", 22)}<span class="b-col"><small>Fastest for English</small><span>Message us on KakaoTalk</span></span></a>') if KAKAO else ''
     cards = []
     for slug, where, what in EN_CASES:
@@ -1080,6 +1083,7 @@ def en_home():
 <meta name="description" content="Water leak or clogged drain in Pyeongtaek or Osan? We find the exact spot before tearing up floors, then fix only what is broken. Send photos and message us in English on KakaoTalk, 24/7.">
 <meta name="robots" content="{'index,follow' if INDEX else 'noindex,nofollow'}">
 {f'<link rel="canonical" href="{esc(canonical)}">' if canonical else ''}
+{rss_link}
 {f'<link rel="alternate" hreflang="en" href="{esc(canonical)}"><link rel="alternate" hreflang="ko" href="{esc(SITE_URL + u(""))}"><link rel="alternate" hreflang="x-default" href="{esc(SITE_URL + u(""))}">' if SITE_URL else ''}
 <meta property="og:type" content="website">
 <meta property="og:title" content="Plumber in Pyeongtaek &amp; Osan: Leaks, Clogged Drains, English on KakaoTalk | {name_en}">
@@ -1176,6 +1180,67 @@ def write(path, content):
     open(full, 'w', encoding='utf-8').write(content)
 
 
+def rss_xml():
+    """RSS 2.0 피드: 최신 현장일지·설비상식 30편 (본문 전체 content:encoded 포함)."""
+    from email.utils import format_datetime
+    from datetime import datetime, timezone, timedelta
+
+    KST = timezone(timedelta(hours=9))
+
+    def _iso(d):
+        parts = [p for p in str(d or "").split("-") if p]
+        return "-".join(parts) if len(parts) == 3 else ""
+
+    def _rfc822(d):
+        try:
+            return format_datetime(datetime.strptime(_iso(d), "%Y-%m-%d").replace(hour=9, tzinfo=KST))
+        except Exception:
+            return ""
+
+    def _cdata(s):
+        return "<![CDATA[" + str(s).replace("]]>", "]]&gt;") + "]]>"
+
+    def _abs_body(md):
+        # md_to_html() 의 상대 경로(/cases/... , /v/... webp)를 절대 URL로 바꾼다
+        return (md_to_html(md).replace('="/', '="' + SITE_URL + '/'))
+
+    rows = []
+    for c in CASES:
+        rows.append((_iso(c.get("date")), c["title"], SITE_URL + u(f"case/{c['slug']}/"),
+                     c.get("description", ""), _abs_body(c.get("body", "")), "현장일지"))
+    for g in GUIDES:
+        rows.append((_iso(g.get("date")), g["title"], SITE_URL + u(f"guide/{g['slug']}/"),
+                     g.get("description", ""), _abs_body(g.get("body", "")),
+                     GUIDE_CAT.get(g.get("category", ""), "설비 상식")))
+    rows.sort(key=lambda r: r[0], reverse=True)
+
+    items = []
+    for d, title, link, desc, body, cat in rows[:30]:
+        items.append(
+            "<item>"
+            f"<title>{esc(title)}</title>"
+            f"<link>{esc(link)}</link>"
+            f'<guid isPermaLink="true">{esc(link)}</guid>'
+            f"<description>{_cdata(desc)}</description>"
+            f"<content:encoded>{_cdata(body)}</content:encoded>"
+            f"<category>{esc(cat)}</category>"
+            + (f"<pubDate>{_rfc822(d)}</pubDate>" if _rfc822(d) else "")
+            + "</item>"
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">'
+        "<channel>"
+        f"<title>{esc(B['name'])}</title>"
+        f"<link>{esc(SITE_URL + u(''))}</link>"
+        f"<description>{esc(B.get('tagline') or B['name'])}</description>"
+        "<language>ko</language>"
+        f"<lastBuildDate>{format_datetime(datetime.now(KST))}</lastBuildDate>"
+        + "".join(items)
+        + "</channel></rss>"
+    )
+
+
 def main():
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
@@ -1212,6 +1277,7 @@ def main():
         sm = ''.join(f'<url><loc>{esc(SITE_URL + x)}</loc>' + (f'<lastmod>{lm[x]}</lastmod>' if lm.get(x) else '') + '</url>' for x in urls)
         write('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
         write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE_URL}{u("sitemap.xml")}\n')
+        write('rss.xml', rss_xml())
     else:
         write('robots.txt', 'User-agent: *\nDisallow: /\n')
     if SITE_URL:
