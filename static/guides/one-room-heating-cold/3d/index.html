@@ -317,7 +317,7 @@ const INFO={
  '콘크리트 슬래브':{t:'콘크리트 슬래브',b:['건물 구조체 바닥이에요. 이 아래가 아랫집 천장이에요.','바닥 배관에서 샌 물이 슬래브 틈을 타고 아랫집 천장이나 에어컨 구멍으로 나오기도 해요.'],src:SRC_FLOOR},
 };
 INFO['안방 배관']=INFO['작은방 배관']=INFO['거실 배관'];
-let NAMES=STILL||matchMedia('(max-width:700px)').matches, pulsing=!STILL, curSet=null, selKey=null;
+let NAMES=STILL, pulsing=!STILL, curSet=null, selKey=null;
 const leaders=document.getElementById('leaders'),legend=document.getElementById('legend');
 function mk(o,n){o.n=n;const p=document.createElement('div');p.className='pin '+(o.cls||'')+(pulsing?' pulse':'');p.textContent=n;p.title=o.k;
  const c=document.createElement('div');c.className='call '+(o.cls||'');c.innerHTML='<span><i>'+n+'</i>'+o.k+'</span>';

@@ -229,7 +229,7 @@ const MAIN=SETS.main||[];
 const ALL=Object.values(SETS).flat();
 const INFO=P.info||{};
 for(const [k,v] of Object.entries(INFO))if(typeof v==='string')INFO[k]=INFO[v];
-let NAMES=STILL||matchMedia('(max-width:700px)').matches, pulsing=!STILL, curSet=null, selKey=null, MOB=false;
+let NAMES=STILL, pulsing=!STILL, curSet=null, selKey=null, MOB=false;
 const leaders=$('leaders'),legend=$('legend');
 function mk(o,n){o.n=n;const p=document.createElement('div');p.className='pin '+(o.cls||'')+(pulsing?' pulse':'');p.textContent=n;p.title=o.k;
  const c=document.createElement('div');c.className='call '+(o.cls||'');c.innerHTML='<span><i>'+n+'</i>'+o.k+'</span>';
