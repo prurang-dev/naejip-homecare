@@ -100,18 +100,27 @@ body.still .exmark{display:none}
 .info .ex{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:#6B2A17;background:#F4DED3;border-radius:5px;padding:1px 6px;vertical-align:middle}
 .srcs{color:var(--sub);font-size:12px;line-height:1.6;margin-top:8px}.srcs b{color:var(--ink)}
 /* v2 (2026-12-25): 순서 바 · 상태 전환 · 휴대폰 바텀 시트 · 큰 핀 */
-.steps{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.96);border-radius:999px;padding:5px;box-shadow:0 3px 12px rgba(0,0,0,.18);z-index:6;max-width:calc(100% - 20px)}
-.steps button{flex:none;width:44px;height:44px;border-radius:50%;padding:0;font-size:18px;border:0;background:#1F3D36;color:#fff}
+.steps{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.96);border-radius:999px;padding:5px;box-shadow:0 3px 12px rgba(0,0,0,.18);z-index:6;max-width:calc(100% - 20px)}
+.steps button{flex:none;white-space:nowrap;width:44px;height:44px;border-radius:50%;padding:0;font-size:18px;border:0;background:#1F3D36;color:#fff}
 .steps button:disabled{opacity:.35}
 .steps .st{min-width:0;flex:1;font-weight:800;font-size:14.5px;color:#1F3D36;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:center}
 .steps .st small{color:#5F6660;font-weight:700;margin-right:6px}
-.states{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;background:rgba(255,255,255,.96);border-radius:999px;padding:4px;gap:4px;box-shadow:0 3px 12px rgba(0,0,0,.15);z-index:6}
-.states button{flex:none;min-height:40px;border-radius:999px;border:0;padding:6px 14px;font-size:14px;background:transparent;color:#1F3D36}
+.states{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);display:flex;flex-wrap:nowrap;background:rgba(255,255,255,.96);border-radius:999px;padding:4px;gap:4px;box-shadow:0 3px 12px rgba(0,0,0,.15);z-index:6}
+.states button{flex:none;white-space:nowrap;min-height:40px;border-radius:999px;border:0;padding:6px 14px;font-size:14px;background:transparent;color:#1F3D36}
 .states button.on{background:#1F3D36;color:#fff}.states button.on.t{background:#A8472A}
-body.still .steps,body.still .states{display:none!important}
+body.still .steps,body.still .states,body.still .stcap,body.still .stphoto{display:none!important}
+.stcap{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:rgba(31,61,54,.92);color:#fff;font-size:13.5px;font-weight:700;line-height:1.45;padding:7px 12px;border-radius:10px;z-index:5;text-align:center;white-space:normal}
+.stcap.t{background:rgba(168,71,42,.94)}.stcap[hidden]{display:none}
+.stphoto{position:absolute;right:10px;bottom:66px;width:88px;background:#fff;border-radius:12px;padding:4px;box-shadow:0 3px 12px rgba(0,0,0,.22);z-index:5;cursor:zoom-in;border:0;display:block}
+.stphoto img{display:block;width:100%;height:80px;object-fit:cover;border-radius:9px}.stphoto span{display:block;font-size:11.5px;font-weight:800;color:#1F3D36;text-align:center;padding:3px 0 1px;white-space:nowrap}
+.stphoto[hidden]{display:none}
+.photobox{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
+.photobox img{max-width:100%;max-height:78vh;border-radius:12px}.photobox p{color:#fff;margin:0;font-weight:700;font-size:15px;text-align:center}.photobox[hidden]{display:none}
+.info img{display:block;width:100%;max-width:300px;border-radius:10px;margin:6px 0}
 .exmark{bottom:64px!important}
 @media (max-width:700px){
  .stage{height:76vh;min-height:520px}
+ .info.show~.stphoto,.stage:has(.info.show:not(.mini)) .stphoto{display:none}
  .pin{width:32px;height:32px;margin:-16px 0 0 -16px;font-size:14px}
  .pin::before{content:'';position:absolute;inset:-7px;border-radius:50%}
  .info{left:0;right:0;top:auto;bottom:0;max-width:none;border-radius:18px 18px 0 0;padding:22px 16px 70px;max-height:48%;overflow:auto;box-shadow:0 -6px 22px rgba(0,0,0,.22)}
@@ -135,6 +144,8 @@ body.still .steps,body.still .states{display:none!important}
     <div class="badge">내집홈케어 · 3D 모형</div>
     <svg class="leaders" id="leaders"></svg>
     <div class="states" id="states" hidden></div>
+    <div class="stcap" id="stcap" hidden></div>
+    <button class="stphoto" id="stphoto" hidden><img alt=""><span>실제 현장 사진</span></button>
     <div class="steps" id="steps"><button id="prevB" aria-label="이전 부품">‹</button><div class="st" id="stepT"></div><button id="nextB" aria-label="다음 부품">›</button></div>
   </div>
   <div class="legend" id="legend"></div>
@@ -143,6 +154,7 @@ body.still .steps,body.still .states{display:none!important}
   <p class="note" id="note"></p>
   <div class="srcs" id="srcs"></div>
 </div>
+<div class="photobox" id="photobox" hidden><img alt=""><p></p></div>
 <link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
 <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
 <script type="module">
@@ -210,18 +222,20 @@ for(const [k,m] of Object.entries(P.materials||{})){
  if(m.metalness!=null)o.metalness=m.metalness;
  if(m.opacity!=null){o.transparent=true;o.opacity=m.opacity;o.depthWrite=m.depthWrite??false;}
  if(m.tex)o.map=canvasTex(m.tex);
+ if(m.side==='double')o.side=THREE.DoubleSide;
  MAT[k]=new THREE.MeshStandardMaterial(o);
 }
 const mat=k=>MAT[k]||(MAT[k]=new THREE.MeshStandardMaterial({color:k,roughness:.85}));
 
 // ----- 부품 -----
-const OBJ={}, PATHS={};
+const OBJ={}, PATHS={}, STOBJ=[];
 function geom(o){
  switch(o.type){
   case 'box':return new THREE.BoxGeometry(...o.size);
-  case 'cyl':return new THREE.CylinderGeometry(o.r??o.r1,o.r2??o.r,o.h,o.seg||16);
+  case 'cyl':return new THREE.CylinderGeometry(o.r??o.r1,o.r2??o.r,o.h,o.seg||24,1,!!o.open,o.ts??0,o.tl??Math.PI*2);
   case 'sphere':return new THREE.SphereGeometry(o.r,o.seg||12,o.seg||12);
-  case 'circle':return new THREE.CircleGeometry(o.r,o.seg||32);
+  case 'circle':return new THREE.CircleGeometry(o.r,o.seg||32,o.ts??0,o.tl??Math.PI*2);
+  case 'ring':return new THREE.RingGeometry(o.r1,o.r2,o.seg||40,1,o.ts??0,o.tl??Math.PI*2);
   case 'torus':return new THREE.TorusGeometry(o.r,o.tube,10,o.seg||32,o.arc??Math.PI*2);
  }}
 function build(o,parent){
@@ -229,11 +243,12 @@ function build(o,parent){
  if(o.type==='group'){m=new THREE.Group();(o.children||[]).forEach(c=>build(c,m));}
  else if(o.type==='tube'){const p=new THREE.CurvePath();for(let i=0;i<o.pts.length-1;i++)p.add(new THREE.LineCurve3(V(o.pts[i]),V(o.pts[i+1])));
   m=new THREE.Mesh(new THREE.TubeGeometry(p,Math.max(16,o.pts.length*12),o.r,o.seg||10,false),mat(o.mat));m.castShadow=true;
-  if(o.id)PATHS[o.id]={path:p,len:p.getLength(),r:o.r,flow:o.flow};}
+  if(o.id)PATHS[o.id]={path:p,len:p.getLength(),r:o.r,flow:o.flow,st:o.st};}
  else {m=new THREE.Mesh(geom(o),mat(o.mat));m.castShadow=o.shadow!==false;m.receiveShadow=o.type==='box';}
  if(o.pos)m.position.copy(V(o.pos));if(o.rot)m.rotation.set(...o.rot);
  if(o.hidden)m.visible=false;
  if(o.id)OBJ[o.id]=m;
+ if(o.st)STOBJ.push({m,st:o.st});
  parent.add(m);return m;}
 (P.parts||[]).forEach(o=>build(o,scene));
 
@@ -241,7 +256,7 @@ function build(o,parent){
 const dots=[];
 for(const [id,T] of Object.entries(PATHS)){if(!T.flow)continue;const f=T.flow,n=Math.round(T.len/(f.gap||1.6));
  const g=new THREE.SphereGeometry(f.size||0.19,10,10);
- for(let k=0;k<n;k++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#fff',toneMapped:false}));m.userData={id,u:k/n};scene.add(m);dots.push(m);}
+ for(let k=0;k<n;k++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#fff',toneMapped:false}));m.userData={id,u:k/n};scene.add(m);dots.push(m);if(T.st)STOBJ.push({m,st:T.st});}
  T.c0=new THREE.Color(f.hot||'#FF5A1F');T.c1=new THREE.Color(f.cold||f.hot||'#1FA4C4');}
 
 // ----- 이름표 -----
@@ -267,9 +282,12 @@ function focusOn(o){if(o.view){flyTo(V(o.view.pos),V(o.view.tgt),'focus');return
  const hd=HOME.pos.distanceTo(HOME.tgt);const d=Math.max(controls.minDistance*1.2,cam.focusDist??hd*(MOB?0.5:0.6));flyTo(t.clone().add(dir.multiplyScalar(d)),t,'focus');}
 // v2: 상태(정상/고장 등) 전환
 const STATES=P.states||[];let ST=null;
-function setState(id,fly){ST=id;renumber();const sb=$('states');[...sb.children].forEach(b=>b.classList.toggle('on',b.dataset.id===String(id)));
+function setState(id,fly){ST=id;renumber();STOBJ.forEach(x=>{x.m.visible=!ST||x.st===ST;});const sb=$('states');[...sb.children].forEach(b=>b.classList.toggle('on',b.dataset.id===String(id)));
  const s=STATES.find(x=>x.id===id);if(fly!==false){const v=s?(MOB&&s.mobile||s.view):{pos:[...HOME.pos.toArray()],tgt:[...HOME.tgt.toArray()]};if(v)flyTo(V(v.pos),V(v.tgt),'state_'+(id||'all'));}
- if(selKey){const o=ALL.find(x=>x.k===selKey);if(o&&o.st&&ST&&o.st!==ST)closeInfo();}buildLegend();updSteps();ev('state',{state:id||'all'});}
+ if(selKey){const o=ALL.find(x=>x.k===selKey);if(o&&o.st&&ST&&o.st!==ST)closeInfo();}buildLegend();updSteps();ev('state',{state:id||'all'});
+ const cap=$('stcap'),c=s?s.cap:P.states_all_cap;cap.hidden=!c;if(c){cap.textContent=c;cap.className='stcap'+(s&&s.cls?' '+s.cls:'');}
+ const ph=$('stphoto'),f=s&&s.photo;ph.hidden=!f;if(f){ph.querySelector('img').src=f.src;ph.querySelector('span').textContent=f.label||'실제 현장 사진';ph.onclick=()=>{const b=$('photobox');b.querySelector('img').src=f.src;b.querySelector('p').textContent=f.cap||'';b.hidden=false;ev('photo',{state:id});};}}
+$('photobox').onclick=()=>{$('photobox').hidden=true;};
 if(STATES.length){const sb=$('states');sb.hidden=false;const opts=[{id:null,label:P.states_all||'둘 다'}].concat(STATES);
  opts.forEach(s=>{const b=document.createElement('button');b.textContent=s.label;b.dataset.id=String(s.id);if(s.cls)b.classList.add(s.cls);b.onclick=()=>setState(s.id);sb.appendChild(b);});}
 const inST=o=>!ST||!o.st||o.st===ST;
@@ -288,7 +306,7 @@ const VIEWS={};
 const vb=$('views');
 (P.views||[]).forEach(v=>{VIEWS[v.id]={pos:V(v.pos),tgt:V(v.tgt),set:v.set};const b=document.createElement('button');b.textContent='🔍 '+v.label;b.onclick=()=>flyTo(VIEWS[v.id].pos,VIEWS[v.id].tgt,v.id);vb.appendChild(b);});
 {const b=document.createElement('button');b.id='namesBtn';b.textContent='🏷 이름 모두 보기';b.onclick=()=>{NAMES=!NAMES;b.textContent=NAMES?'🏷 이름 숨기기':'🏷 이름 모두 보기';ev('names',{on:NAMES?1:0});};vb.appendChild(b);}
-{const b=document.createElement('button');b.textContent='처음 각도로';b.onclick=()=>flyTo(HOME.pos,HOME.tgt,'home');vb.appendChild(b);}
+{const b=document.createElement('button');b.textContent='처음 각도로';b.onclick=()=>{const s=(P.states||[]).find(x=>x.id===ST);const v=s&&(MOB&&s.mobile||s.view);if(v)flyTo(V(v.pos),V(v.tgt),'home_'+ST);else flyTo(HOME.pos,HOME.tgt,'home');};vb.appendChild(b);}
 
 const infoEl=$('info'),infoBody=$('infoBody');let selEl=null,infoTimer=null;
 function closeInfo(){clearTimeout(infoTimer);infoTimer=null;infoEl.classList.remove('show','mini');if(selEl){selEl.classList.remove('sel');selEl=null;}selKey=null;buildLegend();updSteps();}
