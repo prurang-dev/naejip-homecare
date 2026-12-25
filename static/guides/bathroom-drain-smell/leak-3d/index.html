@@ -236,6 +236,9 @@ function geom(o){
   case 'sphere':return new THREE.SphereGeometry(o.r,o.seg||12,o.seg||12);
   case 'circle':return new THREE.CircleGeometry(o.r,o.seg||32,o.ts??0,o.tl??Math.PI*2);
   case 'ring':return new THREE.RingGeometry(o.r1,o.r2,o.seg||40,1,o.ts??0,o.tl??Math.PI*2);
+  case 'halfplate':{/* 뒤쪽 반(z<0) 네모 판에 반원 구멍: s=반폭, d=깊이(기본 s), r=구멍 반지름, h=두께. pos y=판 아래면 */
+   const sh=new THREE.Shape(),S2=o.s,Dp=o.d??o.s;sh.moveTo(-S2,0);sh.lineTo(-o.r,0);sh.absarc(0,0,o.r,Math.PI,0,true);sh.lineTo(S2,0);sh.lineTo(S2,Dp);sh.lineTo(-S2,Dp);sh.lineTo(-S2,0);
+   const g=new THREE.ExtrudeGeometry(sh,{depth:o.h,bevelEnabled:false,curveSegments:o.seg||32});g.rotateX(-Math.PI/2);return g;}
   case 'torus':return new THREE.TorusGeometry(o.r,o.tube,10,o.seg||32,o.arc??Math.PI*2);
  }}
 function build(o,parent){
