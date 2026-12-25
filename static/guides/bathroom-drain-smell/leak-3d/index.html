@@ -330,7 +330,7 @@ const clock=new THREE.Clock();let firstDone=false;
 function place(arr,show){const w=stage.clientWidth,h=stage.clientHeight;arr.forEach(o=>{const v=o.p().project(camera);o.sx=(v.x+1)/2*w;o.sy=(1-v.y)/2*h;o.vis=show&&inST(o)&&v.z<1&&Math.abs(v.x)<1.02&&Math.abs(v.y)<1.02&&!(LITE&&LITE_HIDE.includes(o.k));o.pin.style.left=o.sx+'px';o.pin.style.top=o.sy+'px';o.pin.classList.toggle('hide',!o.vis);o.pin.classList.toggle('sel',o.k===selKey);});}
 function layout(arr){let svg='';const w=stage.clientWidth,h=stage.clientHeight,pad=STILL?22:10,gap=STILL?52:34,top=STILL?96:12,bot=h-(STILL?60:40);
  const act=arr.filter(o=>o.vis&&(NAMES||o.k===selKey));arr.forEach(o=>o.call.classList.toggle('show',act.includes(o)));
- const sides={l:[],r:[]};act.forEach(o=>sides[o.sx<w*0.5?'l':'r'].push(o));
+ const sides={l:[],r:[]};act.forEach(o=>{let sd=o.side;if(!sd||(sd==='l'&&o.sx>w*0.62)||(sd==='r'&&o.sx<w*0.38))sd=o.sx<w*0.5?'l':'r';o.side=sd;sides[sd].push(o);});
  for(const sd of ['l','r']){const g=sides[sd].sort((a,b)=>a.sy-b.sy);let y=top;g.forEach(o=>{o.cy=Math.max(y,o.sy);y=o.cy+gap;});
   if(g.length&&g[g.length-1].cy>bot){let yy=bot;for(let i=g.length-1;i>=0;i--){g[i].cy=Math.min(g[i].cy,yy);yy=g[i].cy-gap;}}
   g.forEach(o=>{const cw=o.call.offsetWidth,ch=o.call.offsetHeight;const x=sd==='l'?pad:w-pad-cw;o.call.style.left=x+'px';o.call.style.top=(o.cy-ch/2)+'px';
