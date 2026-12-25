@@ -7,6 +7,12 @@ date: 2026-12-22
 related_cases: 2026-11-suwon-homaesil-laundry-downpipe
 thumb_title: "앞 베란다 세탁기,|*그 배수구* 괜찮을까?"
 thumb_sub: "우수관인지 오수관인지부터 확인하세요"
+updated: 2026-12-25
+model_page: /guides/front-balcony-washer-downpipe/3d/
+model_poster: /guides/front-balcony-washer-downpipe/storm-sewage-3d.jpg
+model_title: 우수관·오수관 아파트 단면 3D 모형
+model_hint: 정상과 잘못 연결을 바꿔 보며 세탁기 물이 어디로 가는지 보세요
+model_event: stormsewage3d_open
 cover: /guides/front-balcony-washer-downpipe/storm-vs-sewage.jpg
 selfcheck: "앞 베란다 배수구 옆에 위층부터 내려오는 관이 있다|세탁기 배수 호스를 앞 베란다 배수구에 꽂아 두었다|비 오는 날 앞 베란다 배수구로 물이 거꾸로 올라온 적이 있다|겨울에 관리사무소에서 세탁 자제 안내가 나온 적이 있다|아래층에서 베란다 천장이 젖는다는 말을 들었다"
 selfcheck_n: 2
@@ -26,6 +32,9 @@ selfcheck_n: 2
 ## 왜 하필 앞 베란다가 문제일까요?
 
 아파트는 보통 앞 베란다에 우수관, 뒤 베란다에 오수관이 있다고 알려져 있습니다. 그런데 확장 공사나 가구 배치 때문에 세탁기를 앞 베란다로 옮기면, 세탁기 물이 자연스럽게 우수관 배수구로 흘러가게 됩니다.
+
+![아파트 단면 3D 모형: 왼쪽은 빗물이 앞 베란다 우수관으로, 세탁기 물이 뒤 베란다 오수관으로 따로 내려가는 정상 상태, 오른쪽은 앞 베란다 세탁기 물이 우수관을 타고 빗물관에 섞이는 상태](/guides/front-balcony-washer-downpipe/storm-sewage-3d.jpg)
+왼쪽이 정상, 오른쪽이 세탁기를 우수관에 연결한 모습입니다. 층수와 땅속 길은 예시입니다.
 
 언론 보도를 보면 2009년 하수도법 개정 뒤로 세탁기 물을 빗물관에 버리는 문제에 개선 조치를 내리고 과태료를 물릴 수 있게 됐습니다. 과태료 금액은 기사마다 다르게 나오고 지자체마다 다를 수 있어 여기서는 적지 않겠습니다. 이사나 공사를 앞두셨다면 시·구청 하수도 담당 부서에 직접 확인하시는 편이 정확합니다.
 

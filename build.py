@@ -152,6 +152,12 @@ GUIDE_CAT = {'leak': '누수', 'drain': '하수구·막힘', 'pipe': '배관', '
 # 시사성 글 표시(2026-11-26 길남): frontmatter issue: <기사 날짜> 가 있으면 '오늘의 설비 이슈' 배지와 목록 칸
 ISSUE_LABEL = '오늘의 설비 이슈'
 ISSUES = [g for g in GUIDES if g.get('issue')]
+# 3D 모형 갤러리(2026-12-25 길남): 목록은 data/models3d.json, 썸네일은 tools/make_3d_thumbs.py
+M3 = json.load(open(os.path.join(ROOT, 'data/models3d.json'), encoding='utf-8'))
+M3_CAT, M3D = M3['cats'], M3['items']
+_miss = [g['slug'] for g in GUIDES if g.get('model_page') and g['model_page'] not in {m['page'] for m in M3D}]
+if _miss:
+    raise SystemExit('3D 갤러리 목록(data/models3d.json)에 빠진 모형: ' + ', '.join(_miss))
 
 
 def news_card(g):
@@ -238,6 +244,7 @@ def page(title, desc, path, body, og_image=None, body_cls=''):
     rss_link = (f'<link rel="alternate" type="application/rss+xml" title="{esc(B["name"])} RSS" href="{esc(SITE_URL + u("rss.xml"))}">') if SITE_URL else ''
     guide_nav = f'<a href="{u("guide/")}">설비 상식</a>' if GUIDES else ''
     area_nav = f'<a href="{u("area/")}">지역 안내</a>' if LOCALS else ''
+    m3_nav = f'<a href="{u("3d/")}">3D 모형</a>'
     return f'''<!doctype html>
 <html lang="ko">
 <head>
@@ -279,6 +286,7 @@ def page(title, desc, path, body, og_image=None, body_cls=''):
       <a href="{u('')}#equipment">탐지 장비</a>
       <a href="{u('case/')}">시공 사례</a>
       {guide_nav}
+      {m3_nav}
       {area_nav}
     </nav>
     <a class="lang-sw" href="{u('en/')}" hreflang="en" lang="en" aria-label="EN, English version">EN</a>
@@ -292,6 +300,7 @@ def page(title, desc, path, body, og_image=None, body_cls=''):
         <a href="{u('')}#equipment">탐지 장비</a>
         <a href="{u('case/')}">시공 사례<span class="mnav-n">{len(CASES)}</span></a>
         {guide_nav.replace('</a>', f'<span class="mnav-n">{len(GUIDES)}</span></a>')}
+        {m3_nav.replace('</a>', f'<span class="mnav-n">{len(M3D)}</span></a>')}
         {area_nav.replace('</a>', f'<span class="mnav-n">{len(LOCALS)}</span></a>')}
         <a href="{u('')}#area">출동 지역</a>
         <a href="{u('')}#faq">자주 묻는 질문</a>
@@ -487,6 +496,11 @@ def home():
                       f'<ul class="st-row"><li><a class="st-card st-big st-pad st-mist" href="{u("guide/pipe-freeze-prevention/")}"><span class="st-lab">겨울철 설비 상식</span>'
                       f'<span class="st-ct">동파는<br>어디부터 얼까?</span><span class="st-cd">채우고, 감싸고, 흘리기.<br>추위 오기 전에 할 일 세 가지.</span><span class="st-fill">{pic("/cases/2026-01-pyeongtaek-paengseong-shop-toilet-frozen-pipe/burst-ppc-pipe.jpg", "한파에 얼어 터진 냉수 배관", "400px")}</span><span class="st-foot">읽어 보기 &rarr;</span></a></li>'
                       + card3d + ''.join(gcard(g) for g in winter if g is not g3) + f'</ul>{paddles}</section>')
+    m3_cards = ''.join(f'<li><a class="st-card st-prod" href="{u(m["page"].lstrip("/"))}"><span class="st-p-img" style="position:relative">{pic(m3_img(m), m["title"] + " 3D 모형", "(min-width: 734px) 230px, 200px")}<span class="v3d-badge">3D</span></span>'
+                       f'<span class="st-p-tag">{esc(M3_CAT[m["cats"][0]])}</span><span class="st-p-t">{esc(m["title"])}</span><span class="st-p-d">{esc(m["desc"])}</span><span class="st-go" aria-hidden="true">›</span></a></li>'
+                       for m in sorted((m for m in M3D if m.get('home')), key=lambda m: m['home']))
+    m3_sec = (f'<section class="st-sec" id="models3d"><div class="st-head st-px"><h2 class="st-h2"><span class="k">3D로 보는 설비.</span> <span class="s">벽과 바닥 속을 돌려 보세요.</span></h2>'
+              f'<a class="st-all" href="{u("3d/")}">{len(M3D)}개 모두 보기 ›</a></div><ul class="st-row">{m3_cards}</ul>{paddles}</section>')
     valve_card = ''
     if valve:
         valve_card = (f'<li><a class="st-card st-big st-oak" href="{u("guide/main-water-valve-shutoff/")}"><span class="st-pad" style="display:block"><span class="st-lab">가장 먼저 할 일</span>'
@@ -541,6 +555,7 @@ def home():
   <div class="st-head st-px"><h2 class="st-h2"><span class="k">설비 상식.</span> <span class="s">부르기 전에 읽어 보세요.</span></h2><a class="st-all" href="{u('guide/')}">{len(GUIDES)}개 모두 보기 ›</a></div>
   <ul class="st-row">{valve_card}{''.join(gcard(g) for g in more)}</ul>{paddles}
 </section>
+{m3_sec}
 
 <section class="st-sec" id="principles">
   <div class="st-head st-px"><h2 class="st-h2"><span class="k">대표가 직접 갑니다.</span> <span class="s">{esc(exp)}.</span></h2></div>
@@ -811,6 +826,42 @@ def guide_list():
 </section>
 <section class="sec"><div class="wrap">{call_block('직접 해결이 어렵다면', '사진을 문자로 보내 주시면 먼저 봐 드립니다.')}</div></section>'''
     return page(f"설비 상식 | {B['name']}", "누수·하수구 막힘·동파처럼 집에서 생기는 배관 문제, 직접 확인하는 방법과 업체를 불러야 할 때를 20년 넘게 현장을 다닌 설비 대표가 실제 사례와 함께 정리했습니다.", 'guide/', body)
+
+
+def m3_img(m):
+    return f"guides/3d-gallery/{m['id']}.jpg"
+
+
+def models_page():
+    n = {k: sum(1 for m in M3D if k in m['cats']) for k in M3_CAT}
+    chips = ('<div class="g-chips" role="group" aria-label="종류별로 보기"><button type="button" data-c="" aria-pressed="true">전체 ' + str(len(M3D)) + '</button>'
+             + ''.join(f'<button type="button" data-c="{esc(k)}" aria-pressed="false">{esc(v)} {n[k]}</button>' for k, v in M3_CAT.items() if n[k]) + '</div>')
+    cards = ''.join(f'''<li class="m3-card" data-cats="{esc(' '.join(m['cats']))}">
+  <a class="m3-open" href="{u(m['page'].lstrip('/'))}"><span class="m3-img">{pic(m3_img(m), m['title'] + ' 3D 모형', '(min-width: 960px) 290px, (min-width: 600px) 33vw, 50vw', lazy=i > 3)}<span class="v3d-badge">3D</span></span>
+  <span class="m3-cat">{esc(' · '.join(M3_CAT[c] for c in m['cats']))}</span><b class="m3-t">{esc(m['title'])}</b><span class="m3-d">{esc(m['desc'])}</span></a>
+  <a class="m3-more" href="{u(m['link'].lstrip('/'))}">{'현장 글 읽기' if m['link'].startswith('/case/') else '설명 글 읽기'}</a></li>''' for i, m in enumerate(M3D))
+    js = ("<script>(function(){var bs=document.querySelectorAll('.g-chips button');function f(c){bs.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.c===c)});"
+          "document.querySelectorAll('.m3-card').forEach(function(e){e.hidden=!!c&&e.dataset.cats.split(' ').indexOf(c)<0})}"
+          "bs.forEach(function(b){b.addEventListener('click',function(){f(b.dataset.c);history.replaceState(null,'',b.dataset.c?'#'+b.dataset.c:location.pathname);if(window.gtag)gtag('event','gallery3d_filter',{category:b.dataset.c||'all'})})});"
+          "var h=location.hash.slice(1);if([].some.call(bs,function(b){return b.dataset.c===h}))f(h)})()</script>")
+    ld = ''
+    if SITE_URL:
+        ld = '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@type': 'ItemList', 'name': '설비 3D 모형', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i + 1, 'name': m['title'], 'url': SITE_URL + u(m['page'].lstrip('/')), 'image': SITE_URL + u(m3_img(m))} for i, m in enumerate(M3D)]}, ensure_ascii=False) + '</script>'
+    body = f'''
+<section class="sec page-head">
+  <div class="wrap">
+    <nav class="crumb" aria-label="위치"><a href="{u('')}">홈</a> / 3D 모형</nav>
+    <h1 class="h1">3D로 보는 우리 집 설비</h1>
+    <p class="lead">벽과 바닥 속에 숨은 배관을 손가락으로 돌려 보세요. 모두 {len(M3D)}개입니다.</p>
+    {chips}
+    <ul class="m3-grid">{cards}</ul>
+    <p class="m3-note">이해를 돕기 위한 모형입니다. 치수와 배치에는 예시가 섞여 있고, 모형마다 어디까지가 예시인지 적어 두었습니다.</p>
+    {js}
+  </div>
+</section>
+<section class="sec"><div class="wrap">{call_block('우리 집은 어떤 상태일까요?', '사진을 문자로 보내 주시면 먼저 봐 드립니다.')}</div></section>{ld_breadcrumb([('홈', ''), ('3D 모형', '3d/')])}{ld}'''
+    return page(f"설비 3D 모형 {len(M3D)}개: 계량기·동파·난방·배수구 속 | {B['name']}", "수도 계량기, 부동전, 난방 분배기, 온돌 바닥, 욕실 배수구, 우수관과 오수관까지. 눈에 안 보이는 배관 속을 3D로 돌려 보며 물이 어디로 흐르고 어디서 새는지 확인하세요.", '3d/', body)
 
 
 def ld_article(g):
@@ -1259,11 +1310,12 @@ def main():
         write('guide/index.html', guide_list())
         for g in GUIDES:
             write(f"guide/{g['slug']}/index.html", guide_page(g))
+    write('3d/index.html', models_page())
     write('404.html', page(f"페이지를 찾을 수 없습니다 | {B['name']}", '', '404.html',
                            f'<section class="sec page-head"><div class="wrap narrow"><h1 class="h1">페이지를 찾을 수 없습니다</h1>'
                            f'<p class="lead"><a href="{u("")}">홈으로 가기</a></p>{call_block("급하신가요?", "바로 전화 주세요.")}</div></section>'))
     if INDEX and SITE_URL:
-        urls = [u(''), u('selfcheck/'), u('en/')] + ([u('area/')] if LOCALS else []) + [u(f"area/{l['slug']}/") for l in LOCALS] + [u('case/')] + [u(f"case/{c['slug']}/") for c in CASES] + \
+        urls = [u(''), u('selfcheck/'), u('3d/'), u('en/')] + ([u('area/')] if LOCALS else []) + [u(f"area/{l['slug']}/") for l in LOCALS] + [u('case/')] + [u(f"case/{c['slug']}/") for c in CASES] + \
             ([u('guide/')] + [u(f"guide/{g['slug']}/") for g in GUIDES] if GUIDES else [])
         def _iso(d):
             parts = [p for p in str(d or '').split('-') if p]
@@ -1272,6 +1324,7 @@ def main():
         LMD = json.load(open(_lp, encoding='utf-8')) if os.path.exists(_lp) else {}
         lm = {u(f"case/{c['slug']}/"): LMD.get(f"case/{c['slug']}") or _iso(c.get('updated') or c.get('date')) for c in CASES}
         lm.update({u(f"guide/{g['slug']}/"): LMD.get(f"guide/{g['slug']}") or _iso(g.get('updated') or g.get('date')) for g in GUIDES})
+        lm[u('3d/')] = max(m['date'] for m in M3D)
         newest = max([v for v in lm.values() if v] or [''])
         for x in [u(''), u('selfcheck/'), u('en/'), u('case/'), u('guide/'), u('area/')]:
             lm.setdefault(x, newest)
@@ -1286,6 +1339,7 @@ def main():
                  f"- 상호: {B['name']} / 대표: {B['owner']} / 사업자등록번호: {B['biz_no']}", f"- 출동 지역: {', '.join(B['areas'] + B['areas_more'])}", f"- 네이버 블로그: {B['naver_blog']}", '',
                  '## 지역 안내'] + [f"- [{l['title']}]({SITE_URL}{u('area/' + l['slug'] + '/')}): {l.get('description', '')}" for l in LOCALS] + \
                 ['', '## 실제 현장'] + [f"- [{c['title']}]({SITE_URL}{u('case/' + c['slug'] + '/')}) ({case_date(c)})" for c in CASES] + \
+                ['', '## 3D 모형'] + [f"- [{m['title']}]({SITE_URL}{u(m['page'].lstrip('/'))}): {m['desc']}" for m in M3D] + \
                 ['', '## 설비 상식'] + [f"- [{g['title']}]({SITE_URL}{u('guide/' + g['slug'] + '/')})" for g in GUIDES]
         write('llms.txt', '\n'.join(lines) + '\n')
     write('.nojekyll', '')

@@ -1,0 +1,17 @@
+{
+ "_about": "3D 모형 갤러리(/3d/)와 홈 '3D로 보는 설비' 줄의 목록. 새 3D를 게시하면 여기에 한 줄 추가하고 python3 tools/make_3d_thumbs.py <id> 로 썸네일을 만든다. cats 는 여러 개 가능(첫 번째가 대표). shot 은 썸네일을 찍을 주소 옵션.",
+ "cats": {"meter": "수도·계량기", "freeze": "겨울·동파", "heat": "난방", "drain": "하수·배수", "leak": "누수 원인"},
+ "items": [
+  {"id": "storm-sewage", "cats": ["drain"], "page": "/guides/front-balcony-washer-downpipe/3d/", "link": "/guide/front-balcony-washer-downpipe/", "title": "세탁기 물은 어느 관으로?", "desc": "빗물 우수관과 생활하수 오수관이 나뉘는 길을 아파트 단면으로 봅니다.", "date": "2026-12-25", "shot": "?st_n&embed", "home": 1},
+  {"id": "drain-leak", "cats": ["leak", "drain"], "page": "/guides/bathroom-drain-smell/leak-3d/", "link": "/case/2026-11-cheonan-dongnam-apt-aircon-drain-laundry-leak/", "title": "배수구 둘레로 새는 물길", "desc": "둘레 방수가 깨지면 물이 어떻게 아랫집 천장까지 가는지 정상과 비교합니다.", "date": "2026-12-22", "shot": "?st_b&embed", "home": 2},
+  {"id": "frozen-meter-thaw", "cats": ["freeze", "meter"], "page": "/guides/frozen-pipe-thaw/3d/", "link": "/guide/frozen-pipe-thaw/", "title": "언 수도 계량기 녹이기", "desc": "물수건, 미지근한 물, 끓는 물을 바꿔 가며 어떻게 다른지 봅니다.", "date": "2026-12-10", "shot": "?still&towel"},
+  {"id": "drain-trap", "cats": ["drain"], "page": "/guides/bathroom-drain-smell/3d/", "link": "/guide/bathroom-drain-smell/", "title": "욕실 배수구 트랩 속", "desc": "고인 물이 마르면 냄새가 어디로 올라오는지 단면으로 봅니다.", "date": "2026-12-11", "shot": "?still", "home": 5},
+  {"id": "house-piping", "cats": ["meter"], "page": "/guides/main-water-valve-shutoff/3d/", "link": "/guide/main-water-valve-shutoff/", "title": "우리 집 물길 지도", "desc": "찬물, 더운물, 쓴 물 길을 하나씩 켜 보며 따라갑니다.", "date": "2026-12-10", "shot": "?still"},
+  {"id": "water-meter", "cats": ["meter", "leak"], "page": "/guides/water-meter-leak-check/3d/", "link": "/guide/water-meter-leak-check/", "title": "수도 계량기와 별침", "desc": "물을 쓰고, 잠그고, 새게 해 보며 별침이 언제 도는지 봅니다.", "date": "2026-12-10", "shot": "?still"},
+  {"id": "meter-box", "cats": ["freeze", "meter"], "page": "/guides/pipe-freeze-prevention/3d/", "link": "/guide/pipe-freeze-prevention/", "title": "계량기함 보온", "desc": "빈 통과 보온한 통을 바꿔 보며 어디부터 어는지 봅니다.", "date": "2026-12-10", "shot": "?still&ins"},
+  {"id": "pipe-freeze", "cats": ["freeze", "leak"], "page": "/guides/pipe-freeze-temperature/3d/", "link": "/guide/pipe-freeze-temperature/", "title": "수도관이 얼어 터지는 순서", "desc": "얼음 마개와 갇힌 물이 관을 어떻게 터뜨리는지 다섯 단계로 봅니다.", "date": "2026-12-08", "shot": "?still&step=5", "vw": 1500, "cx": 1},
+  {"id": "ondol", "cats": ["heat", "leak"], "page": "/guides/heating-pipe-leak-signs/3d/", "link": "/guide/heating-pipe-leak-signs/", "title": "온돌 바닥 단면", "desc": "난방 배관이 묻힌 층을 펼쳐 보고, 새면 물이 어디로 번지는지 봅니다.", "date": "2026-12-06", "shot": "?still", "home": 4},
+  {"id": "manifold", "cats": ["heat"], "page": "/guides/one-room-heating-cold/3d/", "link": "/guide/one-room-heating-cold/", "title": "난방 분배기와 바닥 배관", "desc": "방 밸브를 직접 잠가 보고 바닥 속 배관도 열어 봅니다.", "date": "2026-12-03", "shot": "?still", "home": 3},
+  {"id": "hydrant", "cats": ["freeze", "meter"], "page": "/guides/frost-free-hydrant-winter/3d/", "link": "/guide/frost-free-hydrant-winter/", "title": "땅속 부동전 구조", "desc": "핸들을 잠그면 땅속에서 물이 빠지는 원리를 봅니다.", "date": "2026-12-02", "shot": "?still"}
+ ]
+}
