@@ -100,6 +100,7 @@ body:not(.still) .lbl.i span::after{content:none}
 .lbl.i i{font-style:normal;padding:0 7px}.lbl.i em{display:none;font-style:normal;padding-right:9px}
 .lbl.i.sel em{display:inline}.lbl.i.sel{z-index:3}
 </style>
+<link rel="stylesheet" href="/assets/model3d-v2.css">
 </head>
 <body>
 <div class="wrap">
@@ -129,6 +130,9 @@ body:not(.still) .lbl.i span::after{content:none}
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {v2ui} from '/assets/model3d-v2.js';
+import {props} from '/assets/model3d-props.js';
+var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
 
 const qs=new URLSearchParams(location.search);
 const REC=qs.has('rec'), STILL=qs.has('still')||REC, EMBED=qs.has('embed');
@@ -148,12 +152,12 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 stage.prepend(renderer.domElement);
 
-const scene=new THREE.Scene();scene.background=new THREE.Color('#E9E5DA');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#D3E6EF');
 const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
 
 const camera=new THREE.PerspectiveCamera(30,1,0.1,200);
-const HOME={pos:new THREE.Vector3(15,5.5,46),tgt:new THREE.Vector3(0.6,-1.0,0)};
+const HOME=STILL?{pos:new THREE.Vector3(15,5.5,46),tgt:new THREE.Vector3(0.6,-1.0,0)}:{pos:new THREE.Vector3(16,10,61),tgt:new THREE.Vector3(0.4,.6,-1)};
 camera.position.copy(HOME.pos);
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.target.copy(HOME.tgt);controls.enableDamping=true;controls.minDistance=5;controls.maxDistance=70;
@@ -311,18 +315,21 @@ const INFO={
  '피스톤(O링)':{t:'피스톤(O링)',b:['스프링 위에 얹힌 마개예요. 물을 쓸 때는 올라가서 O링으로 퇴수구멍을 막아요.','잠글 때는 아래로 눌려 퇴수구멍이 열려요.','O링이 닳으면 물을 쓰는 중에도 퇴수구멍으로 물이 새요.']},
  '스프링':{t:'스프링',b:['피스톤을 위로 밀어 올리는 스프링이에요.','스프링이 녹슬거나 부러져 피스톤이 제자리에 못 오면 퇴수구멍으로 물이 계속 새요.'],tip:'잠가도, 열어도 주변이 젖는다면 속 부속 고장일 수 있어요.'},
 };
+// 배경: 겨울 마당(담·눈사람·나무) — 모양은 예시
+{const zb=FZ-D;put(PRP.brickWall(W,4.6,.5,.62),0,0,zb+.3);PRP.add(scene,PRP.B(W+.2,.35,.9),PRP.M('#FAFDFF'),0,4.7,zb+.3);put(PRP.snowman(1.35),-3.6,0,FZ-2.6,.45);put(PRP.tree(1.9),4.6,0,zb+1.6);
+ const sm=PRP.M('#FAFDFF');[[-4.6,-4.6,1.5],[4.2,-2.4,1.3],[1.6,-5.2,1.6]].forEach(([x,z,r])=>{const m=PRP.add(scene,PRP.S(r),sm,x,0,z);m.scale.y=.22;});}
 let MOB=false;
 const L=[
- {txt:'퇴수 밸브(상부 핸들)',p:()=>MOB?new THREE.Vector3(-5.0,TB+1.2,0):STILL?new THREE.Vector3(1.0,TB+3.0,0):new THREE.Vector3(-3.2,TB+2.1,0)},
- {txt:'수도꼭지',p:()=>MOB?new THREE.Vector3(FX+3.2,FY-1.0,0):STILL?new THREE.Vector3(FX+3.4,FY+0.2,0):new THREE.Vector3(FX+3.6,FY+1.4,0)},
- {txt:'몸통(보온 파이프)',p:()=>MOB?new THREE.Vector3(3.4,3.0,0):new THREE.Vector3(2.4,2.6,0)},
- {txt:'철심(작동봉)',p:()=>MOB?new THREE.Vector3(-3.6,-8.6,0):new THREE.Vector3(1.8,-8.2,0)},
+ {txt:'퇴수 밸브(상부 핸들)',p:()=>STILL?(MOB?new THREE.Vector3(-5.0,TB+1.2,0):STILL?new THREE.Vector3(1.0,TB+3.0,0):new THREE.Vector3(-3.2,TB+2.1,0)):new THREE.Vector3(0,TB+2.05,0.7)},
+ {txt:'수도꼭지',p:()=>STILL?(MOB?new THREE.Vector3(FX+3.2,FY-1.0,0):STILL?new THREE.Vector3(FX+3.4,FY+0.2,0):new THREE.Vector3(FX+3.6,FY+1.4,0)):new THREE.Vector3(FX+0.65,FY+0.1,0.35)},
+ {txt:'몸통(보온 파이프)',p:()=>STILL?(MOB?new THREE.Vector3(3.4,3.0,0):new THREE.Vector3(2.4,2.6,0)):new THREE.Vector3(0,3.2,0.62)},
+ {txt:'철심(작동봉)',p:()=>STILL?(MOB?new THREE.Vector3(-3.6,-8.6,0):new THREE.Vector3(1.8,-8.2,0)):new THREE.Vector3(0,-7.6,0.1)},
  {txt:'겨울에 땅이 어는 깊이',p:()=>new THREE.Vector3(-3.7,-2.6,FZ),cls:'w'},
  {txt:'얼지 않는 깊이',p:()=>new THREE.Vector3(3.6,FROST-0.55,FZ),cls:'w'},
- {txt:'하부 본체',p:()=>MOB?new THREE.Vector3(-4.0,VALVE_Y+0.0,0):new THREE.Vector3(-2.3,VALVE_Y-0.9,0)},
- {txt:'퇴수구멍',p:()=>MOB?new THREE.Vector3(3.6,DRAIN_Y-0.3,0):new THREE.Vector3(2.5,DRAIN_Y+0.5,0),cls:'t'},
- {txt:'급수관',p:()=>MOB?new THREE.Vector3(-4.2,EL_Y-0.4,0):new THREE.Vector3(-3.4,EL_Y-1.3,0)},
- {txt:'자갈층',p:()=>MOB?new THREE.Vector3(3.6,-12.8,FZ):new THREE.Vector3(2.9,-13.0,FZ)},
+ {txt:'하부 본체',p:()=>STILL?(MOB?new THREE.Vector3(-4.0,VALVE_Y+0.0,0):new THREE.Vector3(-2.3,VALVE_Y-0.9,0)):new THREE.Vector3(-0.7,VALVE_Y+0.7,0.15)},
+ {txt:'퇴수구멍',p:()=>STILL?(MOB?new THREE.Vector3(3.6,DRAIN_Y-0.3,0):new THREE.Vector3(2.5,DRAIN_Y+0.5,0)):new THREE.Vector3(0.8,DRAIN_Y,0.1),cls:'t'},
+ {txt:'급수관',p:()=>STILL?(MOB?new THREE.Vector3(-4.2,EL_Y-0.4,0):new THREE.Vector3(-3.4,EL_Y-1.3,0)):new THREE.Vector3(-3.2,EL_Y-0.5,0.32)},
+ {txt:'자갈층',p:()=>STILL?(MOB?new THREE.Vector3(3.6,-12.8,FZ):new THREE.Vector3(2.9,-13.0,FZ)):new THREE.Vector3(2.0,-12.3,FZ+0.35)},
 ];
 const LZ=[ // 확대에서만
  {txt:'화살촉 패킹',p:()=>new THREE.Vector3(-0.95,Math.min(rodG.position.y+ROD_BOT+0.45,VALVE_Y+1.0),0.1)},
@@ -342,7 +349,7 @@ function refresh(){
  else if(H===1&&F===0) t='<b>퇴수 밸브는 열고 수도꼭지만 잠근 상태</b> — 몸통 안에 물이 가득 차 있어요. 따뜻한 계절에는 이렇게 두고 수도꼭지로만 쓰지만, <b>겨울에는 이대로 두면 땅 위 부분이 얼 수 있어요.</b>';
  else if(H===0&&F===1) t='<b>겨울에 잠글 때(권장)</b> — 퇴수 밸브를 끝까지 잠그면 철심이 화살촉 패킹으로 피스톤을 눌러 내려 물을 막고, 피스톤 위로 <b>퇴수구멍이 열려</b> 몸통 물이 땅속으로 빠져요. 수도꼭지를 열어 두면 그리로 공기가 들어가 물이 잘 빠집니다. 제품 설명서도 겨울에는 수도꼭지를 열어 둔 채 상부 핸들로만 쓰라고 안내해요.';
  else t='<b>둘 다 잠근 상태</b> — 퇴수구멍은 열리지만 위가 막혀 있어 공기가 잘 안 들어가요. 물이 더디게 빠지거나 덜 빠질 수 있어요. 겨울에는 수도꼭지를 열어 두는 편이 안전합니다.';
- stateEl.innerHTML=t;if(typeof syncAct==='function')syncAct();
+ stateEl.innerHTML=t;if(typeof syncAct==='function')syncAct();V2&&V2.sync();
  const T=H===1&&F===1?['물을 쓸 때','#1F3D36','퇴수 밸브 열림 · 수도꼭지 열림']:H===0&&F===1?['겨울에 잠글 때','#A8472A','퇴수 밸브 잠금 · 꼭지 열어 둠']:H===1?['수도꼭지만 잠근 상태','#1F3D36','퇴수 밸브 열림 · 수도꼭지 잠금']:['둘 다 잠근 상태','#A8472A','퇴수 밸브 잠금 · 수도꼭지 잠금'];
  big.textContent=T[0];big.style.background=T[1];sub2.textContent=T[2];
 }
@@ -367,9 +374,9 @@ function showInfo(key,el,noScroll){const d=INFO[key];if(!d)return;if(!noScroll)e
  infoBody.innerHTML=`<h3>${d.t}</h3><ul>${d.b.map(x=>'<li>'+x+'</li>').join('')}</ul>${d.tip?'<div class="tip">'+d.tip+'</div>':''}${d.src?'<div class="src">'+d.src+'</div>':''}${act}`;
  infoBody.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a[0]==='h')H=+a[1];else F=+a[1];refresh();});
  syncAct();infoEl.classList.add('show');
- if(matchMedia('(max-width:700px)').matches&&!EMBED){if(!infoEl.classList.contains('below')){infoEl.classList.add('below');stage.after(infoEl);}if(!noScroll)infoEl.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+ if(V2){const it=L.find(x=>x.txt===key);V2.shown(it||{txt:key});if(it&&!noScroll)V2.sel(it);}}
 function syncAct(){document.getElementById('infoBody').querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a;b.classList.toggle('on',(a[0]==='h'?H:F)===+a[1]);});}
-document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');if(selEl)selEl.classList.remove('sel');selEl=null;};
+document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');if(selEl)selEl.classList.remove('sel');selEl=null;V2&&V2.close();};
 // 터치로 핸들·꼭지 열고 잠그기
 const hitMat=new THREE.MeshBasicMaterial({visible:false});
 const hitKnob=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.0,0.9,16),hitMat);knob.add(hitKnob);
@@ -383,7 +390,7 @@ let lastT=0;renderer.domElement.addEventListener('pointerup',e=>{if(!down)return
 renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;renderer.domElement.style.cursor=pick(e)?'pointer':'';});
 let used=false;
 const taps=[0,1].map(()=>{const d=document.createElement('div');d.className='tap';stage.appendChild(d);return d;});
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=!STILL&&w<560;if(MOB&&!was){HOME.tgt.set(0.4,-1.9,0);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=REC?32:STILL?(w/h<1?30:26):(w/h<0.8?31:30);camera.updateProjectionMatrix();}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=!STILL&&w<560;if(MOB&&!was){HOME.tgt.set(0.2,.7,-1);HOME.pos.set(15,10,66);if(!STILL)camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=REC?32:STILL?(w/h<1?30:26):(w/h<0.8?31:30);camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);resize();
 const insCam=new THREE.PerspectiveCamera(30,1,0.1,100);insCam.position.set(3.0,-9.4,7.4);insCam.lookAt(0.15,-11.15,0);
 
@@ -413,7 +420,7 @@ function tick(){
  arrows.forEach((a,i)=>{a.visible=flowing;a.position.set(-4.8+((i*1.1+tt*1.4)%4.0),EL_Y-0.5,0.36);});
  controls.update();
  const w=stage.clientWidth,hh=stage.clientHeight;
- renderer.setScissorTest(false);renderer.setViewport(0,0,w,hh);renderer.render(scene,camera);
+ V2&&V2.frame();renderer.setScissorTest(false);renderer.setViewport(0,0,w,hh);renderer.render(scene,camera);
  const zoomed=!STILL&&camera.position.distanceTo(controls.target)<13&&controls.target.y<-8;
  place(L,camera,w,hh,0,0,!zoomed);
  if(!STILL){[[knob.getWorldPosition(new THREE.Vector3())],[new THREE.Vector3(FX+0.65,FY+0.7,0)]].forEach(([p],i)=>{const v=p.project(camera);taps[i].style.left=((v.x+1)/2*w)+'px';taps[i].style.top=((1-v.y)/2*hh)+'px';taps[i].style.display=used?'none':'block';});}
@@ -431,7 +438,11 @@ let firstDone=false,recDt=1/30;
 window.recStep=(n)=>{for(let i=0;i<n;i++)tick();};
 window.recSet=(hv,fv,title,sub,color)=>{H=hv;F=fv;refresh();if(title){big.textContent=title;big.style.background=color||'#1F3D36';sub2.textContent=sub||'';}};
 window.recCam=(az)=>{const t=new THREE.Vector3(-3.6,-2.3,0),d=HOME.pos.distanceTo(t),pol=Math.acos((HOME.pos.y-t.y)/d);camera.position.set(t.x+d*Math.sin(pol)*Math.sin(az),t.y+d*Math.cos(pol),t.z+d*Math.sin(pol)*Math.cos(az));controls.target.copy(t);};
-tick();window.__ready=true;
+tick();V2=v2ui({THREE,stage,camera,controls,HOME,L,STILL,flyTo,select:o=>showInfo(o.txt,o.el),ev,key:o=>o.txt,name:o=>o.txt,focus:19,photo:{src:'/cases/2026-02-yongin-house-frost-free-hydrant-replacement/hydrant-replaced-finished.jpg',label:'실제: 부동전',cap:'용인 단독주택 마당 현장, 새로 바꾼 부동전'},infoPhoto:{'몸통(보온 파이프)':{src:'/cases/2026-02-yongin-house-frost-free-hydrant-replacement/hydrant-replaced-finished.jpg',label:'실제: 부동전',cap:'용인 단독주택 마당 현장, 새로 바꾼 부동전'},'하부 본체':{src:'/cases/2026-02-yongin-house-frost-free-hydrant-replacement/old-hydrant-exposed.jpg',label:'실제: 땅속 몸통',cap:'용인 단독주택 마당 현장, 땅을 파서 드러난 부동전 몸통'}},states:[
+ {id:'w',label:'겨울에 잠글 때',cls:'t',cap:'핸들을 끝까지 잠그면 몸통 물이 땅속으로 빠져요',on:()=>H===0&&F===1,set:()=>{H=0;F=1;refresh();}},
+ {id:'u',label:'물 쓸 때',cap:'퇴수구멍이 막히고 물이 몸통을 타고 올라와요',on:()=>H===1&&F===1,set:()=>{H=1;F=1;refresh();}},
+ {id:'x',label:'꼭지만 잠금',cap:'몸통에 물이 남아 겨울에는 얼 수 있어요',on:()=>H===1&&F===0,set:()=>{H=1;F=0;refresh();}}],cap:'둘 다 잠그면 물이 더디게 빠져요. 꼭지는 열어 두세요'});
+if(!STILL)V2.sync();window.__ready=true;
 </script>
 </body>
 </html>

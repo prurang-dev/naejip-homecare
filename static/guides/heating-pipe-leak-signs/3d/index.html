@@ -93,6 +93,7 @@ body.embed .views{margin:0 8px;gap:6px;flex-wrap:nowrap;overflow-x:auto}body.emb
 body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5}
 @media (max-width:700px){.pin{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:12px}.call span{font-size:12px}.stage{height:64vh;min-height:440px}.ctrl{grid-template-columns:1fr}.hint,.badge{display:none} .info.below{position:static;max-width:none;margin-top:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);border:1px solid var(--line);background:var(--card);color:var(--ink)}.info.below h3{color:var(--ink)}}
 </style>
+<link rel="stylesheet" href="/assets/model3d-v2.css">
 </head>
 <body>
 <div class="wrap">
@@ -122,6 +123,9 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {v2ui} from '/assets/model3d-v2.js';
+import {props} from '/assets/model3d-props.js';
+var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
 
 const qs=new URLSearchParams(location.search);
 const STILL=qs.has('still'), EMBED=qs.has('embed'), LITE=qs.has('lite');
@@ -141,7 +145,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#E9E5DA');
 const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
 const camera=new THREE.PerspectiveCamera(30,1,0.1,400);
-const HOME={pos:new THREE.Vector3(27,14,46),tgt:new THREE.Vector3(0,-3.4,2)};
+const HOME={pos:new THREE.Vector3(26,19,50),tgt:new THREE.Vector3(0,-.6,0)};
 camera.position.copy(HOME.pos);
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.target.copy(HOME.tgt);controls.enableDamping=true;controls.minDistance=8;controls.maxDistance=110;controls.maxPolarAngle=Math.PI*0.6;
@@ -231,6 +235,11 @@ const drips=[...Array(12)].map((_,i)=>{const d=new THREE.Mesh(new THREE.SphereGe
 let wetK=0;
 
 // ----- 이름표 -----
+// 배경: 따뜻한 방(벽지·창문·온도조절기·방석과 고양이) — 모양·크기는 예시
+PRP.add(scene,PRP.B(W,15,.5),PRP.M('#E9DCC4'),0,7.5,Z0-.3);PRP.add(scene,PRP.B(W,1.3,.3),PRP.M('#A97B4F'),0,.66,Z0+.1);put(PRP.window(8,6,.35),-6.5,9.4,Z0+.05);
+[-11.8,-1.2].forEach(x=>PRP.add(scene,PRP.B(1.9,8.4,.6),PRP.M('#C9785A',{roughness:1}),x,9,Z0+.35));PRP.add(scene,PRP.C(.18,.18,13,12),PRP.M('#6B4A2E'),-6.5,13.4,Z0+.5,[0,0,Math.PI/2]);
+{const m=new THREE.Mesh(new THREE.PlaneGeometry(4.4,2.7),new THREE.MeshBasicMaterial({map:PRP.signTex('난방 24℃','#1F3D36','#FFD9A0',512,314,104),toneMapped:false}));m.position.set(6.6,9.4,Z0+.42);PRP.add(scene,PRP.B(5,3.3,.4),PRP.M('#FFFFFF',{roughness:.4}),6.6,9.4,Z0+.15);scene.add(m);}
+[layers.apt[0],layers.house[0]].forEach(g=>{PRP.add(g,PRP.C(3.6,3.6,.8,40),PRP.M('#7BAAA1',{roughness:1}),7.6,.4,-8.1).scale.z=.95;put(PRP.cat(1.45),7.4,.75,-8.2,.12,g);});
 let MOB=false;
 const g=()=>layers[TYPE];
 function lp(i,x){return ()=>{const L=g()[i],d=L.userData.d;return V(x,L.position.y-d.t/2,d.front+0.02);};}
@@ -249,16 +258,16 @@ L.forEach((o,idx)=>{o.n=idx+1;o.id=o.key||('L'+o.i);const p=document.createEleme
  const c=document.createElement('div');c.className='call '+(o.cls||'');
  const go=e=>{e.stopPropagation();select(o);};if(!STILL){p.onclick=go;c.onclick=go;}
  stage.appendChild(p);stage.appendChild(c);o.pin=p;o.call=c;});
-function relabel(){L.forEach(o=>{o.call.innerHTML='<span><i>'+o.n+'</i>'+o.k()+'</span>';o.pin.title=o.k();});buildLegend();}
-function select(o){selKey=o.id;if(pulsing){pulsing=false;L.forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o);buildLegend();}
-function buildLegend(){if(STILL)return;legend.innerHTML='';L.forEach(o=>{if(LITE&&o.lite)return;const b=document.createElement('button');b.className=(o.cls||'')+(o.id===selKey?' sel':'');b.innerHTML='<i>'+o.n+'</i>'+o.k();b.onclick=()=>select(o);legend.appendChild(b);});}
+function relabel(){V2&&V2.renumber();L.forEach(o=>{o.call.innerHTML='<span><i>'+o.n+'</i>'+o.k()+'</span>';o.pin.title=o.k();});buildLegend();V2&&V2.sync();}
+function select(o){selKey=o.id;if(pulsing){pulsing=false;L.forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o);buildLegend();V2&&V2.sel(o);}
+function buildLegend(){if(STILL)return;legend.innerHTML='';(V2?V2.list():L).forEach(o=>{if(LITE&&o.lite)return;const b=document.createElement('button');b.className=(o.cls||'')+(o.id===selKey?' sel':'');b.innerHTML='<i>'+o.n+'</i>'+o.k();b.onclick=()=>select(o);legend.appendChild(b);});}
 const infoEl=document.getElementById('info'),infoBody=document.getElementById('infoBody');
 function showInfo(o){let d;if(o.key)d=INFOX[o.key];else{const t=TYPES[TYPE][o.i];d={t:t.k+' <small style="font-weight:700;color:#5F6660">('+t.mm+' · 법령상 '+t.law+')</small>',b:t.b,src:t.src};}
  ev('ondol3d_info',{label:o.id});
  infoBody.innerHTML=`<h3>${d.t}</h3><ul>${d.b.map(x=>'<li>'+x+'</li>').join('')}</ul>${d.tip?'<div class="tip">'+d.tip+'</div>':''}${d.src?'<div class="src">'+d.src+'</div>':''}`;
  infoEl.classList.add('show');
- if(matchMedia('(max-width:700px)').matches&&!EMBED){if(!infoEl.classList.contains('below')){infoEl.classList.add('below');stage.after(infoEl);}infoEl.scrollIntoView({behavior:'smooth',block:'nearest'});}}
-document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');selKey=null;buildLegend();};
+ V2&&V2.shown(o);}
+document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');selKey=null;buildLegend();V2&&V2.close();};
 
 // ----- UI -----
 const stateEl=document.getElementById('state'),big=document.getElementById('big');
@@ -288,7 +297,7 @@ document.getElementById('cutBtn').onclick=()=>flyTo(CUT.pos,CUT.tgt,'cut');
 document.getElementById('homeBtn').onclick=()=>flyTo(HOME.pos,HOME.tgt,'home');
 document.getElementById('namesBtn').onclick=()=>{NAMES=!NAMES;document.getElementById('namesBtn').textContent=NAMES?'🏷 이름 숨기기':'🏷 이름 모두 보기';ev('ondol3d_names',{on:NAMES?1:0});};
 
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=w<560;if(MOB&&!was&&!fly){HOME.pos.set(21,36,50);HOME.tgt.set(1,-3.5,1);camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<0.9?42:30;camera.updateProjectionMatrix();}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=w<560;if(MOB&&!was&&!fly){HOME.pos.set(30,34,78);HOME.tgt.set(0,-.5,0);camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<0.9?42:30;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);resize();
 refresh();
 
@@ -326,12 +335,18 @@ function tick(){
  wetTop.scale.set(wr,wr*0.8,1);wetTop.position.set(LEAK_P.x,mor.position.y+0.02,LEAK_P.z);
  const sub=Lc[2];wetBot.scale.set(wr*0.7,wr*0.55,1);wetBot.position.set(LEAK_P.x,sub.position.y+0.02,LEAK_P.z);
  drips.forEach((d,i)=>{d.visible=!!LEAK&&wetK>0.3;d.userData.p=(d.userData.p+dt*0.6)%1;const p=d.userData.p;d.position.set(LEAK_P.x+Math.cos(i*2.4)*p*2.2,py+0.25+Math.sin(p*Math.PI)*0.7,LEAK_P.z+Math.sin(i*2.4)*p*1.6);});
- controls.update();renderer.render(scene,camera);
+ V2&&V2.frame();controls.update();renderer.render(scene,camera);
  place();leaders.innerHTML=layout();
  if(!firstDone){firstDone=true;document.getElementById('loading').classList.add('done');ev('ondol3d_ready');}
  requestAnimationFrame(tick);
 }
 if(qs.has('cut')){camera.position.copy(CUT.pos);controls.target.copy(CUT.tgt);}
+V2=v2ui({THREE,stage,camera,controls,HOME,L,STILL,LITE,flyTo,select,relabel,ev,focus:26,photo:{src:'/cases/2026-11-songtan-floor-leak/excavation-old-pipes.jpg',label:'실제: 배관',cap:'평택 송탄 빌라 현장, 바닥을 열어 드러난 난방 배관'},states:[
+ {id:'n',label:'평소',cap:'방바닥은 다섯 층으로 쌓여 있어요',on:()=>!HEAT&&!EX&&!LEAK,set:()=>{HEAT=0;EX=0;LEAK=0;refresh();}},
+ {id:'h',label:'난방 중',cap:'따뜻한 물이 돌며 바닥을 데워요',on:()=>HEAT&&!EX&&!LEAK,set:()=>{HEAT=1;EX=0;LEAK=0;refresh();}},
+ {id:'x',label:'층 펼치기',cap:'층마다 무엇이 있는지 펼쳐 본 모습이에요',on:()=>!!EX&&!LEAK,set:()=>{EX=1;LEAK=0;refresh();}},
+ {id:'l',label:'새면?',cls:'t',cap:'배관이 새면 모르타르가 젖고 장판 밑으로 번져요',on:()=>!!LEAK,set:()=>{LEAK=1;EX=0;refresh();},photo:{src:'/guides/heating-pipe-leak-signs/heating-real-wet-floor.jpg',label:'실제: 젖은 바닥',cap:'평택 송탄 빌라 현장, 장판을 걷자 젖어 있던 시멘트 바닥'}}]});
+if(!STILL)relabel();
 tick();window.__ready=true;
 </script>
 </body>

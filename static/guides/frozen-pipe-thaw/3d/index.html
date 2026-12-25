@@ -92,6 +92,7 @@ body.embed .views{margin:0 8px;gap:6px;flex-wrap:nowrap;overflow-x:auto}body.emb
 body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5}
 @media (max-width:700px){.pin{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:12px}.call span{font-size:12px}.stage{height:64vh;min-height:440px}.ctrl{grid-template-columns:1fr}.hint,.badge{display:none}.gauge{padding:7px 9px;min-width:0}.gauge .bar{width:84px} .info.below{position:static;max-width:none;margin-top:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);border:1px solid var(--line);background:var(--card);color:var(--ink)}.info.below h3{color:var(--ink)}}
 </style>
+<link rel="stylesheet" href="/assets/model3d-v2.css">
 </head>
 <body>
 <div class="wrap">
@@ -122,6 +123,9 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {v2ui} from '/assets/model3d-v2.js';
+import {props} from '/assets/model3d-props.js';
+var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
 
 const qs=new URLSearchParams(location.search);
 const STILL=qs.has('still'), EMBED=qs.has('embed'), LITE=qs.has('lite');
@@ -147,7 +151,7 @@ const scene=new THREE.Scene();scene.background=BG_C.clone();scene.fog=new THREE.
 const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
 const camera=new THREE.PerspectiveCamera(30,1,0.1,400);
-const HOME={pos:new THREE.Vector3(4.5,17,15),tgt:new THREE.Vector3(0.6,-2.6,-0.8)};
+const HOME={pos:new THREE.Vector3(3.5,28,23),tgt:new THREE.Vector3(.9,-1.8,-4.2)};
 if(STILL)HOME.pos.sub(HOME.tgt).multiplyScalar(1.1).add(HOME.tgt);
 camera.position.copy(HOME.pos);
 const controls=new OrbitControls(camera,renderer.domElement);
@@ -285,6 +289,9 @@ kettle.position.set(2.6,PY+5.6,0.3);kettle.rotation.z=0.6;
 const warn=new THREE.Mesh(new THREE.TorusGeometry(2.1,0.12,10,64),new THREE.MeshBasicMaterial({color:'#C8402A',transparent:true,opacity:0,toneMapped:false}));warn.rotation.x=Math.PI/2;warn.position.set(0,PY+1.4,0);scene.add(warn);
 
 // ----- 이름표 -----
+// 배경: 단독주택 마당(집·담·나무·눈사람) — 모양·크기는 예시
+{put(PRP.brickWall(60,8,1.4,1.4),-12,0,-23);PRP.add(scene,PRP.B(60.6,1.1,2.2),PRP.M("#FBFDFF"),-12,8.4,-23);put(PRP.house(1.45),15.2,0,-17.5,-.12);put(PRP.tree(3.6),-13.5,0,-27);put(PRP.tree(2.6),3.5,0,-27);put(PRP.snowman(1.75),11.6,0,-8.4,-.35);const snowM=PRP.M('#FAFDFF');[[-17,2,4],[-14.5,-7,2.6],[14,5,3.4],[6,-7.4,1.6],[21,-3,4]].forEach(([x,z,r])=>{const m=PRP.add(scene,PRP.S(r),snowM,x,-.1,z);m.scale.y=.14;});}
+lidTex.center.set(.5,.5);lidTex.rotation=-Math.PI/2;
 let MOB=false;
 const SRC_S='서울시 내 손안에 서울(2021-11-22, 2026-01-05)';
 const SRC_B='부산광역시 상수도사업본부 공지(2018-11-09)';
@@ -306,15 +313,15 @@ L.forEach((o,idx)=>{o.n=idx+1;const p=document.createElement('div');p.className=
  const c=document.createElement('div');c.className='call '+(o.cls||'');
  const go=e=>{e.stopPropagation();select(o);};if(!STILL){p.onclick=go;c.onclick=go;}
  stage.appendChild(p);stage.appendChild(c);o.pin=p;o.call=c;});
-function relabel(){L.forEach(o=>{o.call.innerHTML='<span><i>'+o.n+'</i>'+o.k+'</span>';o.pin.title=o.k;});buildLegend();}
-function select(o){selKey=o.id;if(pulsing){pulsing=false;L.forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o);buildLegend();}
-function buildLegend(){if(STILL)return;legend.innerHTML='';L.forEach(o=>{const b=document.createElement('button');b.className=(o.cls||'')+(o.id===selKey?' sel':'');b.innerHTML='<i>'+o.n+'</i>'+o.k;b.onclick=()=>select(o);legend.appendChild(b);});}
+function relabel(){V2&&V2.renumber();L.forEach(o=>{o.call.innerHTML='<span><i>'+o.n+'</i>'+o.k+'</span>';o.pin.title=o.k;});buildLegend();V2&&V2.sync();}
+function select(o){selKey=o.id;if(pulsing){pulsing=false;L.forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o);buildLegend();V2&&V2.sel(o);}
+function buildLegend(){if(STILL)return;legend.innerHTML='';(V2?V2.list():L).forEach(o=>{const b=document.createElement('button');b.className=(o.cls||'')+(o.id===selKey?' sel':'');b.innerHTML='<i>'+o.n+'</i>'+o.k;b.onclick=()=>select(o);legend.appendChild(b);});}
 const infoEl=document.getElementById('info'),infoBody=document.getElementById('infoBody');
 function showInfo(o){const d=o.d;ev('thaw3d_info',{label:o.id});
  infoBody.innerHTML=`<h3>${d.t}</h3><ul>${d.b.map(x=>'<li>'+x+'</li>').join('')}</ul>${d.tip?'<div class="tip">'+d.tip+'</div>':''}${d.src?'<div class="src">'+d.src+'</div>':''}`;
  infoEl.classList.add('show');
- if(matchMedia('(max-width:700px)').matches&&!EMBED){if(!infoEl.classList.contains('below')){infoEl.classList.add('below');stage.after(infoEl);}infoEl.scrollIntoView({behavior:'smooth',block:'nearest'});}}
-document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');selKey=null;buildLegend();};
+ V2&&V2.shown(o);}
+document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');selKey=null;buildLegend();V2&&V2.close();};
 
 // ----- UI -----
 const stateEl=document.getElementById('state'),big=document.getElementById('big'),gBar=document.getElementById('gBar'),gT=document.getElementById('gT');
@@ -344,7 +351,7 @@ document.getElementById('homeBtn').onclick=()=>flyTo(HOME.pos,HOME.tgt,'home');
 document.getElementById('resetBtn').onclick=()=>{FZ=1;iceK=1;METHOD=0;refresh();ev('thaw3d_reset');};
 document.getElementById('namesBtn').onclick=()=>{NAMES=!NAMES;document.getElementById('namesBtn').textContent=NAMES?'🏷 이름 숨기기':'🏷 이름 모두 보기';ev('thaw3d_names',{on:NAMES?1:0});};
 
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=w<560;if(MOB&&!was&&!fly){HOME.pos.set(0.8,17.5,10.5);HOME.tgt.set(0.3,-3.0,0.2);camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<0.9?44:30;camera.updateProjectionMatrix();}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=w<560;if(MOB&&!was&&!fly){HOME.pos.set(2.6,41,27);HOME.tgt.set(1.0,-1.5,-5.4);camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<0.9?44:30;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);resize();
 refresh();
 
@@ -397,12 +404,18 @@ function tick(){
  // 글·게이지
  const s=stateText();if(s[0]!==lastTxt){lastTxt=s[0];stateEl.innerHTML=s[0];big.textContent=s[1];big.style.background=s[2];}
  const pc=BROKEN?100:Math.round(iceK*100);gBar.style.width=pc+'%';gT.textContent=BROKEN?'유리 깨짐 — 녹이지 않기':(pc>0?'남은 얼음 '+pc+'%':'다 녹음 · 별침 확인');
- controls.update();renderer.render(scene,camera);
+ V2&&V2.frame();controls.update();renderer.render(scene,camera);
  place();leaders.innerHTML=layout();
  if(!firstDone){firstDone=true;document.getElementById('loading').classList.add('done');ev('thaw3d_ready');}
  requestAnimationFrame(tick);
 }
 if(qs.has('cut')){camera.position.copy(CUT.pos);controls.target.copy(CUT.tgt);}
+V2=v2ui({THREE,stage,camera,controls,HOME,L,STILL,LITE,flyTo,select,relabel,ev,focus:14,photo:{src:'/cases/2026-02-osan-restaurant-burst-pipe/water-meter-check.jpg',label:'실제: 계량기 함',cap:'오산 1층 식당 상가 현장의 마당 계량기 함'},infoPhoto:{glass:{src:'/cases/2026-02-osan-restaurant-burst-pipe/water-meter-check.jpg',label:'실제: 계량기 함',cap:'오산 1층 식당 상가 현장의 마당 계량기 함'}},cap:()=>BROKEN?'유리가 깨졌으면 녹이지 말고 밸브를 잠근 뒤 신고하세요':'꽁꽁 언 계량기예요. 녹이는 방법을 골라 보세요',states:[
+ {id:'m1',label:'물수건',cap:()=>iceK<.05&&!0?'다 녹았어요. 수도꼭지를 잠그고 별침이 멈추는지 보세요':'따뜻한 물수건으로 감싸 천천히 녹여요',on:()=>METHOD===1&&!BROKEN,set:()=>{BROKEN=0;METHOD=1;FZ=1;iceK=Math.max(iceK,.9);refresh();}},
+ {id:'m2',label:'미지근한 물',cap:()=>iceK<.05&&!0?'다 녹았어요. 수도꼭지를 잠그고 별침이 멈추는지 보세요':'40℃ 이하 미지근한 물을 천천히 부어요',on:()=>METHOD===2&&!BROKEN,set:()=>{BROKEN=0;METHOD=2;FZ=1;iceK=Math.max(iceK,.9);refresh();}},
+ {id:'m3',label:'드라이어',cap:()=>iceK<.05&&!0?'다 녹았어요. 수도꼭지를 잠그고 별침이 멈추는지 보세요':'드라이어로 고루 녹여요. 자리를 비우지 마세요',on:()=>METHOD===3&&!BROKEN,set:()=>{BROKEN=0;METHOD=3;FZ=1;iceK=Math.max(iceK,.9);refresh();}},
+ {id:'m4',label:'끓는 물 ✕',cls:'t',cap:()=>iceK<.05&&!1?'다 녹았어요. 수도꼭지를 잠그고 별침이 멈추는지 보세요':'끓는 물은 안 돼요. 계량기가 열에 상해요',on:()=>METHOD===4&&!BROKEN,set:()=>{BROKEN=0;METHOD=4;FZ=1;iceK=Math.max(iceK,.9);refresh();}}]});
+if(!STILL)relabel();
 tick();window.__ready=true;
 </script>
 </body>

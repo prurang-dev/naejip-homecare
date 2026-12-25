@@ -90,6 +90,7 @@ body.embed .views{margin:0 8px;gap:6px;flex-wrap:nowrap;overflow-x:auto}body.emb
 body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5}
 @media (max-width:700px){.pin{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:12px}.call span{font-size:12px}.stage{height:64vh;min-height:440px}.ctrl{grid-template-columns:1fr}.hint,.badge{display:none}.key{font-size:11.5px;padding:6px 9px} .info.below{position:static;max-width:none;margin-top:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);border:1px solid var(--line);background:var(--card);color:var(--ink)}.info.below h3{color:var(--ink)}}
 </style>
+<link rel="stylesheet" href="/assets/model3d-v2.css">
 </head>
 <body>
 <div class="wrap">
@@ -121,6 +122,9 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {v2ui} from '/assets/model3d-v2.js';
+import {props} from '/assets/model3d-props.js';
+var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
 
 const qs=new URLSearchParams(location.search);
 const STILL=qs.has('still'), EMBED=qs.has('embed'), LITE=qs.has('lite');
@@ -142,7 +146,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#E9E5DA');scene.
 const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
 const camera=new THREE.PerspectiveCamera(30,1,0.1,300);
-const HOME={pos:new THREE.Vector3(3.6,14,12),tgt:new THREE.Vector3(1.0,-0.6,-1.3)};
+const HOME={pos:new THREE.Vector3(2.6,16.5,15.5),tgt:new THREE.Vector3(.1,-.6,-.4)};
 if(STILL)HOME.pos.sub(HOME.tgt).multiplyScalar(1.02).add(HOME.tgt);
 camera.position.copy(HOME.pos);
 const controls=new OrbitControls(camera,renderer.domElement);
@@ -303,6 +307,13 @@ makeFlow('c','#7FB2FF');makeFlow('h','#FFB08A');makeFlow('d','#D8C6A8');
 const dummy=new THREE.Object3D();
 
 // ----- 이름표 -----
+// 가구(집 안임을 알아보게) — 모양·배치는 예시
+{const F=(g,x,z,ry=0)=>{const v=P(x,0,z);put(g,v.x,.02,v.z,ry);};
+ F(PRP.sofa(2.6),6.0,8.3,Math.PI);F(PRP.tv(1.5),6.0,4.75,0);PRP.add(scene,PRP.B(2.6,.03,1.7),PRP.M('#D9A08A',{roughness:1}),...P(6.0,.02,6.6).toArray());F(PRP.table(1.0,.55,.38),6.0,6.6);F(PRP.plant(1.1),8.5,8.5);
+ F(PRP.bed(1.8,2.1),11.4,7.4,0);F(PRP.plant(.8),12.6,8.5);
+ F(PRP.bed(1.2,2.0,'#C9A0A0'),.85,7.6,0);F(PRP.table(1.2,.6,.72),2.6,8.4,0);F(PRP.chair('#2F6F78'),2.6,7.8,Math.PI);
+ F(PRP.table(1.2,.6,.72),1.0,.5,0);F(PRP.chair(),1.0,1.05,0);PRP.add(scene,PRP.B(.9,1.5,.35),PRP.M('#C99F6C'),...P(.7,.75,3.2).toArray());
+ PRP.add(scene,PRP.B(.7,1.5,.65),PRP.M('#E6EAEA',{roughness:.35}),...P(7.95,.75,.45).toArray());}
 let MOB=false;
 const SRC_K='KDS 57 70 00 급수시설(2022)';
 const SRC_S='서울시 내 손안에 서울(2021-11-22)';
@@ -331,15 +342,15 @@ L.forEach((o,idx)=>{o.n=idx+1;const p=document.createElement('div');p.className=
  const c=document.createElement('div');c.className='call '+(o.cls||'');
  const go=e=>{e.stopPropagation();select(o);};if(!STILL){p.onclick=go;c.onclick=go;}
  stage.appendChild(p);stage.appendChild(c);o.pin=p;o.call=c;});
-function relabel(){L.forEach(o=>{o.call.innerHTML='<span><i>'+o.n+'</i>'+o.k+'</span>';o.pin.title=o.k;});buildLegend();}
-function select(o){selKey=o.id;if(pulsing){pulsing=false;L.forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o);buildLegend();}
-function buildLegend(){if(STILL)return;legend.innerHTML='';L.forEach(o=>{const b=document.createElement('button');b.className=(o.cls||'')+(o.id===selKey?' sel':'');b.innerHTML='<i>'+o.n+'</i>'+o.k;b.onclick=()=>select(o);legend.appendChild(b);});}
+function relabel(){V2&&V2.renumber();L.forEach(o=>{o.call.innerHTML='<span><i>'+o.n+'</i>'+o.k+'</span>';o.pin.title=o.k;});buildLegend();V2&&V2.sync();}
+function select(o){selKey=o.id;if(pulsing){pulsing=false;L.forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o);buildLegend();V2&&V2.sel(o);}
+function buildLegend(){if(STILL)return;legend.innerHTML='';(V2?V2.list():L).forEach(o=>{const b=document.createElement('button');b.className=(o.cls||'')+(o.id===selKey?' sel':'');b.innerHTML='<i>'+o.n+'</i>'+o.k;b.onclick=()=>select(o);legend.appendChild(b);});}
 const infoEl=document.getElementById('info'),infoBody=document.getElementById('infoBody');
 function showInfo(o){const d=o.d;ev('pipemap3d_info',{label:o.id});
  infoBody.innerHTML=`<h3>${d.t}</h3><ul>${d.b.map(x=>'<li>'+x+'</li>').join('')}</ul>${d.tip?'<div class="tip">'+d.tip+'</div>':''}${d.src?'<div class="src">'+d.src+'</div>':''}`;
  infoEl.classList.add('show');
- if(matchMedia('(max-width:700px)').matches&&!EMBED){if(!infoEl.classList.contains('below')){infoEl.classList.add('below');stage.after(infoEl);}infoEl.scrollIntoView({behavior:'smooth',block:'nearest'});}}
-document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');selKey=null;buildLegend();};
+ V2&&V2.shown(o);}
+document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');selKey=null;buildLegend();V2&&V2.close();};
 
 // ----- UI -----
 const stateEl=document.getElementById('state'),big=document.getElementById('big');
@@ -372,7 +383,7 @@ document.getElementById('bathBtn').onclick=()=>flyTo(BATH.pos,BATH.tgt,'bath');
 document.getElementById('homeBtn').onclick=()=>flyTo(HOME.pos,HOME.tgt,'home');
 document.getElementById('namesBtn').onclick=()=>{NAMES=!NAMES;document.getElementById('namesBtn').textContent=NAMES?'🏷 이름 숨기기':'🏷 이름 모두 보기';ev('pipemap3d_names',{on:NAMES?1:0});};
 
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=w<560;if(MOB&&!was&&!fly){HOME.pos.set(1.3,21,9.5);HOME.tgt.set(1.0,-0.6,-1.0);camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<0.9?46:30;camera.updateProjectionMatrix();}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=w<560;if(MOB&&!was&&!fly){HOME.pos.set(.6,30,15);HOME.tgt.set(0,-.6,-.3);camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<0.9?46:30;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);resize();
 refresh();
 
@@ -403,13 +414,15 @@ function tick(){
   paths.forEach(p=>{if(p.lay!==f.lay)return;if(p.grp===layers.dOld&&K.n>=0.5)return;if(p.grp===layers.dNew&&K.n<0.5)return;const n=Math.ceil(p.L/0.55);
    for(let k=0;k<n;k++){const s=(k*0.55+tt*(f.lay==='d'?0.45:0.7))%p.L;dummy.position.copy(at(p,s));dummy.updateMatrix();f.im.setMatrixAt(i++,dummy.matrix);}});
   f.im.count=i;f.im.instanceMatrix.needsUpdate=true;});
- controls.update();renderer.render(scene,camera);
+ V2&&V2.frame();controls.update();renderer.render(scene,camera);
  place();leaders.innerHTML=layout();
  if(!firstDone){firstDone=true;document.getElementById('loading').classList.add('done');ev('pipemap3d_ready');}
  requestAnimationFrame(tick);
 }
 if(qs.has('ent')){camera.position.copy(ENT.pos);controls.target.copy(ENT.tgt);}
 if(qs.has('bath')){camera.position.copy(BATH.pos);controls.target.copy(BATH.tgt);}
+V2=v2ui({THREE,stage,camera,controls,HOME,L,STILL,LITE,flyTo,select,relabel,ev,focus:7.5,photo:{src:'/guides/main-water-valve-shutoff/valve-real-branch.jpg',label:'실제: 갈래 밸브',cap:'평택 팽성 상가 보일러실, 갈래마다 단 밸브'},infoPhoto:{valve:{src:'/guides/main-water-valve-shutoff/valve-real-branch.jpg',label:'실제: 갈래 밸브',cap:'평택 팽성 상가 보일러실, 갈래마다 단 밸브'}},cap:'켠 물길만 보고 있어요',states:[{id:'a',label:'전체',cap:'아파트 한 집의 물길을 모두 켠 모습이에요',on:()=>SHOW.c===1&&SHOW.h===1&&SHOW.d===1,set:()=>{SHOW={c:1,h:1,d:1};refresh();}},{id:'c',label:'찬물',cap:'찬물: 계량기에서 분배기를 지나 수전마다 한 줄씩',on:()=>SHOW.c===1&&SHOW.h===0&&SHOW.d===0,set:()=>{SHOW={c:1,h:0,d:0};refresh();}},{id:'h',label:'더운물',cap:'더운물: 보일러에서 데워져 수전으로 가요',on:()=>SHOW.c===0&&SHOW.h===1&&SHOW.d===0,set:()=>{SHOW={c:0,h:1,d:0};refresh();}},{id:'d',label:'쓴 물',cap:'쓴 물: 배수관을 타고 입상관으로 내려가요',on:()=>SHOW.c===0&&SHOW.h===0&&SHOW.d===1,set:()=>{SHOW={c:0,h:0,d:1};refresh();}}]});
+if(!STILL)relabel();
 tick();window.__ready=true;
 </script>
 </body>

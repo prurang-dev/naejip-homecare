@@ -1,0 +1,48 @@
+/* v2 (2026-12-25): 순서 바 · 상태 전환 · 휴대폰 바텀 시트 · 큰 핀 */
+.steps{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.96);border-radius:999px;padding:5px;box-shadow:0 3px 12px rgba(0,0,0,.18);z-index:6;max-width:calc(100% - 20px)}
+.steps button{flex:none;white-space:nowrap;width:44px;height:44px;border-radius:50%;padding:0;font-size:18px;border:0;background:#1F3D36;color:#fff}
+.steps button:disabled{opacity:.35}
+.steps .st{min-width:0;flex:1;font-weight:800;font-size:14.5px;color:#1F3D36;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:center}
+.steps .st small{color:#5F6660;font-weight:700;margin-right:6px}
+.states{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);display:flex;flex-wrap:nowrap;background:rgba(255,255,255,.96);border-radius:999px;padding:4px;gap:4px;box-shadow:0 3px 12px rgba(0,0,0,.15);z-index:6}
+.states button{flex:none;white-space:nowrap;min-height:40px;border-radius:999px;border:0;padding:6px 14px;font-size:14px;background:transparent;color:#1F3D36}
+.states button.on{background:#1F3D36;color:#fff}.states button.on.t{background:#A8472A}
+body.still .steps,body.still .states,body.still .stcap,body.still .stphoto{display:none!important}
+.stcap{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:rgba(31,61,54,.92);color:#fff;font-size:13.5px;font-weight:700;line-height:1.45;padding:7px 12px;border-radius:10px;z-index:5;text-align:center;white-space:normal}
+.stcap.t{background:rgba(168,71,42,.94)}.stcap[hidden]{display:none}
+.stphoto{position:absolute;right:10px;bottom:66px;width:88px;background:#fff;border-radius:12px;padding:4px;box-shadow:0 3px 12px rgba(0,0,0,.22);z-index:5;cursor:zoom-in;border:0;display:block}
+.stphoto img{display:block;width:100%;height:80px;object-fit:cover;border-radius:9px}.stphoto span{display:block;font-size:11.5px;font-weight:800;color:#1F3D36;text-align:center;padding:3px 0 1px;white-space:nowrap}
+.stphoto[hidden]{display:none}
+.photobox{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
+.photobox img{max-width:100%;max-height:78vh;border-radius:12px}.photobox p{color:#fff;margin:0;font-weight:700;font-size:15px;text-align:center}.photobox[hidden]{display:none}
+.info img{display:block;width:100%;max-width:300px;border-radius:10px;margin:6px 0}
+@media (max-width:700px){
+ .stage{height:76vh;min-height:520px}
+ .info.show~.stphoto,.stage:has(.info.show:not(.mini)) .stphoto{display:none}
+ .pin{width:32px;height:32px;margin:-16px 0 0 -16px;font-size:14px}
+ .pin::before{content:'';position:absolute;inset:-7px;border-radius:50%}
+ .info{left:0;right:0;top:auto;bottom:0;max-width:none;border-radius:18px 18px 0 0;padding:22px 16px 70px;max-height:48%;overflow:auto;box-shadow:0 -6px 22px rgba(0,0,0,.22)}
+ .info::before{content:'';position:absolute;left:50%;top:8px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:#D5D0C4}
+ .info.mini{max-height:none;height:auto;overflow:hidden}.info.mini ul,.info.mini .tip,.info.mini .src{display:none}
+ .info h3{cursor:pointer}
+ .info .x{top:14px}
+}
+
+/* 따로 만든 3D 9개 페이지 공통 보정 (2026-12-25) */
+.pin.crowd{opacity:0!important;pointer-events:none}
+.gauge{top:108px;z-index:4}.gauge.low{top:auto;bottom:70px}
+.key{top:108px}
+.states button{min-width:44px}
+.states.many button{padding:6px 10px;font-size:13.5px}
+.fsteps{display:none!important}
+.hint{max-width:calc(50% - 170px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:700px){
+ .hint,.badge{display:none}
+ .stage:has(.info.show:not(.mini)) .gauge,.stage:has(.info.show:not(.mini)) .key{display:none}
+ .legend{display:flex!important}
+ #namesBtn{display:inline-block!important}
+ .states.many button{padding:6px 8px;font-size:13px}
+}
+body.still .legend{display:none!important}
+body.still .gauge{top:auto;bottom:22px}
+body.embed .stcap,body.embed .stphoto{display:none!important}

@@ -93,6 +93,7 @@ body.embed .views{margin:0 8px;gap:6px;flex-wrap:nowrap;overflow-x:auto}body.emb
 body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5}
 @media (max-width:700px){.pin{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:12px}.call span{font-size:12px}.stage{height:64vh;min-height:440px}.ctrl{grid-template-columns:1fr}.legend,#namesBtn{display:none!important}.hint,.badge{display:none} .info.below{position:static;max-width:none;margin-top:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);border:1px solid var(--line);background:var(--card);color:var(--ink)}.info.below h3{color:var(--ink)}}
 </style>
+<link rel="stylesheet" href="/assets/model3d-v2.css">
 </head>
 <body>
 <div class="wrap">
@@ -123,6 +124,9 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {v2ui} from '/assets/model3d-v2.js';
+import {props} from '/assets/model3d-props.js';
+var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
 
 const qs=new URLSearchParams(location.search);
 const STILL=qs.has('still'), EMBED=qs.has('embed'), LITE=qs.has('lite');
@@ -147,7 +151,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#E9E5DA');
 const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
 const camera=new THREE.PerspectiveCamera(32,1,0.1,400);
-const HOME={pos:new THREE.Vector3(10,24,44),tgt:new THREE.Vector3(0,0.5,0)};
+const HOME={pos:new THREE.Vector3(9,27,45),tgt:new THREE.Vector3(.8,0,.2)};
 camera.position.copy(HOME.pos);
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.target.copy(HOME.tgt);controls.enableDamping=true;controls.minDistance=8;controls.maxDistance=110;controls.maxPolarAngle=Math.PI*0.40;controls.minPolarAngle=Math.PI*0.05;
@@ -275,6 +279,12 @@ wet.rotation.x=-Math.PI/2;wet.position.set(leakPt.x,Y_MOR-0.02,leakPt.z);scene.a
 const drips=[...Array(10)].map((_,i)=>{const d=new THREE.Mesh(new THREE.SphereGeometry(0.13,8,8),new THREE.MeshBasicMaterial({color:'#4FA3AE'}));d.userData.p=i/10;scene.add(d);return d;});
 
 // ----- 이름표 -----
+// 가구(방임을 알아보게) — 모양·배치는 예시
+{[[-10.8,'#DCE5DD'],[1.8,'#F0DAC8'],[11.3,'#D6E2E8']].forEach(([x,c],i)=>PRP.add(scene,PRP.B([14.8,9.4,9][i]-(i?0:4),5.96,.06),PRP.M(c),[-8.6,1.8,11.45][i],3,Z0+.05));
+ put(PRP.window(3.2,2.6,.2),-5.2,3.9,Z0+.15);put(PRP.window(3.2,2.6,.2),4.2,3.9,Z0+.15);put(PRP.window(3.2,2.6,.2),13.2,3.9,Z0+.15);
+ const bd=PRP.bed(4.2,6.2);bd.scale.y=1.9;put(bd,1.2,0,-6.7);const pl=PRP.plant(2.6);put(pl,5.4,0,-8.8);
+ const sf=PRP.sofa(2.4);sf.scale.setScalar(1.6);put(sf,-5.0,0,-5.6,-Math.PI/2);
+ const tb=PRP.table(1.6,.8,.75);tb.scale.setScalar(2.6);put(tb,10.4,0,-8.6);const cc=PRP.chair();cc.scale.setScalar(2.6);put(cc,10.4,0,-6.6,Math.PI);PRP.add(scene,PRP.B(1.6,.12,1.1),PRP.M('#2B2F31'),10.4,2.2,-8.6);PRP.add(scene,PRP.B(1.6,1.05,.1),PRP.M('#4C6B7C'),10.4,2.75,-9.1,[-.2,0,0]);}
 let MOB=false;
 const L=[
  {k:'보일러',p:()=>V(BX,7.0,Z0+1.35)},
@@ -324,7 +334,7 @@ function mk(o,n){o.n=n;const p=document.createElement('div');p.className='pin '+
  const go=e=>{e.stopPropagation();select(o);};if(!STILL){p.onclick=go;c.onclick=go;}
  stage.appendChild(p);stage.appendChild(c);o.pin=p;o.call=c;}
 {let n=0;L.forEach(o=>mk(o,LITE&&LITE_HIDE.includes(o.k)?0:++n));}LZ.forEach((o,i)=>mk(o,i+1));
-function select(o){if(selKey===o.k&&infoEl.classList.contains('show')){closeInfo();return;}selKey=o.k;if(pulsing){pulsing=false;[...L,...LZ].forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o.k,null);buildLegend(true);}
+function select(o){if(selKey===o.k&&infoEl.classList.contains('show')){closeInfo();return;}selKey=o.k;if(pulsing){pulsing=false;[...L,...LZ].forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o.k,null);buildLegend(true);V2&&V2.sel(o);}
 function buildLegend(keep){if(STILL)return;legend.innerHTML='';(curSet||L).forEach(o=>{const b=document.createElement('button');b.className=(o.cls||'')+(o.k===selKey?' sel':'');b.innerHTML='<i>'+o.n+'</i>'+o.k;b.onclick=()=>select(o);legend.appendChild(b);});}
 
 // ----- UI -----
@@ -343,7 +353,7 @@ function refresh(){
  else t=`<b>${closed.join('·')} 밸브를 잠갔어요.</b> 그 방 배관에는 물이 돌지 않아 바닥이 식어요. 한 방만 차가울 때 분배기에서 그 방 밸브부터 보는 이유예요.`;
  stateEl.innerHTML=t;
  big.textContent=LEAK?(leaking()?'압력이 떨어져요':'압력 유지 → '+ROOMS[LEAK_ROOM]+' 배관이 샘'):'방마다 나뉘는 난방 물길';
- big.style.background=LEAK&&leaking()?'#A8472A':'#1F3D36';
+ big.style.background=LEAK&&leaking()?'#A8472A':'#1F3D36';V2&&V2.sync();
 }
 ROOMS.forEach((r,i)=>document.getElementById('v'+i).onclick=()=>toggle(i,'button'));
 function toggle(i,via){OPEN[i]=OPEN[i]?0:1;refresh();ev('heating3d_toggle',{room:i,state:OPEN[i],via});}
@@ -356,13 +366,13 @@ document.getElementById('manBtn').onclick=()=>flyTo(MAN.pos,MAN.tgt,'manifold');
 document.getElementById('homeBtn').onclick=()=>flyTo(HOME.pos,HOME.tgt,'home');
 const infoEl=document.getElementById('info'),infoBody=document.getElementById('infoBody');let selEl=null;
 let infoTimer=null;
-function closeInfo(){clearTimeout(infoTimer);infoTimer=null;infoEl.classList.remove('show');if(selEl){selEl.classList.remove('sel');selEl=null;}selKey=null;buildLegend();}
-function armInfo(){clearTimeout(infoTimer);if(STILL)return;const n=(infoBody.textContent||'').length;infoTimer=setTimeout(closeInfo,Math.min(30000,9000+n*70));}
+function closeInfo(){clearTimeout(infoTimer);infoTimer=null;infoEl.classList.remove('show');if(selEl){selEl.classList.remove('sel');selEl=null;}selKey=null;buildLegend();V2&&V2.close();}
+function armInfo(){clearTimeout(infoTimer);if(STILL||MOB)return;const n=(infoBody.textContent||'').length;infoTimer=setTimeout(closeInfo,Math.min(30000,9000+n*70));}
 infoEl.addEventListener('pointerdown',()=>clearTimeout(infoTimer));infoEl.addEventListener('pointerup',armInfo);infoEl.addEventListener('pointercancel',armInfo);
 function showInfo(k,el){const d=INFO[k];if(!d)return;ev('heating3d_info',{label:k});if(selEl)selEl.classList.remove('sel');selEl=el;el&&el.classList.add('sel');
  const pinNo=([...L,...LZ].find(x=>x.k===k)||{}).n;infoBody.innerHTML=`<h3>${pinNo?'<span class="ino">'+pinNo+'</span>':''}${d.t}</h3><ul>${d.b.map(x=>'<li>'+x+'</li>').join('')}</ul>${d.tip?'<div class="tip">'+d.tip+'</div>':''}${d.src?'<div class="src">'+d.src+'</div>':''}`;
  infoEl.classList.add('show');armInfo();
- if(matchMedia('(max-width:700px)').matches&&!EMBED){if(!infoEl.classList.contains('below')){infoEl.classList.add('below');stage.after(infoEl);}infoEl.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+ V2&&V2.shown({k});}
 document.getElementById('infoX').onclick=closeInfo;
 document.getElementById('namesBtn').onclick=()=>{NAMES=!NAMES;document.getElementById('namesBtn').textContent=NAMES?'🏷 이름 숨기기':'🏷 이름 모두 보기';ev('heating3d_names',{on:NAMES?1:0});};
 // 밸브 직접 누르기
@@ -372,7 +382,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.cli
 renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(mv>8)return;const o=pick(e);if(o)toggle(o.userData.room,'tap');});
 renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')renderer.domElement.style.cursor=pick(e)?'pointer':'';});
 
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=w<560;if(MOB&&!was&&!fly){HOME.pos.set(-1,40,57);HOME.tgt.set(-2,-1,1);camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<0.9?44:32;camera.updateProjectionMatrix();}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=w<560;if(MOB&&!was&&!fly){HOME.pos.set(4,46,64);HOME.tgt.set(.8,-.5,0);camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<0.9?44:32;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);resize();
 refresh();
 
@@ -401,7 +411,7 @@ function tick(){
  if(LEAK){pres=lk?Math.max(0.05,pres-dt*0.12):pres;}else pres=1;
  if(STILL)pres=lk?0.35:1;
  needle.setAttribute('transform',`rotate(${-120+240*pres} 32 32)`);gTxt.textContent=lk?'떨어지는 중':'유지';gTxt.style.color=lk?'#A8472A':'#1F3D36';
- controls.update();renderer.render(scene,camera);
+ V2&&V2.frame();controls.update();renderer.render(scene,camera);
  const near=camera.position.distanceTo(controls.target)<26&&controls.target.z>5;
  const zoomSet=near||STILL&&qs.has('cut');place(L,!zoomSet);place(LZ,zoomSet);
  const set=zoomSet?LZ:L;if(set!==curSet){curSet=set;buildLegend();}
@@ -411,6 +421,11 @@ function tick(){
 }
 if(qs.has('cut')){camera.position.copy(CUT.pos);controls.target.copy(CUT.tgt);}
 if(qs.has('man')){camera.position.copy(MAN.pos);controls.target.copy(MAN.tgt);}
+['분배기 · 공급 쪽','분배기 · 환수 쪽','방 밸브','공기빼기','퇴수 밸브','싱크대 하부장'].forEach(k=>{const o=L.find(x=>x.k===k);if(o)o.view=[MAN.pos,MAN.tgt];});
+V2=v2ui({THREE,stage,camera,controls,HOME,L:()=>(curSet||L),STILL,LITE,flyTo,select,ev,key:o=>o.k,focus:30,photo:{src:'/guides/heating-air-bleed/manifold-real-songtan.jpg',label:'실제: 분배기',cap:'평택 송탄 빌라 현장의 난방 분배기, 방마다 밸브가 하나씩'},infoPhoto:{'방 밸브':{src:'/guides/heating-air-bleed/manifold-real-songtan.jpg',label:'실제: 분배기',cap:'평택 송탄 빌라 현장의 난방 분배기, 방마다 밸브가 하나씩'}},states:[
+ {id:'n',label:'평소 난방',cap:()=>OPEN.every(x=>x)?'따뜻한 물이 방마다 나뉘어 바닥 속을 돌아요':'잠근 방은 물이 돌지 않아 바닥이 식어요',on:()=>!LEAK,set:()=>{LEAK=0;OPEN=[1,1,1];refresh();}},
+ {id:'l',label:'새는 방 찾기',cls:'t',cap:()=>leaking()?'압력이 떨어져요. 방 밸브를 하나씩 잠가 보세요':'압력이 멈췄어요. 잠근 방의 배관이 새는 거예요',on:()=>!!LEAK,set:()=>{LEAK=1;OPEN=[1,1,1];refresh();},photo:{src:'/cases/2026-11-songtan-floor-leak/pressure-test.jpg',label:'실제: 압력 검사',cap:'평택 송탄 빌라 현장, 배관에 압력을 걸어 새는지 보는 모습'}}]});
+if(!STILL)V2.sync();
 tick();window.__ready=true;
 </script>
 </body>

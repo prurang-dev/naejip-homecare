@@ -97,6 +97,7 @@ body.embed .views{margin:0 8px;gap:6px;flex-wrap:nowrap;overflow-x:auto}body.emb
 body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5}
 @media (max-width:700px){.pin{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:12px}.call span{font-size:12px}.stage{height:60vh;min-height:420px}.ctrl{grid-template-columns:1fr}.hint,.badge{display:none}.steps button small{display:none}.gauge{bottom:10px;left:10px;padding:8px 10px}.gauge svg{height:60px}.gauge em{font-size:12.5px}.info.below{position:static;max-width:none;margin-top:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);border:1px solid var(--line);background:var(--card);color:var(--ink)}.info.below h3{color:var(--ink)}}
 </style>
+<link rel="stylesheet" href="/assets/model3d-v2.css">
 </head>
 <body>
 <div class="wrap">
@@ -108,11 +109,11 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
     <div class="loading" id="loading"><b>3D 모형 불러오는 중…</b></div>
     <div class="hint">👆 번호를 누르면 이름과 설명 · 드래그로 돌리기 · 두 손가락으로 확대</div>
     <div class="info" id="info"><button class="x" id="infoX" aria-label="닫기">×</button><div id="infoBody"></div></div>
-    <div class="gauge" id="gauge"><svg viewBox="0 0 26 78"><rect x="5" y="2" width="16" height="74" rx="8" fill="#EEF0EC" stroke="#C9CEC8"/><rect id="gBar" x="7" y="74" width="12" height="0" rx="6" fill="#2F6F78"/></svg><div><b>갇힌 물의 압력</b><em id="gTxt">낮음</em></div></div>
+    <div class="gauge low" id="gauge"><svg viewBox="0 0 26 78"><rect x="5" y="2" width="16" height="74" rx="8" fill="#EEF0EC" stroke="#C9CEC8"/><rect id="gBar" x="7" y="74" width="12" height="0" rx="6" fill="#2F6F78"/></svg><div><b>갇힌 물의 압력</b><em id="gTxt">낮음</em></div></div>
     <div class="badge">내집홈케어 · 3D 단면 모형</div>
     <svg class="leaders" id="leaders"></svg>
   </div>
-  <div class="steps" id="steps"></div>
+  <div class="fsteps" id="steps"></div>
   <div class="legend" id="legend"></div>
   <div class="ctrl">
     <div class="grp"><div class="gt">관 재질</div><div class="row"><button id="mCu">동관(구리)</button><button id="mXl">XL관(PEX 계열)</button></div><div class="gs">딱딱한 동관은 늘어나지 못하고 갈라지고, PEX(XL 계열)는 늘어났다 돌아오는 성질이 있어요.</div></div>
@@ -128,6 +129,9 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {v2ui} from '/assets/model3d-v2.js';
+import {props} from '/assets/model3d-props.js';
+var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
 
 const qs=new URLSearchParams(location.search);
 const STILL=qs.has('still'), EMBED=qs.has('embed'), LITE=qs.has('lite');
@@ -148,8 +152,8 @@ const scene=new THREE.Scene();scene.background=BG_M.clone();scene.fog=new THREE.
 const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
 const camera=new THREE.PerspectiveCamera(30,1,0.1,400);
-const HOME={pos:new THREE.Vector3(2.5,11,25),tgt:new THREE.Vector3(-0.4,2.3,-0.4)};
-if(STILL){HOME.tgt.set(-0.2,2.2,-0.4);HOME.pos.set(1.6,11.5,27);}
+const HOME={pos:new THREE.Vector3(3.5,9,37),tgt:new THREE.Vector3(-.3,5.9,-1)};
+if(STILL){HOME.tgt.set(-0.2,4.6,-0.6);HOME.pos.set(1.6,9.5,38);HOME.tgt.y=5.2;}
 camera.position.copy(HOME.pos);
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.target.copy(HOME.tgt);controls.enableDamping=true;controls.minDistance=4;controls.maxDistance=90;controls.maxPolarAngle=Math.PI*0.49;
@@ -256,6 +260,14 @@ function iceAt(x,a){return Math.min(1,a*coldAt(x));}
 function plugEdge(a){if(a<1)return XC;return XC+W*Math.sqrt(Math.log(a));}
 
 // ----- 이름표 -----
+// 배경: 집 바깥 벽돌벽·처마 고드름·온도계·눈 — 모양은 예시
+wall.visible=false;put(PRP.brickWall(80,44,.8,1.1),0,0,-3);put(PRP.window(7.5,5.6,.4),-9.5,10.6,-2.5);
+const COLDG=new THREE.Group();scene.add(COLDG);{const m=PRP.add(scene,PRP.B(120,.2,90),floorMat,0,-.15,30);m.castShadow=false;}
+PRP.add(scene,PRP.B(70,1.2,5),PRP.M('#6E5A48'),0,20.2,-1.2);{const ic=PRP.icicles(40,30,1.5);ic.position.set(0,19.6,.6);COLDG.add(ic);}
+{const sm=PRP.M('#FAFDFF');PRP.add(COLDG,PRP.B(70,.8,5.2),sm,0,21.1,-1.2);[[-16,-1,6],[-9,-1.4,4],[1,-1.6,4.6],[12,-1.2,5.4],[19,-.6,6],[-13,9,5],[14,8,5]].forEach(([x,z,r])=>{const m=PRP.add(COLDG,PRP.S(r),sm,x,-.15,z);m.scale.set(1,.24,.5);});PRP.add(COLDG,PRP.B(8.6,.6,1.1),sm,-9.5,8.1,-2);}
+const TH=new THREE.Group();TH.scale.setScalar(.86);TH.position.set(6.6,9.6,-2.5);scene.add(TH);PRP.add(TH,PRP.B(3.4,8,.25),PRP.M('#FFFFFF',{roughness:.5}),0,0,0);PRP.add(TH,PRP.C(.26,.26,5,20),PRP.M('#E4E8E8'),-.6,.6,.25);PRP.add(TH,PRP.S(.5),PRP.M('#D23B2C'),-.6,-2.3,.3);const thBar=PRP.add(TH,PRP.C(.2,.2,1,20),PRP.M('#D23B2C'),-.6,-1.6,.32);
+for(let i=0;i<9;i++)PRP.add(TH,PRP.B(i%2?.35:.6,.07,.05),PRP.M('#1F3D36'),.2,-1.4+i*.5,.16);
+const thT=[['5℃','#1F3D36'],['-10℃','#1F5FA8']].map(([t,c])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(3,1.25),new THREE.MeshBasicMaterial({map:PRP.signTex(t,'#ffffff',c,512,212,170),toneMapped:false}));m.position.set(0,-3.25,.14);TH.add(m);return m;});
 let MOB=false;
 const SRC_P='JLC “Understanding How Water Pipes Freeze” · Live Science “Why do freezing pipes burst?” · This Old House “How a Frozen Pipe Bursts”';
 const SRC_9='University of Illinois Physics Van · This Old House';
@@ -280,15 +292,15 @@ L.forEach((o,idx)=>{o.n=idx+1;const p=document.createElement('div');p.className=
  const go=e=>{e.stopPropagation();select(o);};if(!STILL){p.onclick=go;c.onclick=go;}
  stage.appendChild(p);stage.appendChild(c);o.pin=p;o.call=c;});
 const kname=o=>typeof o.k==='function'?o.k():o.k;
-function relabel(){L.forEach(o=>{o.call.innerHTML='<span><i>'+o.n+'</i>'+kname(o)+'</span>';o.pin.title=kname(o);});buildLegend();}
-function select(o){selKey=o.id;if(pulsing){pulsing=false;L.forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o);buildLegend();}
-function buildLegend(){if(STILL)return;legend.innerHTML='';L.forEach(o=>{const b=document.createElement('button');const on=!o.on||o.on();b.className=(o.cls||'')+(o.id===selKey?' sel':'')+(on?'':' dim');b.innerHTML='<i>'+o.n+'</i>'+kname(o);b.onclick=()=>select(o);legend.appendChild(b);});}
+function relabel(){V2&&V2.renumber();L.forEach(o=>{o.call.innerHTML='<span><i>'+o.n+'</i>'+kname(o)+'</span>';o.pin.title=kname(o);});buildLegend();V2&&V2.sync();}
+function select(o){selKey=o.id;if(pulsing){pulsing=false;L.forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o);buildLegend();V2&&V2.sel(o);}
+function buildLegend(){if(STILL)return;legend.innerHTML='';(V2?V2.list():L).forEach(o=>{const b=document.createElement('button');const on=!o.on||o.on();b.className=(o.cls||'')+(o.id===selKey?' sel':'')+(on?'':' dim');b.innerHTML='<i>'+o.n+'</i>'+kname(o);b.onclick=()=>select(o);legend.appendChild(b);});}
 const infoEl=document.getElementById('info'),infoBody=document.getElementById('infoBody');
 function showInfo(o){const d=o.id==='burst'?burstInfo():o.d;ev('freeze3d_info',{label:o.id});
  infoBody.innerHTML=`<h3>${d.t}</h3><ul>${d.b.map(x=>'<li>'+x+'</li>').join('')}</ul>${d.tip?'<div class="tip">'+d.tip+'</div>':''}${d.src?'<div class="src">'+d.src+'</div>':''}`;
  infoEl.classList.add('show');
- if(matchMedia('(max-width:700px)').matches&&!EMBED){if(!infoEl.classList.contains('below')){infoEl.classList.add('below');stage.after(infoEl);}infoEl.scrollIntoView({behavior:'smooth',block:'nearest'});}}
-document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');selKey=null;buildLegend();};
+ V2&&V2.shown(o);}
+document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');selKey=null;buildLegend();V2&&V2.close();};
 
 // ----- UI -----
 const SNAME=['보통','관 벽부터 얼어요','얼음 마개','갇힌 물 압력','터짐'];
@@ -331,7 +343,7 @@ document.getElementById('cutBtn').onclick=()=>flyTo(CUT.pos,CUT.tgt,'cut');
 document.getElementById('homeBtn').onclick=()=>flyTo(HOME.pos,HOME.tgt,'home');
 document.getElementById('namesBtn').onclick=()=>{NAMES=!NAMES;document.getElementById('namesBtn').textContent=NAMES?'🏷 이름 숨기기':'🏷 이름 모두 보기';ev('freeze3d_names',{on:NAMES?1:0});};
 
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=w<560;if(MOB&&!was&&!fly){HOME.pos.set(0.6,15,40);HOME.tgt.set(0.2,2.6,-0.4);CUT.pos.set(2.0,7,17);camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<0.9?40:30;camera.updateProjectionMatrix();}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=w<560;if(MOB&&!was&&!fly){HOME.pos.set(2,13,68);HOME.tgt.set(-.2,6.2,-1);CUT.pos.set(2.0,7,17);camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<0.9?40:30;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);resize();
 refresh();
 
@@ -379,12 +391,14 @@ function tick(){
  const a0=Math.max(edge+0.4,XC),a1=X1-0.6;arrows.forEach(m=>{const u=m.userData;u.p=(u.p+dt*0.35)%1;m.visible=arrows.mat.opacity>0.03;m.position.x=a0+(a1-a0)*u.p;});
  // 찬 바람
  air.mat.opacity=0.85*coldK;air.forEach((m,i)=>{m.visible=coldK>0.05;const u=m.userData;u.p=(u.p+dt*0.35)%1;m.position.set(u.x+Math.sin(tt+i)*0.3,u.y,7.5-u.p*7.0);m.scale.setScalar(u.p>0.85?Math.max(0.05,(1-u.p)/0.15):1);});
- controls.update();renderer.render(scene,camera);
+ COLDG.visible=coldK>.35;{const hh=3.6-coldK*2.5;thBar.scale.y=hh;thBar.position.y=-2.1+hh/2;thT[0].visible=coldK<.5;thT[1].visible=coldK>=.5;}V2&&V2.frame();controls.update();renderer.render(scene,camera);
  place();leaders.innerHTML=layout();
  if(!firstDone){firstDone=true;document.getElementById('loading').classList.add('done');ev('freeze3d_ready');}
  requestAnimationFrame(tick);
 }
 if(qs.has('cut')){camera.position.copy(CUT.pos);controls.target.copy(CUT.tgt);}
+V2=v2ui({THREE,stage,camera,controls,HOME,L,STILL,LITE,flyTo,select,relabel,ev,focus:17,infoPhoto:{burst:{src:'/cases/2026-01-pyeongtaek-paengseong-shop-toilet-frozen-pipe/burst-ppc-pipe.jpg',label:'실제: 터진 관',cap:'평택 팽성 상가 현장, 벽 속에서 얼어 터진 냉수 배관'}},states:[{id:'s0',label:'①',cap:()=>DRIP&&0>0?'꼭지를 약하게 틀어 두면 마개까지 잘 가지 않아요':'보통 날씨: 관 속이 물로 차 있어요',on:()=>STEP===0,set:()=>{stopPlay();setStep(0);}},{id:'s1',label:'②',cap:()=>DRIP&&1>0?'꼭지를 약하게 틀어 두면 마개까지 잘 가지 않아요':'한파: 관 벽부터 얼음이 자라요',on:()=>STEP===1,set:()=>{stopPlay();setStep(1);}},{id:'s2',label:'③',cap:()=>DRIP&&2>0?'꼭지를 약하게 틀어 두면 마개까지 잘 가지 않아요':'얼음 마개가 관을 막았어요',on:()=>STEP===2,set:()=>{stopPlay();setStep(2);}},{id:'s3',label:'④',cls:'t',cap:()=>DRIP&&3>0?'꼭지를 약하게 틀어 두면 마개까지 잘 가지 않아요':'갇힌 물의 압력이 크게 올라요',on:()=>STEP===3,set:()=>{stopPlay();setStep(3);}},{id:'s4',label:'⑤',cls:'t',cap:()=>DRIP&&4>0?'꼭지를 약하게 틀어 두면 마개까지 잘 가지 않아요':(XL?'XL관은 늘어나며 버티지만 터질 수도 있어요':'마개와 꼭지 사이가 세로로 갈라졌어요'),on:()=>STEP===4,set:()=>{stopPlay();setStep(4);},photo:{src:'/cases/2026-01-pyeongtaek-paengseong-shop-toilet-frozen-pipe/burst-ppc-pipe.jpg',label:'실제: 터진 관',cap:'평택 팽성 상가 현장, 벽 속에서 얼어 터진 냉수 배관'}}]});
+if(!STILL)relabel();
 tick();window.__ready=true;
 </script>
 </body>

@@ -92,6 +92,7 @@ body.embed .views{margin:0 8px;gap:6px;flex-wrap:nowrap;overflow-x:auto}body.emb
 body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5}
 @media (max-width:700px){.pin{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:12px}.call span{font-size:12px}.stage{height:64vh;min-height:440px}.ctrl{grid-template-columns:1fr}.hint,.badge{display:none}.gauge{padding:7px 9px;min-width:0}.gauge .bar{width:84px} .info.below{position:static;max-width:none;margin-top:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);border:1px solid var(--line);background:var(--card);color:var(--ink)}.info.below h3{color:var(--ink)}}
 </style>
+<link rel="stylesheet" href="/assets/model3d-v2.css">
 </head>
 <body>
 <div class="wrap">
@@ -122,6 +123,9 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {v2ui} from '/assets/model3d-v2.js';
+import {props} from '/assets/model3d-props.js';
+var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
 
 const qs=new URLSearchParams(location.search);
 const STILL=qs.has('still'), EMBED=qs.has('embed'), LITE=qs.has('lite');
@@ -144,7 +148,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#E6E9E6');
 const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
 const camera=new THREE.PerspectiveCamera(30,1,0.1,600);
-const HOME={pos:new THREE.Vector3(21,13,54),tgt:new THREE.Vector3(0,-8.5,-3)};
+const HOME={pos:new THREE.Vector3(19,17,62),tgt:new THREE.Vector3(0,-2.5,-4)};
 if(STILL)HOME.pos.sub(HOME.tgt).multiplyScalar(0.98).add(HOME.tgt);
 camera.position.copy(HOME.pos);
 const controls=new OrbitControls(camera,renderer.domElement);
@@ -300,6 +304,10 @@ const gas=[];{const g=new THREE.SphereGeometry(0.45,10,8);const gm=new THREE.Mes
 const stopMk=new THREE.Mesh(new THREE.TorusGeometry(0.9,0.14,8,32),new THREE.MeshBasicMaterial({color:'#1F3D36',transparent:true,opacity:0,toneMapped:false}));stopMk.position.set(-3.7,-2.3,0.1);scene.add(stopMk);
 
 // ----- 이름표 -----
+// 배경: 욕실(샴푸·비누·샤워기) — 모양은 예시
+put(PRP.bottle(15,2.7,'#5F9FB0'),-15.6,0,-12.6,.3);put(PRP.bottle(12,2.4,'#E0A46A'),-9.6,0,-13.2,-.3);PRP.add(scene,PRP.B(4.6,1.6,3),PRP.M('#F2C7C0',{roughness:.5}),14,.8,-12.6,[0,.3,0]);
+{const ch=PRP.M('#C9D0D3',{metalness:.8,roughness:.22});PRP.add(scene,PRP.C(.5,.5,26,16),ch,11.5,17,-14.8);PRP.add(scene,PRP.C(4.2,2.6,1.2,40),ch,11.5,26,-9.6,[.5,0,0]);PRP.add(scene,PRP.C(.45,.45,6,14),ch,11.5,27.4,-12.3,[1.25,0,0]);PRP.add(scene,PRP.C(1.1,1.1,1.4,20),ch,11.5,7,-14.6,[Math.PI/2,0,0]);
+ const wm=new THREE.MeshStandardMaterial({color:'#5FB4E6',roughness:.1});for(let i=0;i<16;i++){const m=PRP.add(scene,PRP.C(.1,.1,1.6,6),wm,11.5+(PRP.rnd(i)-.5)*7,3+PRP.rnd(i+9)*20,-8.6+(PRP.rnd(i+20)-.5)*5);m.castShadow=false;}}
 let MOB=false;
 const SRC_K='국가건설기준 KDS 31 30 25 배수통기설비(2026 개정)';
 const SRC_P='특허 KR200385876Y1 욕실바닥용 봉수트랩';
@@ -325,15 +333,15 @@ L.forEach((o,idx)=>{o.n=idx+1;const p=document.createElement('div');p.className=
  const c=document.createElement('div');c.className='call '+(o.cls||'');
  const go=e=>{e.stopPropagation();select(o);};if(!STILL){p.onclick=go;c.onclick=go;}
  stage.appendChild(p);stage.appendChild(c);o.pin=p;o.call=c;});
-function relabel(){L.forEach(o=>{o.call.innerHTML='<span><i>'+o.n+'</i>'+o.k+'</span>';o.pin.title=o.k;});buildLegend();}
-function select(o){selKey=o.id;if(pulsing){pulsing=false;L.forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o);buildLegend();}
-function buildLegend(){if(STILL)return;legend.innerHTML='';L.forEach(o=>{const b=document.createElement('button');b.className=(o.cls||'')+(o.id===selKey?' sel':'');b.innerHTML='<i>'+o.n+'</i>'+o.k;b.onclick=()=>select(o);legend.appendChild(b);});}
+function relabel(){V2&&V2.renumber();L.forEach(o=>{o.call.innerHTML='<span><i>'+o.n+'</i>'+o.k+'</span>';o.pin.title=o.k;});buildLegend();V2&&V2.sync();}
+function select(o){selKey=o.id;if(pulsing){pulsing=false;L.forEach(x=>x.pin.classList.remove('pulse'));}showInfo(o);buildLegend();V2&&V2.sel(o);}
+function buildLegend(){if(STILL)return;legend.innerHTML='';(V2?V2.list():L).forEach(o=>{const b=document.createElement('button');b.className=(o.cls||'')+(o.id===selKey?' sel':'');b.innerHTML='<i>'+o.n+'</i>'+o.k;b.onclick=()=>select(o);legend.appendChild(b);});}
 const infoEl=document.getElementById('info'),infoBody=document.getElementById('infoBody');
 function showInfo(o){const d=o.d;ev('drain3d_info',{label:o.id});
  infoBody.innerHTML=`<h3>${d.t}</h3><ul>${d.b.map(x=>'<li>'+x+'</li>').join('')}</ul>${d.tip?'<div class="tip">'+d.tip+'</div>':''}${d.src?'<div class="src">'+d.src+'</div>':''}`;
  infoEl.classList.add('show');
- if(matchMedia('(max-width:700px)').matches&&!EMBED){if(!infoEl.classList.contains('below')){infoEl.classList.add('below');stage.after(infoEl);}infoEl.scrollIntoView({behavior:'smooth',block:'nearest'});}}
-document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');selKey=null;buildLegend();};
+ V2&&V2.shown(o);}
+document.getElementById('infoX').onclick=()=>{infoEl.classList.remove('show');selKey=null;buildLegend();V2&&V2.close();};
 
 // ----- UI -----
 const stateEl=document.getElementById('state'),big=document.getElementById('big'),gBar=document.getElementById('gBar'),gT=document.getElementById('gT');
@@ -366,7 +374,7 @@ document.getElementById('homeBtn').onclick=()=>flyTo(HOME.pos,HOME.tgt,'home');
 document.getElementById('expBtn').onclick=()=>{EXP=EXP?0:1;refresh();ev('drain3d_explode',{on:EXP});if(EXP)flyTo(V(14,10,46),V(0,0,-2),'explode');};
 document.getElementById('namesBtn').onclick=()=>{NAMES=!NAMES;document.getElementById('namesBtn').textContent=NAMES?'🏷 이름 숨기기':'🏷 이름 모두 보기';ev('drain3d_names',{on:NAMES?1:0});};
 
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=w<560;if(MOB&&!was&&!fly){HOME.pos.set(5,4,46);HOME.tgt.set(0,-9,-3);camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<0.9?44:30;camera.updateProjectionMatrix();}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;const was=MOB;MOB=w<560;if(MOB&&!was&&!fly){HOME.pos.set(12,14,72);HOME.tgt.set(0,-4,-4);camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);}renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<0.9?44:30;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);resize();
 refresh();
 
@@ -423,12 +431,17 @@ function tick(){
  const pc=MODE===2?0:Math.round(Math.max(0,Math.min(1,(WL-Y_TB)/(Y_FULL-Y_TB)))*100);
  gBar.style.width=pc+'%';gBar.style.background=sealed()?'#5C9CB8':'#C8603A';
  gT.textContent=MODE===2?'트랩 관 없음 — 냄새 그대로':(sealed()?'봉수 '+pc+'% · 냄새 막음':'봉수 마름 · 관 끝 드러남');
- controls.update();renderer.render(scene,camera);
+ V2&&V2.frame();controls.update();renderer.render(scene,camera);
  place();leaders.innerHTML=layout();
  if(!firstDone){firstDone=true;document.getElementById('loading').classList.add('done');ev('drain3d_ready');}
  requestAnimationFrame(tick);
 }
 if(qs.has('cut')){camera.position.copy(CUT.pos);controls.target.copy(CUT.tgt);}
+V2=v2ui({THREE,stage,camera,controls,HOME,L,STILL,LITE,flyTo,select,relabel,ev,focus:30,photo:{src:'/cases/2026-11-yongin-floor-drain/new-drain.jpg',label:'실제: 배수구',cap:'용인 현장에서 새로 넣은 욕실 바닥 배수구 몸체(덮개를 덮기 전)'},infoPhoto:{body:{src:'/cases/2026-11-yongin-floor-drain/new-drain.jpg',label:'실제: 배수구',cap:'용인 현장에서 새로 넣은 욕실 바닥 배수구 몸체(덮개를 덮기 전)'}},states:[
+ {id:'ok',label:'물 차 있음',cap:'고인 물이 마개가 되어 냄새를 막아요',on:()=>MODE===0,set:()=>{MODE=0;refilled=false;refresh();}},
+ {id:'dry',label:'말라 버림',cls:'t',cap:'물이 마르면 관 끝이 드러나 냄새가 올라와요',on:()=>MODE===1,set:()=>{MODE=1;refilled=false;refresh();}},
+ {id:'out',label:'트랩 빠짐',cls:'t',cap:'트랩을 안 끼우면 냄새가 그대로 올라와요',on:()=>MODE===2,set:()=>{MODE=2;refilled=false;refresh();}}]});
+if(!STILL)relabel();
 tick();window.__ready=true;
 </script>
 </body>
