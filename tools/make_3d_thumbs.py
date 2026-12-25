@@ -21,11 +21,11 @@ try:
             pg = b.new_page(viewport={'width': i.get('vw', 900), 'height': 1090 if emb else 900})
             pg.route('**/*googletagmanager*', lambda r: r.abort())
             pg.goto(f"http://127.0.0.1:{port}{i['page']}{i['shot']}", wait_until='commit')
-            pg.wait_for_function('window.__ready===true', timeout=90000); pg.wait_for_timeout(3000)
+            pg.wait_for_function('window.__ready===true', timeout=180000); pg.wait_for_timeout(9000)
             # 캔버스만 남기고 화면 위 글자·단추를 모두 숨김
             pg.evaluate("()=>{const c=document.querySelector('canvas');for(let e=c;e&&e!==document.body;e=e.parentElement)for(const s of e.parentElement.children)if(s!==e)s.style.setProperty('visibility','hidden','important');}")
             pg.wait_for_timeout(500)
-            f = f"{OUT}/{i['id']}.jpg"; pg.locator('canvas').first.screenshot(path='/tmp/_g.png', timeout=90000)
+            f = f"{OUT}/{i['id']}.jpg"; q = pg.evaluate("()=>{const r=document.querySelector('canvas').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:Math.min(r.height,innerHeight-r.y)}}"); pg.screenshot(path='/tmp/_g.png', clip=q, timeout=180000)
             im = Image.open('/tmp/_g.png').convert('RGB'); n = min(im.size); l, t = int((im.width - n) * i.get('cx', .5)), (im.height - n) // 2
             im.crop((l, t, l + n, t + n)).resize((900, 900), Image.LANCZOS).save(f, quality=86, optimize=True, progressive=True)
             print('저장', i['id'], im.size, flush=True); pg.close()

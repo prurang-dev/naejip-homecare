@@ -123,6 +123,7 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+/*R3i*/import * as R3M from '/assets/3d/real.js?v=1';/*i3R*/
 import {v2ui} from '/assets/model3d-v2.js';
 import {props} from '/assets/model3d-props.js';
 var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
@@ -323,7 +324,7 @@ const clock=new THREE.Clock();let tt=0,firstDone=false,coldK=COLD,insK=INS,lidK=
 function place(){const w=stage.clientWidth,h=stage.clientHeight;L.forEach(o=>{const v=o.p().project(camera);o.sx=(v.x+1)/2*w;o.sy=(1-v.y)/2*h;o.vis=v.z<1&&Math.abs(v.x)<1.02&&Math.abs(v.y)<1.02&&!(LITE&&o.lite)&&(!o.on||o.on());o.pin.style.left=o.sx+'px';o.pin.style.top=o.sy+'px';o.pin.classList.toggle('hide',!o.vis);o.pin.classList.toggle('sel',o.id===selKey);});}
 function layout(){let svg='';const w=stage.clientWidth,h=stage.clientHeight,pad=STILL?22:10,gap=STILL?52:34,top=STILL?96:12,bot=h-(STILL?60:40);
  const act=L.filter(o=>o.vis&&(NAMES||o.id===selKey));L.forEach(o=>o.call.classList.toggle('show',act.includes(o)));
- const sides={l:[],r:[]};act.forEach(o=>{let sd=o.side;if(!sd||(sd==='l'&&o.sx>w*0.62)||(sd==='r'&&o.sx<w*0.38))sd=o.sx<w*0.5?'l':'r';o.side=sd;sides[sd].push(o);});
+ const sides={l:[],r:[]};const one=act.length===1&&w<700;act.forEach(o=>{let sd=one?o.side1:o.side;if(one){if(!sd||(sd==='l'&&o.sx<w*0.38)||(sd==='r'&&o.sx>w*0.62))sd=o.sx<w*0.5?'r':'l';o.side1=sd;}else{if(!sd||(sd==='l'&&o.sx>w*0.62)||(sd==='r'&&o.sx<w*0.38))sd=o.sx<w*0.5?'l':'r';o.side=sd;}sides[sd].push(o);});
  for(const sd of ['l','r']){const gg=sides[sd].sort((a,b)=>a.sy-b.sy);let y=top;gg.forEach(o=>{o.cy=Math.max(y,o.sy);y=o.cy+gap;});
   if(gg.length&&gg[gg.length-1].cy>bot){let yy=bot;for(let i=gg.length-1;i>=0;i--){gg[i].cy=Math.min(gg[i].cy,yy);yy=gg[i].cy-gap;}}
   gg.forEach(o=>{const cw=o.call.offsetWidth,ch=o.call.offsetHeight;const x=sd==='l'?pad:w-pad-cw;o.call.style.left=x+'px';o.call.style.top=(o.cy-ch/2)+'px';
@@ -352,7 +353,7 @@ function tick(){
  const airOn=coldK;air.mat.opacity=0.85*airOn;air.forEach((m,i)=>{m.visible=airOn>0.05;m.userData.p=(m.userData.p+dt*0.18)%1;const p=m.userData.p;
   const stop=INS?-0.1:PY-1.2;const y=5.5-p*(5.5-stop);m.position.set(m.userData.x+Math.sin(tt*0.8+i)*0.6-p*1.2,y,m.userData.z+Math.cos(tt*0.6+i)*0.3);
   m.scale.setScalar(INS&&p>0.85?Math.max(0.05,(1-p)/0.15):1);});
- V2&&V2.frame();controls.update();renderer.render(scene,camera);
+ V2&&V2.frame();controls.update();R3.render();
  place();leaders.innerHTML=layout();
  if(!firstDone){firstDone=true;document.getElementById('loading').classList.add('done');ev('meterbox3d_ready');}
  requestAnimationFrame(tick);
@@ -362,7 +363,14 @@ V2=v2ui({THREE,stage,camera,controls,HOME,L,STILL,LITE,flyTo,select,relabel,ev,f
  {id:'no',label:'비워 둔 통',cls:'t',cap:()=>COLD?'한파에 빈 통: 찬 공기가 닿아 계량기가 얼어요':'보통 날씨: 한파 전에 미리 채워 두세요',on:()=>!INS,set:()=>{INS=0;COLD=1;LID=1;refresh();}},
  {id:'yes',label:'보온재로 채운 통',cap:'헌옷·보온재로 채우면 찬 공기가 바로 닿지 않아요',on:()=>!!INS,set:()=>{INS=1;COLD=1;LID=1;refresh();}}]});
 if(!STILL)relabel();
-tick();window.__ready=true;
+/*R3*/const R3=R3M.realScene(renderer,scene,camera,{bg:false,still:STILL,env:'out',exposure:1.0,unit:2.4,bevel:.03,ao:1.6,sunI:2.6,hemi:.1,kinds:[[grassTex,'grass',{u:2.6,tint:'#cbb98f'}],[soilTex,'soil',{u:1.7}],['#e4dccb','poly',{tint:'#e9e6dd'}],['#2b2d2c','rubber',{r:.7}],[lidTex,'rubber',{keepMap:true,r:.75}],[brass,'brass'],[brassD,'brass',{r:.42}],[galv,'zinc'],[gray,'iron'],[blue,'paint'],[dialTex,'skip'],[clothTex,'cloth']]});
+cap.material.transparent=false;cap.material.opacity=1;cap.material.depthWrite=true;R3M.dressMeter(meter,{PY,brass,brassD,galv});R3.sweep(meter);
+{const inside=(x,z)=>{const q=(x*x)/((A+.75)**2)+(z*z)/((B+.75)**2);const l=LID_OPEN.p;const u=((x-l.x)**2)/((A+.6)**2)+((z-l.z)**2)/((B+.6)**2);return q<1||u<1||[[-17,2,4],[-14.5,-7,2.6],[14,5,3.4],[6,-7.4,1.6],[21,-3,4]].some(([a,b,r])=>Math.hypot(x-a,z-b)<r*.93);};
+window.__grass=R3M.grassField({x0:-24,x1:24,z0:-21,z1:16,n:MOB?20000:34000,h:.6,inside,dry:true});scene.add(window.__grass);}
+GRASS.set('#d6c6a0');GRASS_C.set('#cbbd9c');lumps.forEach((m,i)=>R3M.crumple(m,i+1,.24));
+R3.hook=()=>{const f=frostMat.opacity,g=window.__grass.material;g.emissive.set('#dfe9ee');g.emissiveIntensity=f*.12;frostMat.opacity=f*.36;};
+R3.ready.then(()=>{window.__ready=true;});window.__cam=a=>{controls.minDistance=.1;camera.position.set(a[0],a[1],a[2]);controls.target.set(a[3],a[4],a[5]);};/*3R*/
+tick();
 </script>
 </body>
 </html>

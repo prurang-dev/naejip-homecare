@@ -25,15 +25,17 @@ async def shoot(url, path, hide_labels=False):
     from playwright.async_api import async_playwright
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
-        pg = await b.new_page(viewport={'width': 1200, 'height': 750}, device_scale_factor=2)
+        pg = await b.new_page(viewport={'width': 760, 'height': 475}, device_scale_factor=2)
         await pg.route('**/*googletagmanager*', lambda r: r.abort())
         await pg.goto(url, wait_until='commit')
-        await pg.wait_for_function('window.__ready===true', timeout=60000)
-        await pg.wait_for_timeout(4000)
+        await pg.wait_for_function('window.__ready===true', timeout=180000)
+        await pg.wait_for_timeout(12000)  # 작은 화면으로 움직임을 끝까지 진행
+        await pg.set_viewport_size({'width': 1200, 'height': 750})
+        await pg.wait_for_timeout(6000)
         if hide_labels:
             await pg.add_style_tag(content='.big,.pin,.call,svg.leaders,.badge,.gauge{display:none!important}')
             await pg.wait_for_timeout(300)
-        await pg.screenshot(path=path)
+        await pg.screenshot(path=path, timeout=180000)
         await b.close()
 
 

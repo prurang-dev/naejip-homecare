@@ -122,6 +122,7 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+/*R3i*/import * as R3M from '/assets/3d/real.js?v=1';/*i3R*/
 import {v2ui} from '/assets/model3d-v2.js';
 import {props} from '/assets/model3d-props.js';
 var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
@@ -392,7 +393,7 @@ const clock=new THREE.Clock();let tt=0,firstDone=false;const K={c:SHOW.c,h:SHOW.
 function place(){const w=stage.clientWidth,h=stage.clientHeight;L.forEach(o=>{const v=o.p().project(camera);o.sx=(v.x+1)/2*w;o.sy=(1-v.y)/2*h;o.vis=v.z<1&&Math.abs(v.x)<1.02&&Math.abs(v.y)<1.02&&!(LITE&&o.lite)&&(!o.on||o.on());o.pin.style.left=o.sx+'px';o.pin.style.top=o.sy+'px';o.pin.classList.toggle('hide',!o.vis);o.pin.classList.toggle('sel',o.id===selKey);});}
 function layout(){let svg='';const w=stage.clientWidth,h=stage.clientHeight,pad=STILL?22:10,gap=STILL?50:34,top=STILL?96:(MOB?12:96),bot=h-(STILL?130:40);
  const act=L.filter(o=>o.vis&&(NAMES||o.id===selKey));L.forEach(o=>o.call.classList.toggle('show',act.includes(o)));
- const sides={l:[],r:[]};act.forEach(o=>{let sd=o.side;if(!sd||(sd==='l'&&o.sx>w*0.62)||(sd==='r'&&o.sx<w*0.38))sd=o.sx<w*0.5?'l':'r';o.side=sd;sides[sd].push(o);});
+ const sides={l:[],r:[]};const one=act.length===1&&w<700;act.forEach(o=>{let sd=one?o.side1:o.side;if(one){if(!sd||(sd==='l'&&o.sx<w*0.38)||(sd==='r'&&o.sx>w*0.62))sd=o.sx<w*0.5?'r':'l';o.side1=sd;}else{if(!sd||(sd==='l'&&o.sx>w*0.62)||(sd==='r'&&o.sx<w*0.38))sd=o.sx<w*0.5?'l':'r';o.side=sd;}sides[sd].push(o);});
  for(const sd of ['l','r']){const gg=sides[sd].sort((a,b)=>a.sy-b.sy);let y=top;gg.forEach(o=>{o.cy=Math.max(y,o.sy);y=o.cy+gap;});
   if(gg.length&&gg[gg.length-1].cy>bot){let yy=bot;for(let i=gg.length-1;i>=0;i--){gg[i].cy=Math.min(gg[i].cy,yy);yy=gg[i].cy-gap;}}
   gg.forEach(o=>{const cw=o.call.offsetWidth,ch=o.call.offsetHeight;const x=sd==='l'?pad:w-pad-cw;o.call.style.left=x+'px';o.call.style.top=(o.cy-ch/2)+'px';
@@ -414,7 +415,7 @@ function tick(){
   paths.forEach(p=>{if(p.lay!==f.lay)return;if(p.grp===layers.dOld&&K.n>=0.5)return;if(p.grp===layers.dNew&&K.n<0.5)return;const n=Math.ceil(p.L/0.55);
    for(let k=0;k<n;k++){const s=(k*0.55+tt*(f.lay==='d'?0.45:0.7))%p.L;dummy.position.copy(at(p,s));dummy.updateMatrix();f.im.setMatrixAt(i++,dummy.matrix);}});
   f.im.count=i;f.im.instanceMatrix.needsUpdate=true;});
- V2&&V2.frame();controls.update();renderer.render(scene,camera);
+ V2&&V2.frame();controls.update();R3.render();
  place();leaders.innerHTML=layout();
  if(!firstDone){firstDone=true;document.getElementById('loading').classList.add('done');ev('pipemap3d_ready');}
  requestAnimationFrame(tick);
@@ -423,7 +424,11 @@ if(qs.has('ent')){camera.position.copy(ENT.pos);controls.target.copy(ENT.tgt);}
 if(qs.has('bath')){camera.position.copy(BATH.pos);controls.target.copy(BATH.tgt);}
 V2=v2ui({THREE,stage,camera,controls,HOME,L,STILL,LITE,flyTo,select,relabel,ev,focus:7.5,photo:{src:'/guides/main-water-valve-shutoff/valve-real-branch.jpg',label:'실제: 갈래 밸브',cap:'평택 팽성 상가 보일러실, 갈래마다 단 밸브'},infoPhoto:{valve:{src:'/guides/main-water-valve-shutoff/valve-real-branch.jpg',label:'실제: 갈래 밸브',cap:'평택 팽성 상가 보일러실, 갈래마다 단 밸브'}},cap:'켠 물길만 보고 있어요',states:[{id:'a',label:'전체',cap:'아파트 한 집의 물길을 모두 켠 모습이에요',on:()=>SHOW.c===1&&SHOW.h===1&&SHOW.d===1,set:()=>{SHOW={c:1,h:1,d:1};refresh();}},{id:'c',label:'찬물',cap:'찬물: 계량기에서 분배기를 지나 수전마다 한 줄씩',on:()=>SHOW.c===1&&SHOW.h===0&&SHOW.d===0,set:()=>{SHOW={c:1,h:0,d:0};refresh();}},{id:'h',label:'더운물',cap:'더운물: 보일러에서 데워져 수전으로 가요',on:()=>SHOW.c===0&&SHOW.h===1&&SHOW.d===0,set:()=>{SHOW={c:0,h:1,d:0};refresh();}},{id:'d',label:'쓴 물',cap:'쓴 물: 배수관을 타고 입상관으로 내려가요',on:()=>SHOW.c===0&&SHOW.h===0&&SHOW.d===1,set:()=>{SHOW={c:0,h:0,d:1};refresh();}}]});
 if(!STILL)relabel();
-tick();window.__ready=true;
+/*R3*/const R3=R3M.realScene(renderer,scene,camera,{still:STILL,env:'in',unit:1.1,bevel:.012,ao:.5,aoI:2.2,sunI:2,hemi:.16,nb:.012,kinds:[[wallMat,'plaster',{tint:'#f3f0e8',keepColor:true}],[wallTop,'grunge',{r:.8}],[white,'ceramic'],[chrome,'chrome'],[cab,'paint',{r:.5}],[slabMat,'skip'],[ceilMat,'skip'],[brass,'brass'],[galv,'zinc'],['#6f6a62','stone',{r:.25,n:.08,d:.35,keepColor:true}]]});
+const V3=(ids,W,k)=>L.filter(o=>ids.includes(o.id||o.k)).forEach(o=>Object.defineProperty(o,'view',{configurable:true,get:()=>[W.tgt.clone().add(W.pos.clone().sub(W.tgt).multiplyScalar(MOB?k:1)),W.tgt]}));
+V3(['meter','valve','header'],ENT,1.15);V3(['bath','drain'],BATH,1.1);
+R3.ready.then(()=>{window.__ready=true;});window.__cam=a=>{controls.minDistance=.1;camera.position.set(a[0],a[1],a[2]);controls.target.set(a[3],a[4],a[5]);};/*3R*/
+tick();
 </script>
 </body>
 </html>

@@ -115,7 +115,7 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
   </div>
   <div class="views"><button id="cutBtn">🔍 단면 가까이</button><button id="namesBtn">🏷 이름 모두 보기</button><button id="homeBtn">처음 각도로</button></div>
   <div class="state" id="state"></div>
-  <p class="note">이해를 돕기 위한 모형이에요. 층 두께와 배관 간격은 실제 비율(1칸 = 40mm)로 그렸고, 숫자는 연구 자료에 나온 <b>예시</b>예요. 두 자료에서 같게 확인된 것은 마감 모르타르 40mm뿐이고, 건물·시공 시기·건설사마다 층 구성과 두께가 다릅니다(경량기포콘크리트를 빼는 곳도 있어요). 배관 색은 제품마다 다릅니다.<br>출처: 건축물의 설비기준 등에 관한 규칙 별표 1의7(층 이름) · 이원학·한찬훈, 한국음향학회지 40권 6호(2021) · 홍성신 외, 한국음향학회지 43권 6호(2024) · 이태강 외, 한국생태환경건축학회논문집 13권 3호(2013)</p>
+  <p class="note">이해를 돕기 위한 모형이에요. 마감 모르타르는 배관이 보이게 앞쪽을 반 높이만 채워 그렸어요. 층 두께와 배관 간격은 실제 비율(1칸 = 40mm)로 그렸고, 숫자는 연구 자료에 나온 <b>예시</b>예요. 두 자료에서 같게 확인된 것은 마감 모르타르 40mm뿐이고, 건물·시공 시기·건설사마다 층 구성과 두께가 다릅니다(경량기포콘크리트를 빼는 곳도 있어요). 배관 색은 제품마다 다릅니다.<br>출처: 건축물의 설비기준 등에 관한 규칙 별표 1의7(층 이름) · 이원학·한찬훈, 한국음향학회지 40권 6호(2021) · 홍성신 외, 한국음향학회지 43권 6호(2024) · 이태강 외, 한국생태환경건축학회논문집 13권 3호(2013)</p>
 </div>
 <link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
 <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
@@ -123,6 +123,7 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+/*R3i*/import * as R3M from '/assets/3d/real.js?v=1';/*i3R*/
 import {v2ui} from '/assets/model3d-v2.js';
 import {props} from '/assets/model3d-props.js';
 var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
@@ -335,7 +336,7 @@ function tick(){
  wetTop.scale.set(wr,wr*0.8,1);wetTop.position.set(LEAK_P.x,mor.position.y+0.02,LEAK_P.z);
  const sub=Lc[2];wetBot.scale.set(wr*0.7,wr*0.55,1);wetBot.position.set(LEAK_P.x,sub.position.y+0.02,LEAK_P.z);
  drips.forEach((d,i)=>{d.visible=!!LEAK&&wetK>0.3;d.userData.p=(d.userData.p+dt*0.6)%1;const p=d.userData.p;d.position.set(LEAK_P.x+Math.cos(i*2.4)*p*2.2,py+0.25+Math.sin(p*Math.PI)*0.7,LEAK_P.z+Math.sin(i*2.4)*p*1.6);});
- V2&&V2.frame();controls.update();renderer.render(scene,camera);
+ V2&&V2.frame();controls.update();R3.render();
  place();leaders.innerHTML=layout();
  if(!firstDone){firstDone=true;document.getElementById('loading').classList.add('done');ev('ondol3d_ready');}
  requestAnimationFrame(tick);
@@ -347,7 +348,13 @@ V2=v2ui({THREE,stage,camera,controls,HOME,L,STILL,LITE,flyTo,select,relabel,ev,f
  {id:'x',label:'층 펼치기',cap:'층마다 무엇이 있는지 펼쳐 본 모습이에요',on:()=>!!EX&&!LEAK,set:()=>{EX=1;LEAK=0;refresh();}},
  {id:'l',label:'새면?',cls:'t',cap:'배관이 새면 모르타르가 젖고 장판 밑으로 번져요',on:()=>!!LEAK,set:()=>{LEAK=1;EX=0;refresh();},photo:{src:'/guides/heating-pipe-leak-signs/heating-real-wet-floor.jpg',label:'실제: 젖은 바닥',cap:'평택 송탄 빌라 현장, 장판을 걷자 젖어 있던 시멘트 바닥'}}]});
 if(!STILL)relabel();
-tick();window.__ready=true;
+/*R3*/const R3=R3M.realScene(renderer,scene,camera,{still:STILL,env:'in',unit:11,bevel:.05,ao:1.6,aoI:2.4,sunI:2.2,hemi:.12,wet:[wetMat],kinds:[[TEX.fin,'floor',{u:1}],[TEX.mor,'mortar',{u:.9}],[TEX.foam,'foam',{u:.7}],[TEX.eps,'poly',{u:.8}],[TEX.slab,'concrete',{u:.62}],[TEX.soil,'soil',{u:.9}],[pipeMat,'pvc',{r:.36}],[pipeEnd,'pvc']]});
+gray.set('#efe6d6');R3.hook=()=>{wetTop.position.y-=.47;};
+// 모르타르: 반투명 대신, 장판 밑만 가득 채우고 앞쪽은 배관이 보이게 반만 채운 모습
+['apt','house'].forEach(k=>layers[k].forEach(g=>{const d=g.userData.d;if(!d.pipes)return;const m=g.children[0];const mt=m.material;mt.transparent=false;mt.opacity=1;mt.depthWrite=true;const dep=d.front-Z0;const back=-4-Z0;
+ m.geometry=new THREE.BoxGeometry(W,d.t*.5,dep);m.position.set(0,-d.t*.75,Z0+dep/2);const u=new THREE.Mesh(new THREE.BoxGeometry(W,d.t*.5,back),mt);u.position.set(0,-d.t*.25,Z0+back/2);u.castShadow=u.receiveShadow=true;m.castShadow=true;g.add(u);}));
+R3.ready.then(()=>{window.__ready=true;});window.__cam=a=>{controls.minDistance=.1;camera.position.set(a[0],a[1],a[2]);controls.target.set(a[3],a[4],a[5]);};/*3R*/
+tick();
 </script>
 </body>
 </html>

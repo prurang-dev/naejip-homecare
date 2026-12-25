@@ -116,7 +116,7 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
   </div>
   <div class="views"><button id="cutBtn">🔍 바닥 단면 가까이</button><button id="manBtn">🔍 분배기 가까이</button><button id="namesBtn">🏷 이름 모두 보기</button><button id="homeBtn">처음 각도로</button></div>
   <div class="state" id="state"></div>
-  <p class="note">이해를 돕기 위한 모형이에요. 배관 간격과 굵기는 잘 보이게 실제와 다르게 그렸고, 바닥 층 두께는 벽식 아파트 예시(슬래브 210mm · 완충재 20mm · 경량기포콘크리트 40mm · 마감 모르타르 40mm · 마감재 약 10mm)를 따랐습니다. 집마다 층 구성과 두께, 분배기 모양(공급·환수 위치, 밸브·조절기 종류)이 다릅니다.</p>
+  <p class="note">이해를 돕기 위한 모형이에요. 마감 모르타르는 배관이 보이게 마감재가 없는 쪽을 반 높이만 채워 그렸어요. 배관 간격과 굵기는 잘 보이게 실제와 다르게 그렸고, 바닥 층 두께는 벽식 아파트 예시(슬래브 210mm · 완충재 20mm · 경량기포콘크리트 40mm · 마감 모르타르 40mm · 마감재 약 10mm)를 따랐습니다. 집마다 층 구성과 두께, 분배기 모양(공급·환수 위치, 밸브·조절기 종류)이 다릅니다.</p>
 </div>
 <link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
 <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
@@ -124,6 +124,7 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+/*R3i*/import * as R3M from '/assets/3d/real.js?v=1';/*i3R*/
 import {v2ui} from '/assets/model3d-v2.js';
 import {props} from '/assets/model3d-props.js';
 var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
@@ -391,7 +392,7 @@ const clock=new THREE.Clock();let tt=0,pres=1,firstDone=false;const flow=[1,1,1]
 function place(arr,show){const w=stage.clientWidth,h=stage.clientHeight;arr.forEach(o=>{const v=o.p().project(camera);o.sx=(v.x+1)/2*w;o.sy=(1-v.y)/2*h;o.vis=show&&v.z<1&&Math.abs(v.x)<1.02&&Math.abs(v.y)<1.02&&!(LITE&&LITE_HIDE.includes(o.k));o.pin.style.left=o.sx+'px';o.pin.style.top=o.sy+'px';o.pin.classList.toggle('hide',!o.vis);o.pin.classList.toggle('sel',o.k===selKey);});}
 function layout(arr){let svg='';const w=stage.clientWidth,h=stage.clientHeight,pad=STILL?22:10,gap=STILL?52:34,top=STILL?96:12,bot=h-(STILL?60:40);
  const act=arr.filter(o=>o.vis&&(NAMES||o.k===selKey));arr.forEach(o=>o.call.classList.toggle('show',act.includes(o)));
- const sides={l:[],r:[]};act.forEach(o=>{let sd=o.side;if(!sd||(sd==='l'&&o.sx>w*0.62)||(sd==='r'&&o.sx<w*0.38))sd=o.sx<w*0.5?'l':'r';o.side=sd;sides[sd].push(o);});
+ const sides={l:[],r:[]};const one=act.length===1&&w<700;act.forEach(o=>{let sd=one?o.side1:o.side;if(one){if(!sd||(sd==='l'&&o.sx<w*0.38)||(sd==='r'&&o.sx>w*0.62))sd=o.sx<w*0.5?'r':'l';o.side1=sd;}else{if(!sd||(sd==='l'&&o.sx>w*0.62)||(sd==='r'&&o.sx<w*0.38))sd=o.sx<w*0.5?'l':'r';o.side=sd;}sides[sd].push(o);});
  for(const sd of ['l','r']){const g=sides[sd].sort((a,b)=>a.sy-b.sy);let y=top;g.forEach(o=>{o.cy=Math.max(y,o.sy);y=o.cy+gap;});
   if(g.length&&g[g.length-1].cy>bot){let yy=bot;for(let i=g.length-1;i>=0;i--){g[i].cy=Math.min(g[i].cy,yy);yy=g[i].cy-gap;}}
   g.forEach(o=>{const cw=o.call.offsetWidth,ch=o.call.offsetHeight;const x=sd==='l'?pad:w-pad-cw;o.call.style.left=x+'px';o.call.style.top=(o.cy-ch/2)+'px';
@@ -411,7 +412,7 @@ function tick(){
  if(LEAK){pres=lk?Math.max(0.05,pres-dt*0.12):pres;}else pres=1;
  if(STILL)pres=lk?0.35:1;
  needle.setAttribute('transform',`rotate(${-120+240*pres} 32 32)`);gTxt.textContent=lk?'떨어지는 중':'유지';gTxt.style.color=lk?'#A8472A':'#1F3D36';
- V2&&V2.frame();controls.update();renderer.render(scene,camera);
+ V2&&V2.frame();controls.update();R3.render();
  const near=camera.position.distanceTo(controls.target)<26&&controls.target.z>5;
  const zoomSet=near||STILL&&qs.has('cut');place(L,!zoomSet);place(LZ,zoomSet);
  const set=zoomSet?LZ:L;if(set!==curSet){curSet=set;buildLegend();}
@@ -426,7 +427,13 @@ V2=v2ui({THREE,stage,camera,controls,HOME,L:()=>(curSet||L),STILL,LITE,flyTo,sel
  {id:'n',label:'평소 난방',cap:()=>OPEN.every(x=>x)?'따뜻한 물이 방마다 나뉘어 바닥 속을 돌아요':'잠근 방은 물이 돌지 않아 바닥이 식어요',on:()=>!LEAK,set:()=>{LEAK=0;OPEN=[1,1,1];refresh();}},
  {id:'l',label:'새는 방 찾기',cls:'t',cap:()=>leaking()?'압력이 떨어져요. 방 밸브를 하나씩 잠가 보세요':'압력이 멈췄어요. 잠근 방의 배관이 새는 거예요',on:()=>!!LEAK,set:()=>{LEAK=1;OPEN=[1,1,1];refresh();},photo:{src:'/cases/2026-11-songtan-floor-leak/pressure-test.jpg',label:'실제: 압력 검사',cap:'평택 송탄 빌라 현장, 배관에 압력을 걸어 새는지 보는 모습'}}]});
 if(!STILL)V2.sync();
-tick();window.__ready=true;
+/*R3*/const R3=R3M.realScene(renderer,scene,camera,{still:STILL,env:'in',unit:9,bevel:.05,ao:1.6,aoI:2.3,sunI:2.1,hemi:.13,wet:[wet.material],kinds:[[slabTex,'concrete',{u:.75}],[foamTex,'foam'],[morTex,'mortar'],['#e7d27a','poly',{tint:'#e6d48c'}],[finMat,'floor',{u:1}],[wallMat,'plaster',{keepColor:true}],[cabMat,'paint',{r:.45}],[cabEdge,'paint'],[steel,'steel'],[brass,'brass'],['#5b5f5c','stone',{r:.22,n:.08,d:.35,keepColor:true}],['#d9824f','pvc',{r:.36}]]});
+dots.forEach(d=>d.scale.setScalar(.72));
+{morMat.transparent=false;morMat.opacity=1;morMat.depthWrite=true;const t=T_MOR*.55,zf=D*.42;mor.geometry=new THREE.BoxGeometry(W,T_MOR-t,D);mor.position.y=Y_FOAM+(T_MOR-t)/2;mor.castShadow=true;box(W,t,zf,morMat,CX,Y_MOR-t/2,Z0+zf/2);}
+const V3=(ids,W,k)=>L.filter(o=>ids.includes(o.k)).forEach(o=>Object.defineProperty(o,'view',{configurable:true,get:()=>[W.tgt.clone().add(W.pos.clone().sub(W.tgt).multiplyScalar(MOB?k:1)),W.tgt]}));
+V3(['분배기 · 공급 쪽','분배기 · 환수 쪽','방 밸브','공기빼기','퇴수 밸브','싱크대 하부장'],MAN,1.6);
+R3.ready.then(()=>{window.__ready=true;});window.__cam=a=>{controls.minDistance=.1;camera.position.set(a[0],a[1],a[2]);controls.target.set(a[3],a[4],a[5]);};/*3R*/
+tick();
 </script>
 </body>
 </html>

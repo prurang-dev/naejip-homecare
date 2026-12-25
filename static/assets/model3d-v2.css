@@ -46,3 +46,5 @@ body.still .steps,body.still .states,body.still .stcap,body.still .stphoto{displ
 body.still .legend{display:none!important}
 body.still .gauge{top:auto;bottom:22px}
 body.embed .stcap,body.embed .stphoto{display:none!important}
+/* 설명판이 열리면 순서 바를 판 아래 흰 띠로(글자 가림 방지), 고른 이름표는 번호 위로 */
+@media (max-width:700px){.stage .call{z-index:4}.stage:has(.info.show:not(.mini)) .steps{left:0;right:0;bottom:0;transform:none;width:auto;max-width:none;border-radius:0;justify-content:center;padding:8px 16px;border-top:1px solid #E6E2D8;box-shadow:none;background:#fff}}

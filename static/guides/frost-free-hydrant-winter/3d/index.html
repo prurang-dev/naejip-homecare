@@ -130,6 +130,7 @@ body:not(.still) .lbl.i span::after{content:none}
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+/*R3i*/import * as R3M from '/assets/3d/real.js?v=1';/*i3R*/
 import {v2ui} from '/assets/model3d-v2.js';
 import {props} from '/assets/model3d-props.js';
 var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
@@ -420,7 +421,7 @@ function tick(){
  arrows.forEach((a,i)=>{a.visible=flowing;a.position.set(-4.8+((i*1.1+tt*1.4)%4.0),EL_Y-0.5,0.36);});
  controls.update();
  const w=stage.clientWidth,hh=stage.clientHeight;
- V2&&V2.frame();renderer.setScissorTest(false);renderer.setViewport(0,0,w,hh);renderer.render(scene,camera);
+ V2&&V2.frame();renderer.setScissorTest(false);renderer.setViewport(0,0,w,hh);R3.render();
  const zoomed=!STILL&&camera.position.distanceTo(controls.target)<13&&controls.target.y<-8;
  place(L,camera,w,hh,0,0,!zoomed);
  if(!STILL){[[knob.getWorldPosition(new THREE.Vector3())],[new THREE.Vector3(FX+0.65,FY+0.7,0)]].forEach(([p],i)=>{const v=p.project(camera);taps[i].style.left=((v.x+1)/2*w)+'px';taps[i].style.top=((1-v.y)/2*hh)+'px';taps[i].style.display=used?'none':'block';});}
@@ -438,6 +439,9 @@ let firstDone=false,recDt=1/30;
 window.recStep=(n)=>{for(let i=0;i<n;i++)tick();};
 window.recSet=(hv,fv,title,sub,color)=>{H=hv;F=fv;refresh();if(title){big.textContent=title;big.style.background=color||'#1F3D36';sub2.textContent=sub||'';}};
 window.recCam=(az)=>{const t=new THREE.Vector3(-3.6,-2.3,0),d=HOME.pos.distanceTo(t),pol=Math.acos((HOME.pos.y-t.y)/d);camera.position.set(t.x+d*Math.sin(pol)*Math.sin(az),t.y+d*Math.cos(pol),t.z+d*Math.sin(pol)*Math.cos(az));controls.target.copy(t);};
+/*R3*/const R3=R3M.realScene(renderer,scene,camera,{still:STILL,skipAO:STILL,env:'out',exposure:1.0,unit:4.2,bevel:.04,ao:1.1,sunI:2.4,hemi:.12,kinds:[[faceTex,'soil',{keepMap:true,d:.95,u:1}],[soilSide,'soil',{u:1}],[paveTex,'mortar',{keepMap:true,d:.6}],[paveCut,'mortar'],[steel,'steel',{r:.3}],[steelIn,'zinc',{r:.45}],[brass,'brass'],[brassSolid,'brass'],[chrome,'chrome'],[knobMat,'paint',{r:.3}],[pvc,'pvc'],[rubber,'rubber'],[whitePl,'pvc',{r:.35}],[rodMat,'steel'],[springMat,'steel'],[peb.material,'pebble',{u:.5}]]});
+peb.geometry=R3M.lump(.19,2,.3,2);
+R3.ready.then(()=>{window.__ready=true;});window.__cam=a=>{controls.minDistance=.1;camera.position.set(a[0],a[1],a[2]);controls.target.set(a[3],a[4],a[5]);};/*3R*/
 tick();V2=v2ui({THREE,stage,camera,controls,HOME,L,STILL,flyTo,select:o=>showInfo(o.txt,o.el),ev,key:o=>o.txt,name:o=>o.txt,focus:19,photo:{src:'/cases/2026-02-yongin-house-frost-free-hydrant-replacement/hydrant-replaced-finished.jpg',label:'실제: 부동전',cap:'용인 단독주택 마당 현장, 새로 바꾼 부동전'},infoPhoto:{'몸통(보온 파이프)':{src:'/cases/2026-02-yongin-house-frost-free-hydrant-replacement/hydrant-replaced-finished.jpg',label:'실제: 부동전',cap:'용인 단독주택 마당 현장, 새로 바꾼 부동전'},'하부 본체':{src:'/cases/2026-02-yongin-house-frost-free-hydrant-replacement/old-hydrant-exposed.jpg',label:'실제: 땅속 몸통',cap:'용인 단독주택 마당 현장, 땅을 파서 드러난 부동전 몸통'}},states:[
  {id:'w',label:'겨울에 잠글 때',cls:'t',cap:'핸들을 끝까지 잠그면 몸통 물이 땅속으로 빠져요',on:()=>H===0&&F===1,set:()=>{H=0;F=1;refresh();}},
  {id:'u',label:'물 쓸 때',cap:'퇴수구멍이 막히고 물이 몸통을 타고 올라와요',on:()=>H===1&&F===1,set:()=>{H=1;F=1;refresh();}},

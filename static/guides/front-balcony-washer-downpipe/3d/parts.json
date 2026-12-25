@@ -163,15 +163,33 @@
  "materials": {
   "facade": {
    "color": "#EBD9BD",
-   "roughness": 0.95
+   "roughness": 0.95,
+   "real": [
+    "plaster",
+    {
+     "keepColor": 1
+    }
+   ]
   },
   "brick": {
    "color": "#B5654A",
-   "roughness": 0.95
+   "roughness": 0.95,
+   "real": [
+    "stone",
+    {
+     "r": 0.95
+    }
+   ]
   },
   "frame": {
    "color": "#FFFFFF",
-   "roughness": 0.6
+   "roughness": 0.6,
+   "real": [
+    "paint",
+    {
+     "r": 0.3
+    }
+   ]
   },
   "winblue": {
    "color": "#5F8CA3",
@@ -179,30 +197,79 @@
    "metalness": 0.2
   },
   "paperA": {
-   "color": "#F3E3C6"
+   "color": "#F3E3C6",
+   "real": [
+    "plaster",
+    {
+     "keepColor": 1
+    }
+   ]
   },
   "paperB": {
-   "color": "#D8E4DA"
+   "color": "#D8E4DA",
+   "real": [
+    "plaster",
+    {
+     "keepColor": 1
+    }
+   ]
   },
   "paperC": {
-   "color": "#F0D9CF"
+   "color": "#F0D9CF",
+   "real": [
+    "plaster",
+    {
+     "keepColor": 1
+    }
+   ]
   },
   "woodlight": {
-   "color": "#D8B486"
+   "color": "#D8B486",
+   "real": [
+    "grunge",
+    {
+     "d": 0.5,
+     "r": 0.6
+    }
+   ]
   },
   "woodpanel": {
-   "color": "#9A7347"
+   "color": "#9A7347",
+   "real": [
+    "grunge",
+    {
+     "d": 0.5,
+     "r": 0.6
+    }
+   ]
   },
   "wooddark": {
-   "color": "#8A6440"
+   "color": "#8A6440",
+   "real": [
+    "grunge",
+    {
+     "d": 0.5,
+     "r": 0.6
+    }
+   ]
   },
   "blanket": {
    "color": "#8FA9C4",
-   "roughness": 1
+   "roughness": 1,
+   "real": [
+    "cloth",
+    {}
+   ]
   },
   "cabinet": {
    "color": "#F4F1EA",
-   "roughness": 0.5
+   "roughness": 0.5,
+   "real": [
+    "paint",
+    {
+     "r": 0.3
+    }
+   ]
   },
   "lamp": {
    "basic": true,
@@ -215,16 +282,35 @@
    "color": "#33271F"
   },
   "pants": {
-   "color": "#46586B"
+   "color": "#46586B",
+   "real": [
+    "cloth",
+    {}
+   ]
   },
   "shirtA": {
-   "color": "#D9793F"
+   "color": "#D9793F",
+   "real": [
+    "cloth",
+    {}
+   ]
   },
   "shirtB": {
-   "color": "#4F8A72"
+   "color": "#4F8A72",
+   "real": [
+    "cloth",
+    {}
+   ]
   },
   "trunk": {
-   "color": "#7A5636"
+   "color": "#7A5636",
+   "real": [
+    "grunge",
+    {
+     "d": 0.5,
+     "r": 0.6
+    }
+   ]
   },
   "leaf": {
    "color": "#5E9A56",
@@ -232,18 +318,40 @@
   },
   "grass": {
    "color": "#8FBF77",
-   "roughness": 1
+   "roughness": 1,
+   "real": [
+    "grass",
+    {
+     "u": 1.2
+    }
+   ]
   },
   "walk": {
    "color": "#CFCAC0",
-   "roughness": 1
+   "roughness": 1,
+   "real": [
+    "concrete",
+    {
+     "u": 0.8
+    }
+   ]
   },
   "car": {
    "color": "#D8483A",
-   "roughness": 0.35
+   "roughness": 0.35,
+   "real": [
+    "ceramic",
+    {
+     "r": 0.18
+    }
+   ]
   },
   "tire": {
-   "color": "#26282A"
+   "color": "#26282A",
+   "real": [
+    "rubber",
+    {}
+   ]
   },
   "signtext": {
    "basic": true,
@@ -266,15 +374,34 @@
     ],
     "jitter": 60,
     "alpha": 0.3
-   }
+   },
+   "real": [
+    "concrete",
+    {
+     "u": 1
+    }
+   ]
   },
   "tile": {
    "color": "#C98F58",
-   "roughness": 0.55
+   "roughness": 0.55,
+   "real": [
+    "wood",
+    {
+     "u": 0.5,
+     "r": 0.4
+    }
+   ]
   },
   "wood": {
    "color": "#E3CFAE",
-   "roughness": 0.7
+   "roughness": 0.7,
+   "real": [
+    "floor",
+    {
+     "u": 0.8
+    }
+   ]
   },
   "glass": {
    "color": "#BFDCE3",
@@ -282,41 +409,86 @@
    "opacity": 0.28
   },
   "inwall": {
-   "color": "#EFEAE0"
+   "color": "#EFEAE0",
+   "real": [
+    "plaster",
+    {
+     "keepColor": 1
+    }
+   ]
   },
   "outwall": {
-   "color": "#DAD2C3"
+   "color": "#DAD2C3",
+   "real": [
+    "plaster",
+    {
+     "keepColor": 1
+    }
+   ]
   },
   "wall": {
    "color": "#F1EDE4",
-   "roughness": 1
+   "roughness": 1,
+   "real": [
+    "plaster",
+    {
+     "keepColor": 1
+    }
+   ]
   },
   "sofa": {
    "color": "#5F8F86",
-   "roughness": 1
+   "roughness": 1,
+   "real": [
+    "cloth",
+    {}
+   ]
   },
   "roofgreen": {
    "color": "#7FA08C",
-   "roughness": 0.9
+   "roughness": 0.9,
+   "real": [
+    "paint",
+    {
+     "r": 0.8,
+     "d": 0.6
+    }
+   ]
   },
   "pvc": {
    "color": "#F6F4EE",
-   "roughness": 0.35
+   "roughness": 0.35,
+   "real": [
+    "pvc",
+    {}
+   ]
   },
   "pvcband": {
    "color": "#E2DED3",
-   "roughness": 0.4
+   "roughness": 0.4,
+   "real": [
+    "pvc",
+    {}
+   ]
   },
   "steel": {
    "color": "#B9BEC0",
    "roughness": 0.35,
    "metalness": 0.6,
-   "side": "double"
+   "side": "double",
+   "real": [
+    "steel",
+    {}
+   ]
   },
   "chrome": {
    "color": "#C9CED0",
    "roughness": 0.25,
-   "metalness": 0.7
+   "metalness": 0.7,
+   "real": [
+    "chrome",
+    {}
+   ]
   },
   "hole": {
    "basic": true,
@@ -324,7 +496,13 @@
   },
   "washer": {
    "color": "#FBFBF9",
-   "roughness": 0.3
+   "roughness": 0.3,
+   "real": [
+    "paint",
+    {
+     "r": 0.3
+    }
+   ]
   },
   "panel": {
    "color": "#3B4447"
@@ -335,7 +513,11 @@
   },
   "hose": {
    "color": "#6F757A",
-   "roughness": 0.7
+   "roughness": 0.7,
+   "real": [
+    "pvc",
+    {}
+   ]
   },
   "soil": {
    "color": "#fff",
@@ -355,18 +537,37 @@
     ],
     "jitter": 60,
     "alpha": 0.4
-   }
+   },
+   "real": [
+    "soil",
+    {
+     "u": 1.3
+    }
+   ]
   },
   "road": {
    "color": "#5B5F61",
-   "roughness": 1
+   "roughness": 1,
+   "real": [
+    "stone",
+    {
+     "u": 0.8,
+     "d": 0.9
+    }
+   ]
   },
   "roadline": {
    "color": "#F2F0E8"
   },
   "concpipe": {
    "color": "#9DA0A0",
-   "roughness": 0.9
+   "roughness": 0.9,
+   "real": [
+    "concrete",
+    {
+     "u": 1
+    }
+   ]
   },
   "waterblue": {
    "basic": true,
@@ -4333,9 +4534,9 @@
    "st": "n"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 0.85,
-   "seg": 14,
+   "seed": 9,
    "mat": "leaf",
    "pos": [
     -19.25,
@@ -4345,9 +4546,9 @@
    "st": "n"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 0.595,
-   "seg": 14,
+   "seed": 15,
    "mat": "leaf",
    "pos": [
     -18.7825,
@@ -4357,9 +4558,9 @@
    "st": "n"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 0.6375,
-   "seg": 14,
+   "seed": 4,
    "mat": "leaf",
    "pos": [
     -19.7175,
@@ -4383,9 +4584,9 @@
    "st": "n"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 0.95,
-   "seg": 14,
+   "seed": 9,
    "mat": "leaf",
    "pos": [
     -3.1500000000000004,
@@ -4395,9 +4596,9 @@
    "st": "n"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 0.6649999999999999,
-   "seg": 14,
+   "seed": 15,
    "mat": "leaf",
    "pos": [
     -2.6275000000000004,
@@ -4407,9 +4608,9 @@
    "st": "n"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 0.7124999999999999,
-   "seg": 14,
+   "seed": 4,
    "mat": "leaf",
    "pos": [
     -3.6725000000000003,
@@ -4433,9 +4634,9 @@
    "st": "n"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 1.15,
-   "seg": 14,
+   "seed": 9,
    "mat": "leaf",
    "pos": [
     -3.0999999999999996,
@@ -4445,9 +4646,9 @@
    "st": "n"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 0.8049999999999999,
-   "seg": 14,
+   "seed": 15,
    "mat": "leaf",
    "pos": [
     -2.4675,
@@ -4457,9 +4658,9 @@
    "st": "n"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 0.8624999999999999,
-   "seg": 14,
+   "seed": 4,
    "mat": "leaf",
    "pos": [
     -3.7324999999999995,
@@ -9455,9 +9656,9 @@
    "st": "b"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 0.85,
-   "seg": 14,
+   "seed": 9,
    "mat": "leaf",
    "pos": [
     7.75,
@@ -9467,9 +9668,9 @@
    "st": "b"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 0.595,
-   "seg": 14,
+   "seed": 15,
    "mat": "leaf",
    "pos": [
     8.2175,
@@ -9479,9 +9680,9 @@
    "st": "b"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 0.6375,
-   "seg": 14,
+   "seed": 4,
    "mat": "leaf",
    "pos": [
     7.2825,
@@ -9505,9 +9706,9 @@
    "st": "b"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 0.95,
-   "seg": 14,
+   "seed": 9,
    "mat": "leaf",
    "pos": [
     23.85,
@@ -9517,9 +9718,9 @@
    "st": "b"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 0.6649999999999999,
-   "seg": 14,
+   "seed": 15,
    "mat": "leaf",
    "pos": [
     24.372500000000002,
@@ -9529,9 +9730,9 @@
    "st": "b"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 0.7124999999999999,
-   "seg": 14,
+   "seed": 4,
    "mat": "leaf",
    "pos": [
     23.3275,
@@ -9555,9 +9756,9 @@
    "st": "b"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 1.15,
-   "seg": 14,
+   "seed": 9,
    "mat": "leaf",
    "pos": [
     23.9,
@@ -9567,9 +9768,9 @@
    "st": "b"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 0.8049999999999999,
-   "seg": 14,
+   "seed": 15,
    "mat": "leaf",
    "pos": [
     24.5325,
@@ -9579,9 +9780,9 @@
    "st": "b"
   },
   {
-   "type": "sphere",
+   "type": "foliage",
    "r": 0.8624999999999999,
-   "seg": 14,
+   "seed": 4,
    "mat": "leaf",
    "pos": [
     23.2675,
@@ -10293,5 +10494,14 @@
     "오수관 쪽으로 배관을 새로 끌어오는 공사는 위아래 세대가 함께 쓰는 관이 걸려 있어, 관리주체와 먼저 상의해야 해요."
    ]
   }
+ },
+ "real": {
+  "unit": 2.4,
+  "env": "out",
+  "bevel": 0.03,
+  "ao": 1.1,
+  "aoI": 2.2,
+  "sunI": 2.5,
+  "hemi": 0.14
  }
 }
