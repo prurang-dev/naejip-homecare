@@ -1316,7 +1316,8 @@ def main():
                            f'<p class="lead"><a href="{u("")}">홈으로 가기</a></p>{call_block("급하신가요?", "바로 전화 주세요.")}</div></section>'))
     if INDEX and SITE_URL:
         urls = [u(''), u('selfcheck/'), u('3d/'), u('en/')] + ([u('area/')] if LOCALS else []) + [u(f"area/{l['slug']}/") for l in LOCALS] + [u('case/')] + [u(f"case/{c['slug']}/") for c in CASES] + \
-            ([u('guide/')] + [u(f"guide/{g['slug']}/") for g in GUIDES] if GUIDES else [])
+            ([u('guide/')] + [u(f"guide/{g['slug']}/") for g in GUIDES] if GUIDES else []) + \
+            [u(m['page'].lstrip('/')) for m in M3D]   # 3D 페이지도 구글이 찾도록 사이트맵에 넣는다
         def _iso(d):
             parts = [p for p in str(d or '').split('-') if p]
             return '-'.join(parts) if len(parts) == 3 else ''
@@ -1325,6 +1326,7 @@ def main():
         lm = {u(f"case/{c['slug']}/"): LMD.get(f"case/{c['slug']}") or _iso(c.get('updated') or c.get('date')) for c in CASES}
         lm.update({u(f"guide/{g['slug']}/"): LMD.get(f"guide/{g['slug']}") or _iso(g.get('updated') or g.get('date')) for g in GUIDES})
         lm[u('3d/')] = max(m['date'] for m in M3D)
+        lm.update({u(m['page'].lstrip('/')): m.get('updated') or m['date'] for m in M3D})
         newest = max([v for v in lm.values() if v] or [''])
         for x in [u(''), u('selfcheck/'), u('en/'), u('case/'), u('guide/'), u('area/')]:
             lm.setdefault(x, newest)
