@@ -116,13 +116,12 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
   <div class="state" id="state"></div>
   <p class="note">이해를 돕기 위한 모형이에요. 계량기 → 역류방지밸브 → 집 안 배관 순서, 아파트 계량기함이 현관문 옆 벽에 있다는 점, 분배기(헤더)식 배관, 바닥 속에 묻는 급수관, 싱크대 아래 난방 분배기, 세탁기 수전 높이, 기존 욕실 배수관이 아랫집 쪽으로 지나는 방식은 공공 자료·논문·업계지로 확인했어요. <b>방 배치·분배기 자리·배관 길과 굵기, 보일러에서 수전까지 더운물 길은 예시</b>예요(집마다 달라요). 난방 배관은 따로라 이 지도에는 넣지 않았어요.<br>출처: 상수도설계기준 KDS 57 70 00 급수시설(2022) · 서울시 내 손안에 서울(2021-11-22, 2023-02-09) · 월간 설비건설 2006-05 「이중관 배관공법」, 2006-08·11 하자사례 · 차민철 외, 급수·급탕 헤더시스템 설계 방안(한국주거학회논문집 2008) · 김동민, 위생설비에서의 잘못된 고정관념(설비저널 2014) · Gormley·Swaffield, 건물의 배수 및 통기시스템(설비저널 2010) · 나비엔 보일러 설치설명서(NCB311·NCB354) · LH 발표(파이낸셜뉴스·한국경제 2025-02-06)</p>
 </div>
-<link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
 <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
-<script type="module">
+<script type="text/plain" id="m3src">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-/*R3i*/import * as R3M from '/assets/3d/real.js?v=1';/*i3R*/
+/*R3i*/import * as R3M from '/assets/3d/real.js?v=2';/*i3R*/
 import {v2ui} from '/assets/model3d-v2.js';
 import {props} from '/assets/model3d-props.js';
 var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
@@ -430,5 +429,6 @@ V3(['meter','valve','header'],ENT,1.15);V3(['bath','drain'],BATH,1.1);
 R3.ready.then(()=>{window.__ready=true;});window.__cam=a=>{controls.minDistance=.1;camera.position.set(a[0],a[1],a[2]);controls.target.set(a[3],a[4],a[5]);};/*3R*/
 tick();
 </script>
+<script src="/assets/3d/start.js?v=1"></script>
 </body>
 </html>

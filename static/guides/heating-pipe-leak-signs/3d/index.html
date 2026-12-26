@@ -117,13 +117,12 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
   <div class="state" id="state"></div>
   <p class="note">이해를 돕기 위한 모형이에요. 마감 모르타르는 배관이 보이게 앞쪽을 반 높이만 채워 그렸어요. 층 두께와 배관 간격은 실제 비율(1칸 = 40mm)로 그렸고, 숫자는 연구 자료에 나온 <b>예시</b>예요. 두 자료에서 같게 확인된 것은 마감 모르타르 40mm뿐이고, 건물·시공 시기·건설사마다 층 구성과 두께가 다릅니다(경량기포콘크리트를 빼는 곳도 있어요). 배관 색은 제품마다 다릅니다.<br>출처: 건축물의 설비기준 등에 관한 규칙 별표 1의7(층 이름) · 이원학·한찬훈, 한국음향학회지 40권 6호(2021) · 홍성신 외, 한국음향학회지 43권 6호(2024) · 이태강 외, 한국생태환경건축학회논문집 13권 3호(2013)</p>
 </div>
-<link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
 <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
-<script type="module">
+<script type="text/plain" id="m3src">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-/*R3i*/import * as R3M from '/assets/3d/real.js?v=1';/*i3R*/
+/*R3i*/import * as R3M from '/assets/3d/real.js?v=2';/*i3R*/
 import {v2ui} from '/assets/model3d-v2.js';
 import {props} from '/assets/model3d-props.js';
 var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
@@ -356,5 +355,6 @@ gray.set('#efe6d6');R3.hook=()=>{wetTop.position.y-=.47;};
 R3.ready.then(()=>{window.__ready=true;});window.__cam=a=>{controls.minDistance=.1;camera.position.set(a[0],a[1],a[2]);controls.target.set(a[3],a[4],a[5]);};/*3R*/
 tick();
 </script>
+<script src="/assets/3d/start.js?v=1"></script>
 </body>
 </html>

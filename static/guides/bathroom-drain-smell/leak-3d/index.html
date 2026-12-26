@@ -134,9 +134,9 @@ body.still .steps,body.still .states,body.still .stcap,body.still .stphoto{displ
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><a id="back" href="/">‹ 글로 돌아가기</a><a class="brand" href="/"><img src="/logo.svg" alt="">내집홈케어</a></div>
-  <h1 id="h1"></h1>
-  <p class="lead" id="lead"></p>
+  <div class="top"><a id="back" href="/case/2026-11-cheonan-dongnam-apt-aircon-drain-laundry-leak/">‹ 천안 세탁실 배수구 현장 글로 돌아가기</a><a class="brand" href="/"><img src="/logo.svg" alt="">내집홈케어</a></div>
+  <h1 id="h1">배수구 둘레 방수가 깨지면 물은 어디로 갈까요?</h1>
+  <p class="lead" id="lead">위 단추로 <b>정상</b>과 <b>방수 깨짐</b>을 바꿔 보세요. 파란 점이 물이 가는 길이고, 오른쪽 아래 사진은 천안 현장에서 찍은 실제 모습이에요.</p>
   <div class="stage" id="stage">
     <div class="big" id="big"></div>
     <div class="loading" id="loading"><b>3D 모형 불러오는 중…</b></div>
@@ -151,19 +151,18 @@ body.still .steps,body.still .states,body.still .stcap,body.still .stphoto{displ
   </div>
   <div class="legend" id="legend"></div>
   <div class="views" id="views" style="margin-top:12px"></div>
-  <div class="state" id="state"></div>
-  <p class="note" id="note"></p>
+  <div class="state" id="state"><b>정상</b>: 둘레를 방수재로 매끈하게 덮어, 물이 배수구 → 배수관으로만 내려가요. <b>방수 깨짐</b>: 둘레 마감이 깨진 틈으로 물이 스며들어 시멘트를 적시고, 슬래브 틈을 따라 아랫집 천장으로 떨어져요.</div>
+  <p class="note" id="note">이해를 돕기 위한 모형이에요. 생김새는 천안 동남구 아파트 세탁실 현장 사진(나무무늬 타일, 네모난 둘레 마감, 검은 원형 배수구 몸체)을 따랐고, 층 두께(타일 약 10mm · 모르타르 약 50mm · 슬래브 약 210mm)와 틈의 크기·위치는 예시예요. 배수구 속 트랩은 생략했어요.</p>
   <div class="srcs" id="srcs"></div>
 </div>
 <div class="photobox" id="photobox" hidden><img alt=""><p></p></div>
-<link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
 <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
-<script type="module">
+<script type="text/plain" id="m3src">
 // 내집홈케어 3D 공용 틀 (naejip-ops/templates/3d). 이 파일은 고치지 않고 parts.json만 바꾼다.
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import * as R3M from '/assets/3d/real.js?v=1';
+import * as R3M from '/assets/3d/real.js?v=2';
 import {declutter} from '/assets/3d/ui.js?v=1';
 
 const qs=new URLSearchParams(location.search);
@@ -372,5 +371,6 @@ const R3=R3M.realScene(renderer,scene,camera,Object.assign({still:STILL,kinds:Ob
 window.__cam=a=>{controls.minDistance=.1;camera.position.set(a[0],a[1],a[2]);controls.target.set(a[3],a[4],a[5]);};
 tick();R3.ready.then(()=>{window.__ready=true;});
 </script>
+<script src="/assets/3d/start.js?v=1"></script>
 </body>
 </html>

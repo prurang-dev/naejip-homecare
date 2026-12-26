@@ -118,13 +118,12 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
   <div class="state" id="state"></div>
   <p class="note">이해를 돕기 위한 모형이에요. 마감 모르타르는 배관이 보이게 마감재가 없는 쪽을 반 높이만 채워 그렸어요. 배관 간격과 굵기는 잘 보이게 실제와 다르게 그렸고, 바닥 층 두께는 벽식 아파트 예시(슬래브 210mm · 완충재 20mm · 경량기포콘크리트 40mm · 마감 모르타르 40mm · 마감재 약 10mm)를 따랐습니다. 집마다 층 구성과 두께, 분배기 모양(공급·환수 위치, 밸브·조절기 종류)이 다릅니다.</p>
 </div>
-<link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
 <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
-<script type="module">
+<script type="text/plain" id="m3src">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-/*R3i*/import * as R3M from '/assets/3d/real.js?v=1';/*i3R*/
+/*R3i*/import * as R3M from '/assets/3d/real.js?v=2';/*i3R*/
 import {v2ui} from '/assets/model3d-v2.js';
 import {props} from '/assets/model3d-props.js';
 var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
@@ -435,5 +434,6 @@ V3(['분배기 · 공급 쪽','분배기 · 환수 쪽','방 밸브','공기빼�
 R3.ready.then(()=>{window.__ready=true;});window.__cam=a=>{controls.minDistance=.1;camera.position.set(a[0],a[1],a[2]);controls.target.set(a[3],a[4],a[5]);};/*3R*/
 tick();
 </script>
+<script src="/assets/3d/start.js?v=1"></script>
 </body>
 </html>

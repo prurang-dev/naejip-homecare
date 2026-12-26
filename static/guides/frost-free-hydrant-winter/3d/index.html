@@ -124,13 +124,12 @@ body:not(.still) .lbl.i span::after{content:none}
   <div class="state" id="state"></div>
   <p class="note">이해를 돕기 위한 모형이에요. 몸통 굵기는 잘 보이게 실제보다 굵게 그렸고, 제품마다 핸들 모양·퇴수구멍 위치·속 부속이 조금씩 다릅니다.</p>
 </div>
-<link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
 <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
-<script type="module">
+<script type="text/plain" id="m3src">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-/*R3i*/import * as R3M from '/assets/3d/real.js?v=1';/*i3R*/
+/*R3i*/import * as R3M from '/assets/3d/real.js?v=2';/*i3R*/
 import {v2ui} from '/assets/model3d-v2.js';
 import {props} from '/assets/model3d-props.js';
 var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
@@ -448,5 +447,6 @@ tick();V2=v2ui({THREE,stage,camera,controls,HOME,L,STILL,flyTo,select:o=>showInf
  {id:'x',label:'꼭지만 잠금',cap:'몸통에 물이 남아 겨울에는 얼 수 있어요',on:()=>H===1&&F===0,set:()=>{H=1;F=0;refresh();}}],cap:'둘 다 잠그면 물이 더디게 빠져요. 꼭지는 열어 두세요'});
 if(!STILL)V2.sync();window.__ready=true;
 </script>
+<script src="/assets/3d/start.js?v=1"></script>
 </body>
 </html>

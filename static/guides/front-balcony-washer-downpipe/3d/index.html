@@ -134,9 +134,9 @@ body.still .steps,body.still .states,body.still .stcap,body.still .stphoto{displ
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><a id="back" href="/">‹ 글로 돌아가기</a><a class="brand" href="/"><img src="/logo.svg" alt="">내집홈케어</a></div>
-  <h1 id="h1"></h1>
-  <p class="lead" id="lead"></p>
+  <div class="top"><a id="back" href="/guide/front-balcony-washer-downpipe/">‹ 앞 베란다 세탁기 글로 돌아가기</a><a class="brand" href="/"><img src="/logo.svg" alt="">내집홈케어</a></div>
+  <h1 id="h1">아파트 세탁기 물은 어느 관으로?</h1>
+  <p class="lead" id="lead">아파트 한 동을 세로로 잘라 본 모형이에요. 위 단추로 <b>정상</b>과 <b>잘못 연결</b>을 바꿔 보세요. 파란 점은 빗물, 갈색 점은 세탁기 물이 가는 길이에요.</p>
   <div class="stage" id="stage">
     <div class="big" id="big"></div>
     <div class="loading" id="loading"><b>3D 모형 불러오는 중…</b></div>
@@ -151,19 +151,18 @@ body.still .steps,body.still .states,body.still .stcap,body.still .stphoto{displ
   </div>
   <div class="legend" id="legend"></div>
   <div class="views" id="views" style="margin-top:12px"></div>
-  <div class="state" id="state"></div>
-  <p class="note" id="note"></p>
+  <div class="state" id="state"><b>정상</b>: 빗물은 앞 베란다 우수관으로, 세탁기 물은 뒤 베란다 오수관으로 따로 내려가요. <b>잘못 연결</b>: 앞 베란다로 옮긴 세탁기 물이 우수관을 타고 빗물관에 섞여요.</div>
+  <p class="note" id="note">이해를 돕기 위한 모형이에요. 빗물과 오수를 따로 보내는 분류식 지역의 아파트를 예로 들었고, 건물 모양·층수·관 굵기·땅속 길과 깊이는 예시예요. 우수관·배수구·호스의 생김새는 수원 호매실 현장 사진을 참고했어요. 집마다 관 위치가 다르니 관리사무소에 확인하세요.</p>
   <div class="srcs" id="srcs"></div>
 </div>
 <div class="photobox" id="photobox" hidden><img alt=""><p></p></div>
-<link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
 <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
-<script type="module">
+<script type="text/plain" id="m3src">
 // 내집홈케어 3D 공용 틀 (naejip-ops/templates/3d). 이 파일은 고치지 않고 parts.json만 바꾼다.
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import * as R3M from '/assets/3d/real.js?v=1';
+import * as R3M from '/assets/3d/real.js?v=2';
 import {declutter} from '/assets/3d/ui.js?v=1';
 
 const qs=new URLSearchParams(location.search);
@@ -372,5 +371,6 @@ const R3=R3M.realScene(renderer,scene,camera,Object.assign({still:STILL,kinds:Ob
 window.__cam=a=>{controls.minDistance=.1;camera.position.set(a[0],a[1],a[2]);controls.target.set(a[3],a[4],a[5]);};
 tick();R3.ready.then(()=>{window.__ready=true;});
 </script>
+<script src="/assets/3d/start.js?v=1"></script>
 </body>
 </html>

@@ -117,13 +117,12 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
   <div class="state" id="state"></div>
   <p class="note">이해를 돕기 위한 모형이에요. 물 흐름 순서(본관 → 계량기(수평·화살표 방향) → 역류방지밸브 → 집 안)와 보호통 설치는 기준 자료로 확인했고, <b>계량기 몸체·뚜껑·숫자판·밸브 모양과 크기는 내집홈케어 현장 사진(오산·천안)을 보고 그린 예시</b>예요. 계량기는 지역·제조사·시기마다 모양이 다르고(투명 덮개, 원격 검침형 등), 차단 밸브 위치도 집마다 달라요. 아파트·빌라는 보통 현관문 옆 벽 계량기함에 있어요.<br>출처: 상수도설계기준 KDS 57 70 00 급수시설(2022) · 군산시 상수도 급수조례 개정안 제19조의2(2007) · 서울시 내 손안에 서울(2021-11-16, 11-22) · 파주시 누수확인 요령 · 내집홈케어 현장(오산 1층 식당 상가, 천안 단독주택)</p>
 </div>
-<link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
 <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
-<script type="module">
+<script type="text/plain" id="m3src">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-/*R3i*/import * as R3M from '/assets/3d/real.js?v=1';/*i3R*/
+/*R3i*/import * as R3M from '/assets/3d/real.js?v=2';/*i3R*/
 import {v2ui} from '/assets/model3d-v2.js';
 import {props} from '/assets/model3d-props.js';
 var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
@@ -362,5 +361,6 @@ window.__grass=R3M.grassField({x0:-24,x1:24,z0:-21,z1:16,n:MOB?20000:34000,h:.6,
 R3.ready.then(()=>{window.__ready=true;});window.__cam=a=>{controls.minDistance=.1;camera.position.set(a[0],a[1],a[2]);controls.target.set(a[3],a[4],a[5]);};/*3R*/
 tick();
 </script>
+<script src="/assets/3d/start.js?v=1"></script>
 </body>
 </html>

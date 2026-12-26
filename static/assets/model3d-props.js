@@ -1,5 +1,5 @@
 // 내집홈케어 3D 소품: 이름표 없이도 어디인지 한눈에 알게 하는 배경(2026-12-25 길남 지시). 모양·크기는 예시.
-import {foliage} from '/assets/3d/real.js?v=1';
+import {foliage} from '/assets/3d/real.js?v=2';
 export function props(THREE){
  const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.9},o));
  const add=(g,geo,mat,x=0,y=0,z=0,r)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(r)m.rotation.set(...r);m.castShadow=m.receiveShadow=true;g.add(m);return m;};

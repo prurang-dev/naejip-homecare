@@ -123,13 +123,12 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
   <div class="state" id="state"></div>
   <p class="note">이해를 돕기 위한 단면 모형이에요. 물이 얼면 부피가 약 9% 는다는 것(두 곳), 관 벽부터 가운데로 얼고 얼음 마개와 닫힌 꼭지 사이에 물이 갇혀 압력이 오른다는 것(세 곳)은 출처로 확인했어요. 터지는 자리는 출처마다 표현이 달라(마개와 꼭지 사이·관 길이 방향·이음부나 약한 곳) 세 곳 모두와 어긋나지 않게 '마개와 꼭지 사이, 길이 방향 갈라짐'으로 그렸어요. <b>관 굵기·벽·꼭지 모양, 얼음이 자라는 빠르기, XL관 색, 압력 막대는 예시</b>예요. 압력 숫자는 출처가 한 곳뿐이라 넣지 않았어요. PEX(XL 계열)가 늘어났다 돌아온다는 것은 업계 단체·제조사 자료예요.<br>출처: JLC “Understanding How Water Pipes Freeze” · Live Science “Why do freezing pipes burst?” · This Old House “How a Frozen Pipe Bursts” · University of Illinois Physics Van “Volume of Water After Freezing” · PM Magazine(PPI TR-52 소개) · Uponor “Freeze resilience” · 서울시 내 손안에 서울 「한파에 ‘수도계량기’ 지키는 3가지 방법」</p>
 </div>
-<link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
 <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
-<script type="module">
+<script type="text/plain" id="m3src">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-/*R3i*/import * as R3M from '/assets/3d/real.js?v=1';/*i3R*/
+/*R3i*/import * as R3M from '/assets/3d/real.js?v=2';/*i3R*/
 import {v2ui} from '/assets/model3d-v2.js';
 import {props} from '/assets/model3d-props.js';
 var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
@@ -405,5 +404,6 @@ waterMat.roughness=.05;waterMat.envMapIntensity=1.2;document.head.insertAdjacent
 R3.ready.then(()=>{window.__ready=true;});window.__cam=a=>{controls.minDistance=.1;camera.position.set(a[0],a[1],a[2]);controls.target.set(a[3],a[4],a[5]);};/*3R*/
 tick();
 </script>
+<script src="/assets/3d/start.js?v=1"></script>
 </body>
 </html>

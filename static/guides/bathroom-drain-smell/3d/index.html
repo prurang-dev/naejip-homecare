@@ -117,13 +117,12 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
   <div class="state" id="state"></div>
   <p class="note">이해를 돕기 위한 단면 모형이에요. 트랩 속 고인 물(봉수)이 냄새를 막는다는 원리, 기준상 봉수 깊이 50~100mm, 바닥 배수트랩에 떼어 낼 수 있는 거름망을 단다는 것, 바닥 배수구 트랩 최소 구경 DN 50은 국가건설기준(KDS 31 30 25)으로 확인했어요. <b>배수구 모양·크기, 층 두께, 트랩 모양(컵 모양 트랩), 욕실 안 위치, 배수관이 아랫집 천장 쪽으로 내려가는 길은 예시</b>예요. 트랩 모양은 제품마다 다르고(벨 트랩·개폐식 등), 벨 트랩은 기준에서 쓰지 않게 정한 형식이에요.<br>출처: 국가건설기준 KDS 31 30 25 배수통기설비(2026 개정) · 특허 KR200385876Y1 욕실바닥용 봉수트랩 · 도쿄도 하수도국 「하수도와 생활 가이드」 한국어판 · 오재훈·안방률(한국건설기술연구원), 한국산학기술학회논문지 20(10), 2019 · 파이낸셜뉴스·한국경제 2025-02-06(LH 욕실 당해층 배관)</p>
 </div>
-<link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
 <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
-<script type="module">
+<script type="text/plain" id="m3src">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-/*R3i*/import * as R3M from '/assets/3d/real.js?v=1';/*i3R*/
+/*R3i*/import * as R3M from '/assets/3d/real.js?v=2';/*i3R*/
 import {v2ui} from '/assets/model3d-v2.js';
 import {props} from '/assets/model3d-props.js';
 var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
@@ -448,5 +447,6 @@ if(!STILL)relabel();
 R3.ready.then(()=>{window.__ready=true;});window.__cam=a=>{controls.minDistance=.1;camera.position.set(a[0],a[1],a[2]);controls.target.set(a[3],a[4],a[5]);};/*3R*/
 tick();
 </script>
+<script src="/assets/3d/start.js?v=1"></script>
 </body>
 </html>

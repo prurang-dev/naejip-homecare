@@ -117,13 +117,12 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
   <div class="state" id="state"></div>
   <p class="note">이해를 돕기 위한 모형이에요. 계량기 보호통 위치(마당·대문 입구 바닥, 아파트·빌라는 현관문 옆 벽), 통 안을 헌옷·보온재로 채우고 젖지 않게 하는 보온법, 얼면 유리가 깨지거나 부푸는 신호는 공공 자료로 확인했어요. <b>통·계량기·밸브 모양과 크기, 보온재의 양과 비닐 덮개 모습은 예시</b>예요(계량기 모양은 내집홈케어 현장 사진 참고). 얼음 부피가 약 9% 는다는 숫자는 연구 한 곳의 값이에요.<br>출처: 서울시 내 손안에 서울(2021-11-16, 2021-11-22) · 상수도설계기준 KDS 57 70 00 급수시설(2022) · 김국일 외, 구조해석 기반 동파 팽창압 흡수 수도계량기 개발(한국정보통신학회 2022) · 내집홈케어 현장(오산·천안)</p>
 </div>
-<link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
 <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
-<script type="module">
+<script type="text/plain" id="m3src">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-/*R3i*/import * as R3M from '/assets/3d/real.js?v=1';/*i3R*/
+/*R3i*/import * as R3M from '/assets/3d/real.js?v=2';/*i3R*/
 import {v2ui} from '/assets/model3d-v2.js';
 import {props} from '/assets/model3d-props.js';
 var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
@@ -372,5 +371,6 @@ R3.hook=()=>{const f=frostMat.opacity,g=window.__grass.material;g.emissive.set('
 R3.ready.then(()=>{window.__ready=true;});window.__cam=a=>{controls.minDistance=.1;camera.position.set(a[0],a[1],a[2]);controls.target.set(a[3],a[4],a[5]);};/*3R*/
 tick();
 </script>
+<script src="/assets/3d/start.js?v=1"></script>
 </body>
 </html>

@@ -117,13 +117,12 @@ body.embed .state{margin:6px 8px;padding:8px 10px;font-size:13px;line-height:1.5
   <div class="state" id="state"></div>
   <p class="note">이해를 돕기 위한 모형이에요. 언 계량기는 따뜻한 물수건·미지근한 물·드라이어로 천천히 녹이고(부산시 40℃ 이하, 서울시 50℃ 이하 안내 — 화면은 두 곳 모두 맞는 <b>40℃ 이하</b>로 표시), 뜨거운 물은 계량기를 고장 낼 수 있으며, 유리가 깨지면 보호통 안 밸브를 잠그고 수도사업소에 신고한다는 내용은 공공 자료로 확인했어요. <b>통·계량기·밸브 모양과 크기, 녹는 속도, 물수건·드라이어 모습은 예시</b>예요(계량기 모양은 내집홈케어 현장 사진 참고). 드라이어는 화재 위험이 있어 켜 둔 채 자리를 비우지 마세요.<br>출처: 서울시 내 손안에 서울(2021-11-22, 2026-01-05) · 부산광역시 상수도사업본부 공지(2018-11-09) · 상수도설계기준 KDS 57 70 00 급수시설(2022) · 내집홈케어 현장(오산·천안)</p>
 </div>
-<link rel="modulepreload" href="/assets/vendor/three-0.160.0/three.module.min.js">
 <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/three.module.min.js","three/addons/":"/assets/vendor/three-0.160.0/addons/"}}</script>
-<script type="module">
+<script type="text/plain" id="m3src">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-/*R3i*/import * as R3M from '/assets/3d/real.js?v=1';/*i3R*/
+/*R3i*/import * as R3M from '/assets/3d/real.js?v=2';/*i3R*/
 import {v2ui} from '/assets/model3d-v2.js';
 import {props} from '/assets/model3d-props.js';
 var V2=null;const PRP=props(THREE);function put(g,x,y,z,ry=0,par=scene){g.position.set(x,y,z);g.rotation.y=ry;par.add(g);return g;}
@@ -425,5 +424,6 @@ R3.hook=()=>{const f=frostMat.opacity,g=window.__grass.material;g.emissive.set('
 R3.ready.then(()=>{window.__ready=true;});window.__cam=a=>{controls.minDistance=.1;camera.position.set(a[0],a[1],a[2]);controls.target.set(a[3],a[4],a[5]);};/*3R*/
 tick();
 </script>
+<script src="/assets/3d/start.js?v=1"></script>
 </body>
 </html>
